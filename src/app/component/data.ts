@@ -347,7 +347,7 @@ export function Projects() {
 }`,
     },
     usageNote:
-      "Click a row to open it in place and show the whole screenshot, the description, tags and links; click again to close it. One row is open at a time, and the first starts open. Colors follow the page theme.",
+      "Click a row to open it in place and show the whole screenshot, the description, tags and links; click again to close it. One row is open at a time, and all rows start closed. Colors follow the page theme.",
     props: [
       {
         name: "projects",

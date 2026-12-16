@@ -80,8 +80,7 @@ function Action({
 }
 
 // An editorial index of projects: one big row each. A row opens in place to
-// show the whole screenshot, the details and the links. The first starts
-// open, so it shows how it works at a glance.
+// show the whole screenshot, the details and the links. All rows start closed.
 export function ProjectShowcase({
   projects,
   accentColor = '#3b82f6',
@@ -89,7 +88,7 @@ export function ProjectShowcase({
   projects: ShowcaseProject[]
   accentColor?: string
 }) {
-  const [open, setOpen] = useState<number | null>(0)
+  const [open, setOpen] = useState<number | null>(null)
 
   return (
     <ol
