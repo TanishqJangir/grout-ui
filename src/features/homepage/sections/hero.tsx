@@ -1,10 +1,10 @@
 import Link from "next/link";
-import { AsciiBanner } from "@/components/ui/ascii-banner";
-import { AsciiCard } from "@/components/ui/ascii-card";
-import { AsciiClouds } from "@/components/ui/ascii-clouds";
-import { CodeBlock } from "../component/code-block";
-import { categories, docs } from "../component/data";
-import { Arrow, primaryButton, secondaryButton } from "./chrome";
+import { CodeBlock } from "@/components/ui/code-block";
+import { componentsIn, categories, registry } from "@/registry";
+import { AsciiBanner } from "@/registry/ui/ascii-banner";
+import { AsciiCard } from "@/registry/ui/ascii-card";
+import { AsciiClouds } from "@/registry/ui/ascii-clouds";
+import { Arrow, primaryButton, secondaryButton } from "@/features/homepage/components/buttons";
 import { HeroStage } from "./hero-stage";
 
 // The same three components as the preview below, as you would write them.
@@ -34,7 +34,7 @@ export function Wall() {
 }`;
 
 export function Hero({ version }: { version: string }) {
-  const filled = categories.filter((c) => docs.some((d) => d.category === c));
+  const filled = categories.filter((c) => componentsIn(c).length > 0);
 
   return (
     <div className="relative">
@@ -51,7 +51,7 @@ export function Hero({ version }: { version: string }) {
           <span className="rounded-full bg-brand/12 px-2 py-0.5 font-mono text-[11px] font-medium text-brand">
             v{version}
           </span>
-          {docs.length} components across {filled.length} categories
+          {registry.length} components across {filled.length} categories
           <Arrow />
         </Link>
 

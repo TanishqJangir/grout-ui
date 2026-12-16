@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
-import { useNight } from "@/components/ui/ascii-clouds";
-import { IconButton } from "../component/icon-button";
-import { Icon, type IconName } from "../component/icons";
+import { useState } from "react";
+import { IconButton } from "@/components/ui/icon-button";
+import { Icon, type IconName } from "@/components/ui/icons";
+import { usePreviewFrame } from "@/hooks/use-preview-frame";
+import { useNight } from "@/registry/ui/ascii-clouds";
 
 export type LibraryItem = {
   slug: string;
@@ -26,7 +27,7 @@ function span(index: number, total: number) {
   return (index % 2 === 0) === wideFirst ? "lg:col-span-7" : "lg:col-span-5";
 }
 
-export function Library({ items, categories }: { items: LibraryItem[]; categories: LibraryCategory[] }) {
+export function LibraryGrid({ items, categories }: { items: LibraryItem[]; categories: LibraryCategory[] }) {
   const [filter, setFilter] = useState<string | null>(null);
   const shown = filter ? items.filter((item) => item.category === filter) : items;
   const options = [{ name: "All", about: "Everything in the library.", count: items.length, icons: [] as IconName[] }, ...categories];
@@ -86,31 +87,8 @@ function Tile({ item, index }: { item: LibraryItem; index: number }) {
   const night = useNight();
   const [themeOverride, setThemeOverride] = useState<"light" | "dark" | null>(null);
   const theme = themeOverride ?? (night ? "dark" : "light");
-  const frame = useRef<HTMLIFrameElement>(null);
-  const [run, setRun] = useState(0);
-  const [loaded, setLoaded] = useState(false);
   const src = `/preview/${item.slug}`;
-
-  // Same origin, so the frame's <html> takes the theme directly.
-  function sync() {
-    const root = frame.current?.contentDocument?.documentElement;
-    if (root) root.dataset.theme = theme;
-  }
-  useEffect(sync);
-
-  function onLoad() {
-    // A lazy frame first reports the load of its blank document.
-    if (frame.current?.contentWindow?.location.pathname !== src) return;
-    sync();
-    setLoaded(true);
-  }
-
-  // The frame can finish loading before hydration, when onLoad has no listener yet.
-  useEffect(() => {
-    const win = frame.current?.contentWindow;
-    if (win?.location.pathname === src && win.document.readyState === "complete") onLoad();
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per frame
-  }, [run]);
+  const { ref: frame, run, loaded, onLoad, reload } = usePreviewFrame(src, { theme });
 
   return (
     <article aria-labelledby={`tile-${item.slug}`} className="group/tile flex h-full flex-col">
@@ -141,10 +119,7 @@ function Tile({ item, index }: { item: LibraryItem; index: number }) {
           <IconButton
             icon="reset"
             label="Reload preview"
-            onClick={() => {
-              setLoaded(false);
-              setRun((n) => n + 1);
-            }}
+            onClick={reload}
           />
         </div>
       </div>

@@ -1,0 +1,35 @@
+import type { IconName } from "@/components/ui/icons";
+import type { Category } from "@/registry/categories";
+
+// Only the description lives here: names, types, defaults and whether a prop is
+// required are read from the component source, so they cannot drift.
+export type Prop = {
+  name: string;
+  about: string;
+};
+
+export type ComponentDoc = {
+  slug: string;
+  name: string;
+  // The exported component function, read for its props.
+  component: string;
+  category: Category;
+  description: string;
+  isNew: boolean;
+  // Stands in for the name when the sidebar is collapsed.
+  icon: IconName;
+  // How to interact with the live preview, shown in the toolbar.
+  hint: string;
+  // Files under src/registry/ui, in install order.
+  files: string[];
+  // npm packages the files import, beyond React and Tailwind. Drives the
+  // install command; leave empty when there are none.
+  dependencies: string[];
+  requirements: string;
+  // Two blocks in the Usage tab: what to import, then how to render it.
+  usage: { intro: string; imports: string; example: string };
+  usageNote: string;
+  props: Prop[];
+  // Behaviour, theming and accessibility facts taken from the source.
+  notes: string[];
+};

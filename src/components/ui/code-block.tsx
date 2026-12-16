@@ -1,6 +1,6 @@
 import { useId } from "react";
 import { CopyButton } from "./copy-button";
-import { highlight } from "./highlight";
+import { highlight } from "@/lib/highlight";
 
 // Every block has the same header: language icon, label or file path, then
 // Expand (long code only) and Copy. Expand is pure CSS, so this stays a server component.
@@ -72,7 +72,7 @@ export function CodeBlock({
   );
 }
 
-export function TypeScriptIcon() {
+function TypeScriptIcon() {
   return (
     <svg viewBox="0 0 16 16" aria-label="TypeScript" role="img" className="size-3.5 shrink-0">
       <rect width="16" height="16" rx="3" fill="#3178c6" />

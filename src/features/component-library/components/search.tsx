@@ -3,9 +3,9 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { docs, hrefOf } from "./data";
-import { Icon } from "./icons";
-import { useWorkspace } from "./shell";
+import { componentHref, registry } from "@/registry";
+import { Icon } from "@/components/ui/icons";
+import { useWorkspace } from "@/features/component-library/workspace-context";
 
 const entries = [
   {
@@ -14,11 +14,11 @@ const entries = [
     description: "Every component, grouped by category",
     href: "/component",
   },
-  ...docs.map((doc) => ({
+  ...registry.map((doc) => ({
     name: doc.name,
     category: doc.category,
     description: doc.description,
-    href: hrefOf(doc),
+    href: componentHref(doc),
   })),
 ];
 

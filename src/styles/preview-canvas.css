@@ -1,0 +1,18 @@
+/* Preview backgrounds, set by the docs toolbar on the preview frame's <html>. */
+[data-canvas="dots"] body {
+  background-image: radial-gradient(
+    light-dark(rgb(0 0 0 / 0.14), rgb(255 255 255 / 0.12)) 1px,
+    transparent 1px
+  );
+  background-size: 16px 16px;
+}
+
+[data-canvas="checker"] body {
+  background-image: conic-gradient(
+    light-dark(#ececee, #1b1b1f) 25%,
+    transparent 0 50%,
+    light-dark(#ececee, #1b1b1f) 0 75%,
+    transparent 0
+  );
+  background-size: 20px 20px;
+}

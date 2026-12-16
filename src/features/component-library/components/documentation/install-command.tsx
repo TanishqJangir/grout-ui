@@ -1,9 +1,9 @@
 "use client";
 
 import type { KeyboardEvent } from "react";
-import { CopyButton } from "./copy-button";
-import { Icon } from "./icons";
-import { useWorkspace, type PackageManager } from "./shell";
+import { CopyButton } from "@/components/ui/copy-button";
+import { Icon } from "@/components/ui/icons";
+import { useWorkspace, type PackageManager } from "@/features/component-library/workspace-context";
 
 const commands: Record<PackageManager, string> = {
   pnpm: "pnpm add",
@@ -13,7 +13,7 @@ const commands: Record<PackageManager, string> = {
 };
 const managers = Object.keys(commands) as PackageManager[];
 
-export function installCommand(manager: PackageManager, packages: string[]) {
+function installCommand(manager: PackageManager, packages: string[]) {
   return `${commands[manager]} ${packages.join(" ")}`;
 }
 

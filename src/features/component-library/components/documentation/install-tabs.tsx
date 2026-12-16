@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
-import { Icon } from "./icons";
+import { Icon } from "@/components/ui/icons";
 
 const methods = [
   { id: "command", label: "Command" },

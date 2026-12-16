@@ -1,8 +1,8 @@
-import pkg from "../../../package.json";
-import { Shell } from "./shell";
+import { Shell } from "@/features/component-library";
+import { siteConfig } from "@/lib/site";
 
 export default function ComponentLayout({
   children,
 }: LayoutProps<"/component">) {
-  return <Shell version={pkg.version}>{children}</Shell>;
+  return <Shell version={siteConfig.version}>{children}</Shell>;
 }

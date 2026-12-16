@@ -1,7 +1,7 @@
 "use client";
 
-import { Icon } from "./icons";
-import { useIsMac, useWorkspace } from "./shell";
+import { Icon } from "@/components/ui/icons";
+import { useIsMac, useWorkspace } from "@/features/component-library/workspace-context";
 
 export function SearchHint() {
   const { setSearchOpen } = useWorkspace();

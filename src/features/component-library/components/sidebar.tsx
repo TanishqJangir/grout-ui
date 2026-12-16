@@ -2,170 +2,14 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useRef,
-  useState,
-  useSyncExternalStore,
-  type ReactNode,
-} from "react";
-import { categories, docs, hrefOf } from "./data";
-import { IconButton } from "./icon-button";
-import { Icon, Logo, type IconName } from "./icons";
-import { Search } from "./search";
-import { ThemeToggle } from "./theme-toggle";
+import { useState } from "react";
+import { IconButton } from "@/components/ui/icon-button";
+import { Icon, Logo, type IconName } from "@/components/ui/icons";
+import { ThemeToggle } from "@/components/ui/theme-toggle";
+import { categories, componentHref, componentsIn, registry } from "@/registry";
+import { useIsMac, useWorkspace } from "@/features/component-library/workspace-context";
 
-export type Tab = "overview" | "install" | "usage" | "props";
-export type Viewport = "desktop" | "tablet" | "mobile";
-export type Canvas = "plain" | "dots" | "checker";
-export type PackageManager = "pnpm" | "npm" | "yarn" | "bun";
-
-// Lives in the layout, so preview settings and the docs panel survive
-// moving from one component to the next.
-function useWorkspaceState() {
-  const [panel, setPanelState] = useState<Tab | null>(null);
-  // Where the docs toggle reopens the panel.
-  const [lastTab, setLastTab] = useState<Tab>("overview");
-  const setPanel = useCallback((tab: Tab | null) => {
-    setPanelState(tab);
-    if (tab) setLastTab(tab);
-  }, []);
-  const [navCollapsed, setNavCollapsed] = useState(false);
-  const [packageManager, setPackageManager] = useState<PackageManager>("npm");
-  const [viewport, setViewport] = useState<Viewport>("desktop");
-  const [canvas, setCanvas] = useState<Canvas>("plain");
-  const [previewTheme, setPreviewTheme] = useState<"light" | "dark" | null>(null);
-  const [searchOpen, setSearchOpen] = useState(false);
-  return {
-    panel, setPanel, lastTab,
-    navCollapsed, setNavCollapsed,
-    packageManager, setPackageManager,
-    viewport, setViewport,
-    canvas, setCanvas,
-    previewTheme, setPreviewTheme,
-    searchOpen, setSearchOpen,
-  };
-}
-
-const WorkspaceContext = createContext<ReturnType<typeof useWorkspaceState> | null>(null);
-
-export function useWorkspace() {
-  const value = useContext(WorkspaceContext);
-  if (!value) throw new Error("useWorkspace must be used inside <Shell>");
-  return value;
-}
-
-const noop = () => () => {};
-export function useIsMac() {
-  return useSyncExternalStore(
-    noop,
-    () => /Mac|iPhone|iPad/.test(navigator.userAgent),
-    () => false,
-  );
-}
-
-export function Shell({
-  version,
-  children,
-}: {
-  version: string;
-  children: ReactNode;
-}) {
-  const state = useWorkspaceState();
-  const drawer = useRef<HTMLDialogElement>(null);
-  const pathname = usePathname();
-
-  // The layout survives navigation, so close the mobile menu here.
-  useEffect(() => {
-    drawer.current?.close();
-  }, [pathname]);
-
-  const { setNavCollapsed } = state;
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "b") {
-        event.preventDefault();
-        setNavCollapsed((collapsed) => !collapsed);
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [setNavCollapsed]);
-
-  return (
-    <WorkspaceContext value={state}>
-      <div className="flex h-dvh overflow-hidden bg-background text-foreground">
-        {/* Both layers stay mounted: the full sidebar keeps its width and is
-            clipped, so its text never reflows while the rail fades in over it. */}
-        <aside
-          className={`relative hidden shrink-0 overflow-hidden border-r border-border bg-surface transition-[width] duration-300 ease-snappy lg:block ${
-            state.navCollapsed ? "w-14" : "w-[248px]"
-          }`}
-        >
-          <div
-            inert={state.navCollapsed}
-            className={`absolute inset-y-0 left-0 w-[248px] transition-opacity duration-200 ${
-              state.navCollapsed ? "opacity-0" : "opacity-100 delay-75"
-            }`}
-          >
-            <Sidebar version={version} />
-          </div>
-          <div
-            inert={!state.navCollapsed}
-            className={`absolute inset-y-0 left-0 w-14 transition-opacity duration-200 ${
-              state.navCollapsed ? "opacity-100 delay-100" : "pointer-events-none opacity-0"
-            }`}
-          >
-            <CollapsedRail />
-          </div>
-        </aside>
-
-        <div className="flex min-w-0 flex-1 flex-col">
-          <header className="flex h-12 shrink-0 items-center gap-1 border-b border-border px-2 lg:hidden">
-            <button
-              type="button"
-              onClick={() => drawer.current?.showModal()}
-              aria-label="Open navigation"
-              className="flex size-9 items-center justify-center rounded-md hover:bg-accent"
-            >
-              <Icon name="menu" className="size-4" />
-            </button>
-            <Link href="/component" className="flex items-center gap-2 px-1 text-sm font-semibold tracking-tight">
-              <Logo className="size-4" />
-              Grout UI
-            </Link>
-            <button
-              type="button"
-              onClick={() => state.setSearchOpen(true)}
-              aria-label="Search components"
-              className="ml-auto flex size-9 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground"
-            >
-              <Icon name="search" className="size-4" />
-            </button>
-            <ThemeToggle />
-          </header>
-          {children}
-        </div>
-      </div>
-
-      <dialog
-        ref={drawer}
-        aria-label="Navigation"
-        onClick={(event) => event.target === drawer.current && drawer.current.close()}
-        className="m-0 h-dvh max-h-none w-[280px] p-0 max-w-[85vw] -translate-x-full border-r border-border bg-surface text-foreground transition-[translate,display,overlay] transition-discrete duration-300 ease-snappy backdrop:bg-black/40 backdrop:opacity-0 backdrop:transition-[opacity,display,overlay] backdrop:transition-discrete backdrop:duration-300 open:translate-x-0 open:backdrop:opacity-100 starting:open:-translate-x-full starting:open:backdrop:opacity-0 lg:hidden"
-      >
-        <Sidebar version={version} onClose={() => drawer.current?.close()} />
-      </dialog>
-
-      <Search />
-    </WorkspaceContext>
-  );
-}
-
-function Sidebar({ version, onClose }: { version: string; onClose?: () => void }) {
+export function Sidebar({ version, onClose }: { version: string; onClose?: () => void }) {
   const pathname = usePathname();
   const { setSearchOpen, setNavCollapsed } = useWorkspace();
   const isMac = useIsMac();
@@ -228,12 +72,12 @@ function Sidebar({ version, onClose }: { version: string; onClose?: () => void }
           <Icon name="grid" />
           All components
           <span className="ml-auto text-[11px] text-muted-foreground tabular-nums">
-            {docs.length}
+            {registry.length}
           </span>
         </Link>
 
         {categories.map((category) => {
-          const items = docs.filter((doc) => doc.category === category);
+          const items = componentsIn(category);
           const open = !closed.includes(category);
           const id = `nav-${category}`;
           return (
@@ -261,7 +105,7 @@ function Sidebar({ version, onClose }: { version: string; onClose?: () => void }
               >
                 <ul className="ml-3 overflow-hidden border-l border-border">
                   {items.map((doc) => {
-                    const href = hrefOf(doc);
+                    const href = componentHref(doc);
                     return (
                       <li key={doc.slug}>
                         <Link
@@ -343,7 +187,7 @@ function RailButton({ icon, label, onClick, shortcut }: { icon: IconName; label:
   );
 }
 
-function CollapsedRail() {
+export function CollapsedRail() {
   const pathname = usePathname();
   const { setSearchOpen, setNavCollapsed } = useWorkspace();
   const isMac = useIsMac();
@@ -366,17 +210,15 @@ function CollapsedRail() {
         {categories.map((category) => (
           <div key={category} role="group" aria-label={category} className="flex flex-col items-center gap-1">
             <span aria-hidden className="my-1.5 h-px w-4 bg-border" />
-            {docs
-              .filter((doc) => doc.category === category)
-              .map((doc) => (
-                <RailLink
-                  key={doc.slug}
-                  href={hrefOf(doc)}
-                  icon={doc.icon}
-                  label={doc.name}
-                  current={pathname === hrefOf(doc)}
-                />
-              ))}
+            {componentsIn(category).map((doc) => (
+              <RailLink
+                key={doc.slug}
+                href={componentHref(doc)}
+                icon={doc.icon}
+                label={doc.name}
+                current={pathname === componentHref(doc)}
+              />
+            ))}
           </div>
         ))}
       </nav>

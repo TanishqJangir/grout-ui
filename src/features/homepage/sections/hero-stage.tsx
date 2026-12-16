@@ -1,7 +1,8 @@
 "use client";
 
 import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
-import { IconButton } from "../component/icon-button";
+import { IconButton } from "@/components/ui/icon-button";
+import { LiveStatus } from "@/components/ui/live-status";
 
 const views = ["Preview", "Code"] as const;
 type View = (typeof views)[number];
@@ -44,16 +45,7 @@ export function HeroStage({ preview, code }: { preview: ReactNode; code: ReactNo
             </button>
           ))}
         </div>
-        <p className="flex min-w-0 items-center gap-2 text-xs text-muted-foreground">
-          <span className="relative flex size-1.5 shrink-0">
-            <span className="absolute inset-0 animate-ping rounded-full bg-emerald-500/60 motion-reduce:hidden" />
-            <span className="relative size-1.5 rounded-full bg-emerald-500" />
-          </span>
-          <span className="truncate">
-            <span className="font-medium text-foreground">Live</span>
-            <span className="max-sm:hidden"> · move your cursor across the tiles</span>
-          </span>
-        </p>
+        <LiveStatus hint="move your cursor across the tiles" />
         <IconButton
           icon="reset"
           label="Restart animations"
