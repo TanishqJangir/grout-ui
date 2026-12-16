@@ -1,89 +1,71 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { components } from "./data";
+import { categories, docs, hrefOf } from "./data";
 import { Icon } from "./icons";
-import { PageHeader } from "./page-header";
-import { Toc } from "./toc";
+import { SearchHint } from "./search-hint";
 
 export const metadata: Metadata = {
   title: "Components - Grout UI",
   description: "All the components available in Grout UI.",
 };
 
-const toc = [
-  { name: "New Components", href: "#new-components" },
-  { name: "All Components", href: "#all-components" },
-];
-
-function ComponentGrid({ items }: { items: typeof components }) {
+export default function ComponentIndexPage() {
   return (
-    <ul className="mt-8 grid grid-cols-2 gap-x-8 gap-y-6 md:grid-cols-3 lg:gap-x-16 xl:gap-x-20">
-      {items.map((item) => (
-        <li key={item.name}>
-          <Link
-            href={item.href}
-            className="flex items-center gap-2 font-medium underline-offset-4 hover:underline"
-          >
-            {item.name}
-            {item.isNew && (
-              <span className="size-2 rounded-full bg-blue-500">
-                <span className="sr-only">New</span>
-              </span>
-            )}
-          </Link>
-        </li>
-      ))}
-    </ul>
-  );
-}
+    <main className="min-h-0 flex-1 overflow-y-auto">
+      <div className="mx-auto max-w-3xl px-4 pt-10 pb-20 sm:px-8 sm:pt-16">
+        <p className="text-xs font-medium text-muted-foreground">Grout UI</p>
+        <h1 className="mt-2 text-3xl font-semibold tracking-tight">Components</h1>
+        <p className="mt-3 max-w-xl text-[15px]/6 text-pretty text-muted-foreground">
+          Interactive components for React and Tailwind CSS v4. Open one to try
+          it live, then use the docs panel on the right to install it.
+        </p>
+        <SearchHint />
 
-export default function ComponentPage() {
-  return (
-    <>
-      <main className="min-w-0 flex-1 px-4 pt-6 pb-20 lg:pt-12">
-        <div className="mx-auto max-w-160">
-          <PageHeader
-            title="Components"
-            description="Here you can find all the components available in the library. We are working on adding more components."
-            next={components[0]}
-          />
-
-          <h2
-            id="new-components"
-            className="mt-6 scroll-mt-24 text-[18.75px]/[26.25px] font-semibold"
-          >
-            New Components
-          </h2>
-          <ComponentGrid items={components.filter((item) => item.isNew)} />
-
-          <h2
-            id="all-components"
-            className="mt-[33px] scroll-mt-24 text-[18.75px]/[26.25px] font-semibold"
-          >
-            All Components
-          </h2>
-          <ComponentGrid items={components} />
-
-          <hr className="mt-[46px] border-border" />
-          <p className="mt-[18px] text-[15px]/[26.25px]">
-            Can&apos;t find what you need? Try the{" "}
-            <Link href="#" className="font-medium underline underline-offset-4">
-              registry directory
-            </Link>{" "}
-            for community-maintained components.
-          </p>
-
-          <Link
-            href={components[0].href}
-            className="mt-10 ml-auto flex h-8 w-fit items-center gap-1.5 rounded-lg border border-transparent bg-muted px-2.5 text-sm font-medium hover:bg-accent"
-          >
-            {components[0].name}
-            <Icon name="arrowRight" />
-          </Link>
-        </div>
-      </main>
-
-      <Toc items={toc} />
-    </>
+        {categories.map((category) => {
+          const items = docs.filter((doc) => doc.category === category);
+          return (
+            <section key={category} aria-labelledby={`cat-${category}`} className="mt-12">
+              <h2
+                id={`cat-${category}`}
+                className="flex items-baseline gap-2 border-b border-border pb-2.5 text-[13px] font-medium"
+              >
+                {category}
+                <span className="text-xs font-normal text-muted-foreground tabular-nums">
+                  {items.length}
+                </span>
+              </h2>
+              <ul>
+                {items.map((doc) => (
+                  <li key={doc.slug} className="border-b border-border">
+                    <Link
+                      href={hrefOf(doc)}
+                      className="group -mx-3 flex items-center gap-4 rounded-lg px-3 py-4 transition-colors hover:bg-surface"
+                    >
+                      <span className="min-w-0 flex-1">
+                        <span className="flex items-center gap-2 text-[15px] font-medium">
+                          {doc.name}
+                          {doc.isNew && (
+                            <span className="rounded-full bg-emerald-500/10 px-1.5 py-px text-[10.5px] font-medium text-emerald-700 dark:text-emerald-400">
+                              New
+                            </span>
+                          )}
+                        </span>
+                        <span className="mt-1 block text-[13.5px]/5.5 text-pretty text-muted-foreground">
+                          {doc.description}
+                        </span>
+                      </span>
+                      <Icon
+                        name="arrowRight"
+                        className="size-4 text-muted-foreground opacity-0 transition-[opacity,translate] duration-200 group-hover:translate-x-0.5 group-hover:opacity-100 max-sm:opacity-60"
+                      />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          );
+        })}
+      </div>
+    </main>
   );
 }

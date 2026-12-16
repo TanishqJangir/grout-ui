@@ -2,103 +2,72 @@ import { useId } from "react";
 import { CopyButton } from "./copy-button";
 import { highlight } from "./highlight";
 
-const fade =
-  "absolute inset-x-0 bottom-0 flex cursor-pointer items-center justify-center bg-linear-to-b to-surface text-sm font-medium group-has-checked/code:hidden has-focus-visible:outline-2";
-
-// With a title the block gets a file header. `collapsed` cuts long code short:
-// "file" adds Expand and Collapse, "preview" adds a View Code button.
+// With a title the block gets a file header. `collapsible` cuts long code
+// short behind an Expand toggle; it is pure CSS, so this stays a server component.
 export function CodeBlock({
   code,
   title,
-  collapsed,
-  className = "rounded-[18px]",
+  collapsible,
 }: {
   code: string;
   title?: string;
-  collapsed?: "file" | "preview";
-  className?: string;
+  collapsible?: boolean;
 }) {
   const id = useId();
-  const height = {
-    file: "max-h-[211px] overflow-hidden group-has-checked/code:max-h-none group-has-checked/code:overflow-x-auto",
-    preview:
-      "max-h-[107px] overflow-hidden group-has-checked/code:max-h-none group-has-checked/code:overflow-x-auto",
-    none: "overflow-x-auto",
-  }[collapsed ?? "none"];
+  const lines = code.trimEnd().split("\n");
+  const collapse = collapsible && lines.length > 12;
 
   return (
-    <figure
-      className={`group/code relative overflow-hidden bg-surface text-sm ${className}`}
-    >
-      {title && (
-        <figcaption className="flex h-[45px] items-center gap-2 border-b border-border pr-2 pl-4 font-mono text-foreground dark:text-muted-foreground">
-          <span
-            aria-hidden
-            className="flex size-4 shrink-0 items-end justify-end bg-current"
-          >
-            <span className="pr-px font-sans text-[9px] leading-none font-bold text-surface">
-              TS
-            </span>
-          </span>
+    <figure className="group/code relative overflow-hidden rounded-lg border border-border bg-surface text-[12.5px]">
+      {title ? (
+        <figcaption className="flex h-9 items-center gap-2 border-b border-border pr-1 pl-3 font-mono text-xs text-muted-foreground">
           <span className="min-w-0 flex-1 truncate">{title}</span>
-          {collapsed === "file" && (
-            <>
-              <label className="flex h-7 cursor-pointer items-center rounded-lg px-2 font-sans font-medium text-muted-foreground hover:bg-muted hover:text-foreground has-focus-visible:outline-2">
-                <input
-                  id={id}
-                  type="checkbox"
-                  aria-label="Show all code"
-                  className="sr-only"
-                />
-                <span className="group-has-checked/code:hidden">Expand</span>
-                <span className="hidden group-has-checked/code:inline">
-                  Collapse
-                </span>
-              </label>
-              <span className="h-4 w-px bg-border" />
-            </>
+          {collapse && (
+            <label className="flex h-7 cursor-pointer items-center rounded-md px-2 font-sans font-medium hover:bg-accent hover:text-foreground has-focus-visible:outline-2">
+              <input id={id} type="checkbox" className="sr-only" />
+              <span className="group-has-checked/code:hidden">Expand</span>
+              <span className="hidden group-has-checked/code:inline">
+                Collapse
+              </span>
+            </label>
           )}
           <CopyButton text={code} />
         </figcaption>
-      )}
-      {!title && (
-        <div className="absolute top-2.5 right-2 z-10 rounded-lg bg-surface">
+      ) : (
+        <div className="absolute top-1.5 right-1.5 z-10 rounded-md bg-surface">
           <CopyButton text={code} />
         </div>
       )}
       <pre
         tabIndex={0}
-        className={`py-3.5 font-mono leading-[24.5px] text-[#24292e] [scrollbar-width:thin] dark:text-[#e1e4e8] ${height}`}
+        aria-label={title ?? "Code"}
+        className={`py-3 font-mono leading-5 text-[#24292e] [scrollbar-width:thin] focus-visible:outline-none dark:text-[#e1e4e8] ${
+          collapse
+            ? "max-h-64 overflow-hidden group-has-checked/code:max-h-none group-has-checked/code:overflow-x-auto"
+            : "overflow-x-auto"
+        }`}
       >
         <code className="block w-max min-w-full [counter-reset:line]">
-          {code
-            .trimEnd()
-            .split("\n")
-            .map((line, index) => (
-              <span
-                key={index}
-                className="block min-h-[26.5px] py-px pr-4 [counter-increment:line] before:sticky before:left-0 before:inline-block before:w-16 before:bg-surface before:pr-6 before:text-right before:text-muted-foreground before:content-[counter(line)]"
-              >
-                {highlight(line).map((token, i) => (
-                  <span key={i} className={token.color}>
-                    {token.text}
-                  </span>
-                ))}
-              </span>
-            ))}
+          {lines.map((line, index) => (
+            <span
+              key={index}
+              className="block min-h-5 pr-4 [counter-increment:line] before:sticky before:left-0 before:inline-block before:w-10 before:bg-surface before:pr-4 before:text-right before:text-muted-foreground/50 before:content-[counter(line)]"
+            >
+              {highlight(line).map((token, i) => (
+                <span key={i} className={token.color}>
+                  {token.text}
+                </span>
+              ))}
+            </span>
+          ))}
         </code>
       </pre>
-      {collapsed === "file" && (
-        <label htmlFor={id} className={`h-20 from-surface/70 text-muted-foreground ${fade}`}>
-          Expand
-        </label>
-      )}
-      {collapsed === "preview" && (
-        <label className={`h-full from-transparent ${fade}`}>
-          <input type="checkbox" className="sr-only" />
-          <span className="flex h-8 items-center rounded-[10px] border border-border bg-background px-3 hover:bg-muted">
-            View Code
-          </span>
+      {collapse && (
+        <label
+          htmlFor={id}
+          className="absolute inset-x-0 bottom-0 flex h-20 cursor-pointer items-end justify-center bg-linear-to-b from-transparent to-surface pb-3 text-xs font-medium text-muted-foreground hover:text-foreground group-has-checked/code:hidden"
+        >
+          Show all {lines.length} lines
         </label>
       )}
     </figure>
