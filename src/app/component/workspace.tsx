@@ -13,7 +13,7 @@ const tabs: { id: Tab; label: string; icon: IconName }[] = [
   { id: "overview", label: "Overview", icon: "info" },
   { id: "install", label: "Installation", icon: "download" },
   { id: "usage", label: "Usage", icon: "code" },
-  { id: "api", label: "API", icon: "sliders" },
+  { id: "props", label: "Props", icon: "sliders" },
 ];
 
 const viewports: { id: Viewport; label: string; icon: IconName; width?: number }[] = [
@@ -46,7 +46,7 @@ export function Workspace({
   next?: PageLink;
   sections: Record<Tab, ReactNode>;
 }) {
-  const { panel, setPanel } = useWorkspace();
+  const { panel, setPanel, lastTab } = useWorkspace();
 
   // Esc closes the panel, unless a dialog (search, menu) is taking it.
   useEffect(() => {
@@ -133,22 +133,36 @@ export function Workspace({
         <InfoPanel name={doc.name} sections={sections} />
       </div>
 
+      {/* A floating dock rather than a strip: it shares the page background and
+          sits beside whatever is open, so it reads as part of the layout. */}
       <nav
         aria-label="Documentation"
-        className="hidden w-12 shrink-0 flex-col items-center gap-1 border-l border-border bg-surface py-3 md:flex"
+        className="hidden shrink-0 flex-col pt-5 pr-2.5 sm:pt-7 md:flex"
       >
-        {tabs.map((tab) => (
+        <div className="flex flex-col items-center gap-0.5 rounded-xl border border-border bg-surface p-1">
           <IconButton
-            key={tab.id}
-            icon={tab.icon}
-            label={panel === tab.id ? `Close ${tab.label}` : tab.label}
+            icon={panel ? "panelRightClose" : "panelRightOpen"}
+            label={panel ? "Hide docs" : "Show docs"}
             side="left"
-            active={panel === tab.id}
-            aria-pressed={panel === tab.id}
-            onClick={() => setPanel(panel === tab.id ? null : tab.id)}
-            className="size-8"
+            active={panel !== null}
+            aria-expanded={panel !== null}
+            onClick={() => setPanel(panel ? null : lastTab)}
+            className="size-8 data-active:bg-background data-active:shadow-[0_0_0_1px_var(--border)]"
           />
-        ))}
+          <span aria-hidden className="my-1 h-px w-4 bg-border" />
+          {tabs.map((tab) => (
+            <IconButton
+              key={tab.id}
+              icon={tab.icon}
+              label={panel === tab.id ? `Close ${tab.label}` : tab.label}
+              side="left"
+              active={panel === tab.id}
+              aria-pressed={panel === tab.id}
+              onClick={() => setPanel(panel === tab.id ? null : tab.id)}
+              className="size-8 before:absolute before:top-1/2 before:-left-[5px] before:h-3.5 before:w-0.5 before:-translate-y-1/2 before:scale-y-0 before:rounded-full before:bg-foreground before:transition-transform before:duration-200 data-active:bg-background data-active:shadow-[0_0_0_1px_var(--border)] data-active:before:scale-y-100"
+            />
+          ))}
+        </div>
       </nav>
     </div>
   );

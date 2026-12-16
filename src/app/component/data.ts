@@ -1,3 +1,5 @@
+import type { IconName } from "./icons";
+
 // One entry per component. Every doc view, the sidebar, search and the
 // preview route read from here, so a new component is one new entry.
 
@@ -14,13 +16,18 @@ export type ComponentDoc = {
   category: (typeof categories)[number];
   description: string;
   isNew: boolean;
+  // Stands in for the name when the sidebar is collapsed.
+  icon: IconName;
   // How to interact with the live preview, shown in the toolbar.
   hint: string;
   // Files under src/components/ui, in install order.
   files: string[];
+  // npm packages the files import, beyond React and Tailwind. Drives the
+  // install command; leave empty when there are none.
+  dependencies: string[];
   requirements: string;
-  demo: string;
-  usage: string;
+  // Two blocks in the Usage tab: what to import, then how to render it.
+  usage: { intro: string; imports: string; example: string };
   usageNote: string;
   props: Prop[];
   // Behaviour, theming and accessibility facts taken from the source.
@@ -32,28 +39,10 @@ export const categories = ["Effects", "Backgrounds", "Cards", "Sections"] as con
 const plainRequirements =
   "React and Tailwind CSS v4. There are no other packages to install.";
 
-const projectsDemo = (component: string, file: string) => `import { ${component} } from "@/components/ui/${file}";
-
-const projects = [
-  {
-    title: "Orbit",
-    kind: "Personal project",
-    description: "A tiny dashboard for watching satellites pass overhead.",
-    image: "/demo/orbit.svg",
-    tags: ["React", "TypeScript", "WebGL"],
-    href: "https://example.com",
-    codeUrl: "https://example.com",
-  },
-  // ...more projects
-];
-
-export default function Demo() {
-  return <${component} projects={projects} />;
-}`;
-
 export const docs: ComponentDoc[] = [
   {
     slug: "ascii-banner",
+    icon: "type",
     name: "ASCII Banner",
     category: "Effects",
     description:
@@ -61,17 +50,14 @@ export const docs: ComponentDoc[] = [
     isNew: true,
     hint: "Move your cursor over the letters",
     files: ["ascii-banner.tsx"],
+    dependencies: [],
     requirements: plainRequirements,
-    demo: `import { AsciiBanner } from "@/components/ui/ascii-banner";
-
-export default function Demo() {
-  return <AsciiBanner word="GROUT" />;
-}`,
-    usage: `<AsciiBanner
-  word="HELLO"
-  accentColor="#3b82f6"
-  className="text-neutral-500"
-/>`,
+    usage: {
+      intro:
+        "Import AsciiBanner and give it a word. The letters take the text color and font of their parent, so it follows your theme.",
+      imports: `import { AsciiBanner } from "@/components/ui/ascii-banner"`,
+      example: `<AsciiBanner word="HELLO" accentColor="#3b82f6" />`,
+    },
     usageNote:
       "The letters use the text color and font of the page, so the banner follows your theme. You can change both with classes.",
     props: [
@@ -102,6 +88,7 @@ export default function Demo() {
   },
   {
     slug: "ascii-clouds",
+    icon: "cloud",
     name: "ASCII Clouds",
     category: "Backgrounds",
     description:
@@ -109,13 +96,14 @@ export default function Demo() {
     isNew: true,
     hint: "Hover the clouds, switch the preview theme for night",
     files: ["ascii-clouds.tsx"],
+    dependencies: [],
     requirements: plainRequirements,
-    demo: `import { AsciiClouds } from "@/components/ui/ascii-clouds";
-
-export default function Demo() {
-  return <AsciiClouds />;
-}`,
-    usage: `<AsciiClouds className="h-64 rounded-lg" />`,
+    usage: {
+      intro:
+        "Import AsciiClouds and set its height with a class. It fills the full width and switches to night when the page is dark.",
+      imports: `import { AsciiClouds } from "@/components/ui/ascii-clouds"`,
+      example: `<AsciiClouds className="h-64 rounded-lg" />`,
+    },
     usageNote:
       "The sky turns to night when the page is in dark mode, following the data-theme attribute or the system setting. Move the cursor over the clouds to light them up.",
     props: [
@@ -135,24 +123,26 @@ export default function Demo() {
   },
   {
     slug: "ascii-flow-trail",
+    icon: "waves",
     name: "ASCII Flow Trail",
     category: "Effects",
     description: "A trail of dithered ASCII glyphs that follows the cursor.",
     isNew: true,
     hint: "Move your cursor across the canvas to draw",
     files: ["ascii-flow-trail.tsx"],
+    dependencies: [],
     requirements: plainRequirements,
-    demo: `import { AsciiFlowTrail } from "@/components/ui/ascii-flow-trail";
-
-export default function Demo() {
-  return <AsciiFlowTrail />;
-}`,
-    usage: `<AsciiFlowTrail
+    usage: {
+      intro:
+        "Import AsciiFlowTrail and place it where the cursor should draw. Every prop is optional; without a tint the trail uses the text color.",
+      imports: `import { AsciiFlowTrail } from "@/components/ui/ascii-flow-trail"`,
+      example: `<AsciiFlowTrail
   glyphSet={2}
   tint="#3b82f6"
   trackMouse={40}
   className="h-96"
 />`,
+    },
     usageNote:
       "Move the cursor over the canvas to draw. Without a tint the trail uses the text color, so it follows your theme. Lower trackMouse to let the trail wander on its own.",
     props: [
@@ -214,6 +204,7 @@ export default function Demo() {
   },
   {
     slug: "ascii-card",
+    icon: "ticket",
     name: "ASCII Card",
     category: "Cards",
     description:
@@ -221,27 +212,23 @@ export default function Demo() {
     isNew: true,
     hint: "Hover the letters, switch the preview theme for night",
     files: ["ascii-clouds.tsx", "ascii-card.tsx"],
+    dependencies: [],
     requirements:
       "React and Tailwind CSS v4. It imports ASCII Clouds from the same folder, so add both files.",
-    demo: `import { AsciiCard } from "@/components/ui/ascii-card";
-
-export default function Demo() {
-  return (
-    <AsciiCard topLeft="To · Grout UI" bottomLeft="Say hello">
-      <p className="py-4 text-sm">Anything you put here sits below the tear line.</p>
-    </AsciiCard>
-  );
-}`,
-    usage: `<AsciiCard
+    usage: {
+      intro:
+        "Import AsciiCard and pass your content as children; it sits below the tear line. The corner labels and words are optional.",
+      imports: `import { AsciiCard } from "@/components/ui/ascii-card"`,
+      example: `<AsciiCard
   words={["HELLO", "HOLA", "CIAO"]}
-  hold={sent ? "THANKS" : undefined}
   topLeft="To · Grout UI"
   topRight="9:41 IST"
   bottomLeft="Say hello"
   bottomRight="Straight to my inbox"
 >
-  <form>...</form>
+  <p className="py-4 text-sm">Anything you put here sits below the tear line.</p>
 </AsciiCard>`,
+    },
     usageNote:
       "The sky turns to night when the page is in dark mode, following the data-theme attribute or the system setting. The words cycle every few seconds; set hold to stop on one. Move the cursor over the letters to light them up.",
     props: [
@@ -275,6 +262,7 @@ export default function Demo() {
   },
   {
     slug: "project-stack",
+    icon: "layers",
     name: "Project Stack",
     category: "Sections",
     description:
@@ -282,13 +270,38 @@ export default function Demo() {
     isNew: true,
     hint: "Scroll inside the preview to stack the cards",
     files: ["project-stack.tsx"],
+    dependencies: [],
     requirements: plainRequirements,
-    demo: projectsDemo("ProjectStack", "project-stack"),
-    usage: `<ProjectStack
-  projects={projects}
-  top={88} // on the page: clear a 64px sticky header
-  accentColor="#f97316"
-/>`,
+    usage: {
+      intro:
+        "Import ProjectStack and its StackProject type, describe your projects, then render the deck. Set top to clear any sticky header.",
+      imports: `import {
+  ProjectStack,
+  type StackProject,
+} from "@/components/ui/project-stack"`,
+      example: `const projects: StackProject[] = [
+  {
+    title: "Orbit",
+    kind: "Personal project",
+    description: "A tiny dashboard for watching satellites pass overhead.",
+    image: "/projects/orbit.png",
+    tags: ["React", "TypeScript", "WebGL"],
+    href: "https://example.com",
+    codeUrl: "https://github.com/you/orbit",
+  },
+  {
+    title: "Ledger",
+    description: "Invoices, expenses and tax totals in one calm screen.",
+    image: "/projects/ledger.png",
+    tags: ["Next.js", "Postgres"],
+    href: "https://example.com",
+  },
+]
+
+export function Projects() {
+  return <ProjectStack projects={projects} top={88} accentColor="#f97316" />
+}`,
+    },
     usageNote:
       "Cards stick one after another as the page scrolls. Set top to clear any sticky header. It takes the same projects array as Project Showcase, so you can switch between the two.",
     props: [
@@ -319,6 +332,7 @@ export default function Demo() {
   },
   {
     slug: "project-showcase",
+    icon: "rows",
     name: "Project Showcase",
     category: "Sections",
     description:
@@ -326,9 +340,38 @@ export default function Demo() {
     isNew: true,
     hint: "Click a row to open it",
     files: ["project-showcase.tsx"],
+    dependencies: [],
     requirements: plainRequirements,
-    demo: projectsDemo("ProjectShowcase", "project-showcase"),
-    usage: `<ProjectShowcase projects={projects} accentColor="#f97316" />`,
+    usage: {
+      intro:
+        "Import ProjectShowcase and its ShowcaseProject type, describe your projects, then render the list. It takes the same data as Project Stack.",
+      imports: `import {
+  ProjectShowcase,
+  type ShowcaseProject,
+} from "@/components/ui/project-showcase"`,
+      example: `const projects: ShowcaseProject[] = [
+  {
+    title: "Orbit",
+    kind: "Personal project",
+    description: "A tiny dashboard for watching satellites pass overhead.",
+    image: "/projects/orbit.png",
+    tags: ["React", "TypeScript", "WebGL"],
+    href: "https://example.com",
+    codeUrl: "https://github.com/you/orbit",
+  },
+  {
+    title: "Ledger",
+    description: "Invoices, expenses and tax totals in one calm screen.",
+    image: "/projects/ledger.png",
+    tags: ["Next.js", "Postgres"],
+    href: "https://example.com",
+  },
+]
+
+export function Projects() {
+  return <ProjectShowcase projects={projects} accentColor="#f97316" />
+}`,
+    },
     usageNote:
       "Click a row to open it in place and show the whole screenshot, the description, tags and links; click again to close it. One row is open at a time, and the first starts open. Colors follow the page theme.",
     props: [

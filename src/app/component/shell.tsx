@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   createContext,
+  useCallback,
   useContext,
   useEffect,
   useRef,
@@ -12,24 +13,36 @@ import {
   type ReactNode,
 } from "react";
 import { categories, docs, hrefOf } from "./data";
-import { Icon, Logo } from "./icons";
+import { IconButton } from "./icon-button";
+import { Icon, Logo, type IconName } from "./icons";
 import { Search } from "./search";
 import { ThemeToggle } from "./theme-toggle";
 
-export type Tab = "overview" | "install" | "usage" | "api";
+export type Tab = "overview" | "install" | "usage" | "props";
 export type Viewport = "desktop" | "tablet" | "mobile";
 export type Canvas = "plain" | "dots" | "checker";
+export type PackageManager = "pnpm" | "npm" | "yarn" | "bun";
 
 // Lives in the layout, so preview settings and the docs panel survive
 // moving from one component to the next.
 function useWorkspaceState() {
-  const [panel, setPanel] = useState<Tab | null>(null);
+  const [panel, setPanelState] = useState<Tab | null>(null);
+  // Where the docs toggle reopens the panel.
+  const [lastTab, setLastTab] = useState<Tab>("overview");
+  const setPanel = useCallback((tab: Tab | null) => {
+    setPanelState(tab);
+    if (tab) setLastTab(tab);
+  }, []);
+  const [navCollapsed, setNavCollapsed] = useState(false);
+  const [packageManager, setPackageManager] = useState<PackageManager>("npm");
   const [viewport, setViewport] = useState<Viewport>("desktop");
   const [canvas, setCanvas] = useState<Canvas>("plain");
   const [previewTheme, setPreviewTheme] = useState<"light" | "dark" | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
   return {
-    panel, setPanel,
+    panel, setPanel, lastTab,
+    navCollapsed, setNavCollapsed,
+    packageManager, setPackageManager,
     viewport, setViewport,
     canvas, setCanvas,
     previewTheme, setPreviewTheme,
@@ -70,11 +83,44 @@ export function Shell({
     drawer.current?.close();
   }, [pathname]);
 
+  const { setNavCollapsed } = state;
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "b") {
+        event.preventDefault();
+        setNavCollapsed((collapsed) => !collapsed);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [setNavCollapsed]);
+
   return (
     <WorkspaceContext value={state}>
       <div className="flex h-dvh overflow-hidden bg-background text-foreground">
-        <aside className="hidden w-[248px] shrink-0 border-r border-border bg-surface lg:block">
-          <Sidebar version={version} />
+        {/* Both layers stay mounted: the full sidebar keeps its width and is
+            clipped, so its text never reflows while the rail fades in over it. */}
+        <aside
+          className={`relative hidden shrink-0 overflow-hidden border-r border-border bg-surface transition-[width] duration-300 ease-snappy lg:block ${
+            state.navCollapsed ? "w-14" : "w-[248px]"
+          }`}
+        >
+          <div
+            inert={state.navCollapsed}
+            className={`absolute inset-y-0 left-0 w-[248px] transition-opacity duration-200 ${
+              state.navCollapsed ? "opacity-0" : "opacity-100 delay-75"
+            }`}
+          >
+            <Sidebar version={version} />
+          </div>
+          <div
+            inert={!state.navCollapsed}
+            className={`absolute inset-y-0 left-0 w-14 transition-opacity duration-200 ${
+              state.navCollapsed ? "opacity-100 delay-100" : "pointer-events-none opacity-0"
+            }`}
+          >
+            <CollapsedRail />
+          </div>
         </aside>
 
         <div className="flex min-w-0 flex-1 flex-col">
@@ -121,7 +167,7 @@ export function Shell({
 
 function Sidebar({ version, onClose }: { version: string; onClose?: () => void }) {
   const pathname = usePathname();
-  const { setSearchOpen } = useWorkspace();
+  const { setSearchOpen, setNavCollapsed } = useWorkspace();
   const isMac = useIsMac();
   const [closed, setClosed] = useState<string[]>([]);
 
@@ -138,6 +184,15 @@ function Sidebar({ version, onClose }: { version: string; onClose?: () => void }
         <span className="rounded-full border border-border px-1.5 py-px font-mono text-[10px] text-muted-foreground">
           v{version}
         </span>
+        {!onClose && (
+          <IconButton
+            icon="panelLeftClose"
+            label={`Collapse sidebar · ${isMac ? "⌘" : "Ctrl "}B`}
+            aria-keyshortcuts={isMac ? "Meta+B" : "Control+B"}
+            onClick={() => setNavCollapsed(true)}
+            className="ml-auto"
+          />
+        )}
         {onClose && (
           <button
             type="button"
@@ -237,6 +292,98 @@ function Sidebar({ version, onClose }: { version: string; onClose?: () => void }
         <div className="ml-auto">
           <ThemeToggle />
         </div>
+      </div>
+    </div>
+  );
+}
+
+// Tooltips here are fixed to the viewport: the rail clips its overflow while it
+// animates, and a fixed box is the one thing that escapes that clip.
+function useRailTip(label: string) {
+  const [at, setAt] = useState<{ x: number; y: number } | null>(null);
+  const show = (event: { currentTarget: HTMLElement }) => {
+    const box = event.currentTarget.getBoundingClientRect();
+    setAt({ x: box.right + 10, y: box.top + box.height / 2 });
+  };
+  const hide = () => setAt(null);
+  return {
+    handlers: { onMouseEnter: show, onFocus: show, onMouseLeave: hide, onBlur: hide },
+    tip: at && (
+      <span
+        aria-hidden
+        style={{ left: at.x, top: at.y }}
+        className="pointer-events-none fixed z-50 -translate-y-1/2 rounded-md bg-primary px-2 py-1 text-[11px] font-medium whitespace-nowrap text-primary-foreground shadow-sm transition-[opacity,translate] delay-150 duration-150 starting:-translate-x-1 starting:opacity-0"
+      >
+        {label}
+      </span>
+    ),
+  };
+}
+
+const railItem =
+  "relative flex size-9 items-center justify-center rounded-lg text-muted-foreground transition-colors duration-150 hover:bg-accent/60 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-foreground/40 aria-[current=page]:bg-accent aria-[current=page]:text-foreground before:absolute before:top-1/2 before:-left-2.5 before:h-4 before:w-0.5 before:-translate-y-1/2 before:scale-y-0 before:rounded-full before:bg-foreground before:transition-transform before:duration-200 aria-[current=page]:before:scale-y-100";
+
+function RailLink({ href, icon, label, current }: { href: string; icon: IconName; label: string; current: boolean }) {
+  const { handlers, tip } = useRailTip(label);
+  return (
+    <Link href={href} aria-label={label} aria-current={current ? "page" : undefined} className={railItem} {...handlers}>
+      <Icon name={icon} className="size-4" />
+      {tip}
+    </Link>
+  );
+}
+
+function RailButton({ icon, label, onClick, shortcut }: { icon: IconName; label: string; onClick: () => void; shortcut?: string }) {
+  const { handlers, tip } = useRailTip(label);
+  return (
+    <button type="button" aria-label={label} aria-keyshortcuts={shortcut} onClick={onClick} className={railItem} {...handlers}>
+      <Icon name={icon} className="size-4" />
+      {tip}
+    </button>
+  );
+}
+
+function CollapsedRail() {
+  const pathname = usePathname();
+  const { setSearchOpen, setNavCollapsed } = useWorkspace();
+  const isMac = useIsMac();
+  const mod = isMac ? "⌘" : "Ctrl ";
+
+  return (
+    <div className="flex h-full flex-col items-center">
+      <div className="flex h-14 shrink-0 items-center">
+        <RailButton
+          icon="panelLeftOpen"
+          label={`Expand sidebar · ${mod}B`}
+          shortcut={isMac ? "Meta+B" : "Control+B"}
+          onClick={() => setNavCollapsed(false)}
+        />
+      </div>
+      <RailButton icon="search" label={`Search · ${mod}K`} onClick={() => setSearchOpen(true)} />
+
+      <nav aria-label="Components" className="mt-3 flex min-h-0 flex-1 flex-col items-center gap-1 overflow-y-auto [scrollbar-width:none]">
+        <RailLink href="/component" icon="grid" label="All components" current={pathname === "/component"} />
+        {categories.map((category) => (
+          <div key={category} role="group" aria-label={category} className="flex flex-col items-center gap-1">
+            <span aria-hidden className="my-1.5 h-px w-4 bg-border" />
+            {docs
+              .filter((doc) => doc.category === category)
+              .map((doc) => (
+                <RailLink
+                  key={doc.slug}
+                  href={hrefOf(doc)}
+                  icon={doc.icon}
+                  label={doc.name}
+                  current={pathname === hrefOf(doc)}
+                />
+              ))}
+          </div>
+        ))}
+      </nav>
+
+      <div className="flex shrink-0 flex-col items-center gap-1 border-t border-border py-2">
+        <RailLink href="/" icon="home" label="Home" current={false} />
+        <ThemeToggle />
       </div>
     </div>
   );

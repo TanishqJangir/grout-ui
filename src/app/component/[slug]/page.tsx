@@ -4,6 +4,8 @@ import type { Metadata } from "next";
 import { Suspense, type ReactNode } from "react";
 import { notFound } from "next/navigation";
 import { CodeBlock } from "../code-block";
+import { Icon } from "../icons";
+import { InstallCommand } from "../install-command";
 import { docs, getDoc, hrefOf, type ComponentDoc } from "../data";
 import { TabLink, Workspace, WorkspaceSkeleton } from "../workspace";
 
@@ -35,7 +37,7 @@ function Overview({ doc }: { doc: ComponentDoc }) {
         ))}
       </span>,
     ],
-    ["Dependencies", "None"],
+    ["Dependencies", doc.dependencies.length ? <span key="deps" className="font-mono text-xs">{doc.dependencies.join(", ")}</span> : "None"],
     ["Requires", "React, Tailwind CSS v4"],
     ["Props", doc.props.length],
   ];
@@ -66,7 +68,7 @@ function Overview({ doc }: { doc: ComponentDoc }) {
 
       <div className="flex flex-col items-start gap-2 border-t border-border pt-6">
         <TabLink tab="install">Install {doc.name}</TabLink>
-        <TabLink tab="api">See all {doc.props.length} props</TabLink>
+        <TabLink tab="props">See all {doc.props.length} props</TabLink>
       </div>
     </div>
   );
@@ -75,62 +77,99 @@ function Overview({ doc }: { doc: ComponentDoc }) {
 function Install({ doc, sources }: { doc: ComponentDoc; sources: { file: string; code: string }[] }) {
   const steps: { title: string; body: ReactNode }[] = [
     {
-      title: "Check the requirements",
+      title: "Check the requirements.",
       body: <p className="text-muted-foreground">{doc.requirements}</p>,
     },
-    ...sources.map(({ file, code }) => ({
-      title: `Create components/ui/${file}`,
-      body: <CodeBlock title={file} code={code} collapsible />,
-    })),
+    ...(doc.dependencies.length
+      ? [
+          {
+            title: "Install the following dependencies.",
+            body: <InstallCommand packages={doc.dependencies} />,
+          },
+        ]
+      : []),
     {
-      title: "Import it, matching the path to your project",
-      body: <CodeBlock title="demo.tsx" code={doc.demo} />,
+      title: "Copy and paste the following code into your project.",
+      body: (
+        <div className="space-y-3">
+          {sources.map(({ file, code }) => (
+            <CodeBlock key={file} title={`components/ui/${file}`} code={code} collapsible />
+          ))}
+        </div>
+      ),
+    },
+    {
+      title: "Update the import paths to match your project setup.",
+      body: (
+        <p className="text-muted-foreground">
+          The examples import from <code className="font-mono text-[12.5px] text-foreground">@/components/ui</code>.
+        </p>
+      ),
     },
   ];
   return (
-    <div className="text-[13.5px]/6">
-      <div className="mb-6 rounded-lg border border-border bg-surface px-3.5 py-3 text-[13px] text-muted-foreground">
-        <span className="font-medium text-foreground">Manual installation.</span> Copy the
-        source into your project; there is no CLI yet.
-      </div>
-      <ol>
-        {steps.map((step, index) => (
-          <li
-            key={step.title}
-            className="relative pb-8 pl-9 before:absolute before:top-7 before:bottom-2 before:left-[11px] before:w-px before:bg-border last:pb-0 last:before:hidden"
-          >
-            <span
-              aria-hidden
-              className="absolute top-0 left-0 flex size-6 items-center justify-center rounded-full border border-border bg-background text-[11px] font-medium tabular-nums"
+    <div className="space-y-8 text-[13.5px]/6">
+      <section>
+        <div className="mb-3 flex items-center gap-2">
+          <h3 className="text-[13px] font-medium">Command</h3>
+          <span className="rounded-full border border-border px-1.5 py-px text-[10.5px] font-medium text-muted-foreground">
+            Coming soon
+          </span>
+        </div>
+        <p className="mb-3 text-pretty text-muted-foreground">
+          Add {doc.name} to your project with one command. The CLI is not released
+          yet, so use the manual steps below for now.
+        </p>
+        <div
+          aria-disabled="true"
+          className="flex h-11 items-center gap-2.5 rounded-lg border border-dashed border-border bg-surface px-3 font-mono text-xs text-muted-foreground"
+        >
+          <Icon name="terminal" className="size-3.5" />
+          <span className="min-w-0 flex-1 truncate">CLI installation is not available yet</span>
+          <span aria-hidden className="flex size-7 items-center justify-center opacity-40">
+            <Icon name="copy" />
+          </span>
+        </div>
+      </section>
+
+      <section>
+        <h3 className="mb-4 text-[13px] font-medium">Manual</h3>
+        <ol>
+          {steps.map((step, index) => (
+            <li
+              key={step.title}
+              className="relative pb-8 pl-9 before:absolute before:top-7 before:bottom-2 before:left-[11px] before:w-px before:bg-border last:pb-0 last:before:hidden"
             >
-              {index + 1}
-            </span>
-            <h3 className="mb-3 text-[13px] leading-6 font-medium">{step.title}</h3>
-            {step.body}
-          </li>
-        ))}
-      </ol>
+              <span
+                aria-hidden
+                className="absolute top-0 left-0 flex size-6 items-center justify-center rounded-full border border-border bg-background text-[11px] font-medium tabular-nums"
+              >
+                {index + 1}
+              </span>
+              <h4 className="mb-3 text-[13px] leading-6 font-medium">{step.title}</h4>
+              {step.body}
+            </li>
+          ))}
+        </ol>
+      </section>
     </div>
   );
 }
 
 function Usage({ doc }: { doc: ComponentDoc }) {
   return (
-    <div className="space-y-8 text-[13.5px]/6">
-      <section>
-        <Heading>Basic usage</Heading>
-        <p className="mb-4 text-pretty text-muted-foreground">{doc.usageNote}</p>
-        <CodeBlock code={doc.usage} />
-      </section>
-      <section>
-        <Heading>Full example</Heading>
-        <CodeBlock title="demo.tsx" code={doc.demo} />
-      </section>
+    <div className="text-[13.5px]/6">
+      <Heading>Usage</Heading>
+      <p className="mb-4 text-pretty text-muted-foreground">{doc.usage.intro}</p>
+      <div className="space-y-3">
+        <CodeBlock title="Import" code={doc.usage.imports} />
+        <CodeBlock title="Example" code={doc.usage.example} collapsible />
+      </div>
     </div>
   );
 }
 
-function Api({ doc }: { doc: ComponentDoc }) {
+function Props({ doc }: { doc: ComponentDoc }) {
   return (
     <div>
       <Heading>Props</Heading>
@@ -205,7 +244,7 @@ async function ComponentDoc({ params }: { params: Promise<{ slug: string }> }) {
         overview: <Overview doc={doc} />,
         install: <Install doc={doc} sources={sources} />,
         usage: <Usage doc={doc} />,
-        api: <Api doc={doc} />,
+        props: <Props doc={doc} />,
       }}
     />
   );
