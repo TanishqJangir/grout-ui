@@ -50,7 +50,7 @@ function AsciiShot({ src }: { src: string }) {
     const img = new Image()
 
     const sample = () => {
-      if (!img.naturalWidth || !width) return
+      if (!img.naturalWidth || !width || !height) return
       const off = document.createElement('canvas')
       off.width = cols
       off.height = rows
