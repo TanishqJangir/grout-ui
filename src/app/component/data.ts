@@ -3,16 +3,18 @@ import type { IconName } from "./icons";
 // One entry per component. Every doc view, the sidebar, search and the
 // preview route read from here, so a new component is one new entry.
 
+// Only the description lives here: names, types, defaults and whether a prop is
+// required are read from the component source, so they cannot drift.
 export type Prop = {
   name: string;
-  type: string;
-  fallback: string;
   about: string;
 };
 
 export type ComponentDoc = {
   slug: string;
   name: string;
+  // The exported component function, read for its props.
+  component: string;
   category: (typeof categories)[number];
   description: string;
   isNew: boolean;
@@ -44,6 +46,7 @@ export const docs: ComponentDoc[] = [
     slug: "ascii-banner",
     icon: "type",
     name: "ASCII Banner",
+    component: "AsciiBanner",
     category: "Effects",
     description:
       "A word drawn in animated ASCII characters that ripple around the cursor.",
@@ -63,20 +66,14 @@ export const docs: ComponentDoc[] = [
     props: [
       {
         name: "word",
-        type: "string",
-        fallback: "required",
         about: "The text to draw. Short words read best.",
       },
       {
         name: "accentColor",
-        type: "string",
-        fallback: '"#ff6b35"',
         about: "Any CSS color, used for the characters near the cursor.",
       },
       {
         name: "className",
-        type: "string",
-        fallback: '""',
         about:
           "Extra classes. Text color and font family change the letters, height changes the size.",
       },
@@ -90,6 +87,7 @@ export const docs: ComponentDoc[] = [
     slug: "ascii-clouds",
     icon: "cloud",
     name: "ASCII Clouds",
+    component: "AsciiClouds",
     category: "Backgrounds",
     description:
       "A sky of drifting ASCII clouds with a sun by day and a moon by night.",
@@ -109,8 +107,6 @@ export const docs: ComponentDoc[] = [
     props: [
       {
         name: "className",
-        type: "string",
-        fallback: '"h-36 sm:h-48"',
         about:
           "Extra classes. Height sets the size of the sky; the width is always full.",
       },
@@ -125,6 +121,7 @@ export const docs: ComponentDoc[] = [
     slug: "ascii-flow-trail",
     icon: "waves",
     name: "ASCII Flow Trail",
+    component: "AsciiFlowTrail",
     category: "Effects",
     description: "A trail of dithered ASCII glyphs that follows the cursor.",
     isNew: true,
@@ -148,55 +145,41 @@ export const docs: ComponentDoc[] = [
     props: [
       {
         name: "glyphSet",
-        type: "0 | 1 | 2 | 3 | 4",
-        fallback: "3",
         about:
           "Glyphs and dithering: halftone dots, halftone square, Bayer, Floyd-Steinberg, Atkinson.",
       },
-      { name: "scale", type: "number", fallback: "24", about: "Glyph size, 0 to 100. Never smaller than 6px." },
-      { name: "gamma", type: "number", fallback: "0", about: "Brightness curve, -1 to 1." },
-      { name: "opacity", type: "number", fallback: "100", about: "Overall visibility, 0 to 100." },
+      { name: "scale", about: "Glyph size, 0 to 100. Never smaller than 6px." },
+      { name: "gamma", about: "Brightness curve, -1 to 1." },
+      { name: "opacity", about: "Overall visibility, 0 to 100." },
       {
         name: "monochrome",
-        type: "boolean",
-        fallback: "true",
         about: "Draw in the tint only. When false, colorMix blends white with the tint.",
       },
-      { name: "invertOrder", type: "boolean", fallback: "true", about: "Reverse the glyph ramp." },
+      { name: "invertOrder", about: "Reverse the glyph ramp." },
       {
         name: "blendMode",
-        type: '"Normal" | "Add" | "Screen" | "Multiply" | "Difference"',
-        fallback: '"Normal"',
         about: "How the glyphs blend with each other.",
       },
-      { name: "radius", type: "number", fallback: "20", about: "Brush size, 0 to 100." },
-      { name: "strength", type: "number", fallback: "82", about: "Brush strength, 0 to 100." },
-      { name: "turbulence", type: "number", fallback: "100", about: "Wobble in the trail, 0 to 100." },
-      { name: "tint", type: "string", fallback: "text color", about: "Any CSS color for the trail." },
+      { name: "radius", about: "Brush size, 0 to 100." },
+      { name: "strength", about: "Brush strength, 0 to 100." },
+      { name: "turbulence", about: "Wobble in the trail, 0 to 100." },
+      { name: "tint", about: "Any CSS color for the trail. Without it the trail uses the text color." },
       {
         name: "colorMix",
-        type: "number",
-        fallback: "100",
         about: "Blend between white and the tint when monochrome is false.",
       },
-      { name: "tail", type: "number", fallback: "100", about: "Trail length, 0 to 100." },
+      { name: "tail", about: "Trail length, 0 to 100." },
       {
         name: "trailBlend",
-        type: '"Normal" | "Add" | "Screen" | "Multiply" | "Difference"',
-        fallback: '"Screen"',
         about: "How points along the trail combine.",
       },
       {
         name: "trackMouse",
-        type: "number",
-        fallback: "100",
         about: "How closely the trail follows the cursor. Lower values move on their own.",
       },
-      { name: "momentum", type: "number", fallback: "42", about: "Smoothness of the trail movement, 0 to 100." },
+      { name: "momentum", about: "Smoothness of the trail movement, 0 to 100." },
       {
         name: "className",
-        type: "string",
-        fallback: '""',
         about: "Extra classes. Height sets the size; the default is h-75.",
       },
     ],
@@ -206,6 +189,7 @@ export const docs: ComponentDoc[] = [
     slug: "ascii-card",
     icon: "ticket",
     name: "ASCII Card",
+    component: "AsciiCard",
     category: "Cards",
     description:
       "A ticket-style card with big ASCII words morphing over a cloudy sky.",
@@ -234,25 +218,19 @@ export const docs: ComponentDoc[] = [
     props: [
       {
         name: "words",
-        type: "string[]",
-        fallback: '["HELLO", "NAMASTE", "HOLA", "BONJOUR", "CIAO"]',
         about:
           "Words to cycle through. Only the letters A B C E H I J K L M N O R S T U are drawn.",
       },
       {
         name: "hold",
-        type: "string",
-        fallback: "undefined",
         about: "Morph to this word and stay on it, e.g. THANKS after a form is sent.",
       },
-      {
-        name: "topLeft / topRight / bottomLeft / bottomRight",
-        type: "ReactNode",
-        fallback: "undefined",
-        about: "Small labels in the corners of the sky. bottomRight hides on small screens.",
-      },
-      { name: "children", type: "ReactNode", fallback: "undefined", about: "The card body, below the tear line." },
-      { name: "className", type: "string", fallback: '""', about: "Extra classes for the outer card." },
+      { name: "topLeft", about: "Small label in the top-left corner of the sky." },
+      { name: "topRight", about: "Small label in the top-right corner of the sky." },
+      { name: "bottomLeft", about: "Small label in the bottom-left corner of the sky. Changes to it are announced." },
+      { name: "bottomRight", about: "Small label in the bottom-right corner of the sky. Hidden on small screens." },
+      { name: "children", about: "The card body, below the tear line." },
+      { name: "className", about: "Extra classes for the outer card." },
     ],
     notes: [
       "The animated letters are decorative and hidden from assistive technology.",
@@ -264,6 +242,7 @@ export const docs: ComponentDoc[] = [
     slug: "project-stack",
     icon: "layers",
     name: "Project Stack",
+    component: "ProjectStack",
     category: "Sections",
     description:
       "A deck of project cards that stack as you scroll, with screenshots that decode from ASCII.",
@@ -307,22 +286,16 @@ export function Projects() {
     props: [
       {
         name: "projects",
-        type: "StackProject[]",
-        fallback: "required",
         about:
           "One card each: title, description, image, tags and href, plus optional kind, codeUrl and demoUrl.",
       },
       {
         name: "top",
-        type: "number",
-        fallback: "40",
         about:
           "Pixels from the top of the scroll container (the page, or a box with overflow-y-auto) where the first card sticks.",
       },
       {
         name: "accentColor",
-        type: "string",
-        fallback: '"#3b82f6"',
         about: "Any CSS color, for the number, the main button and the ASCII scanline.",
       },
     ],
@@ -334,6 +307,7 @@ export function Projects() {
     slug: "project-showcase",
     icon: "rows",
     name: "Project Showcase",
+    component: "ProjectShowcase",
     category: "Sections",
     description:
       "An editorial index of projects: one big row each, opening in place to show the screenshot and links.",
@@ -377,15 +351,11 @@ export function Projects() {
     props: [
       {
         name: "projects",
-        type: "ShowcaseProject[]",
-        fallback: "required",
         about:
           "One row each: title, description, image, tags and href, plus optional kind, codeUrl and demoUrl.",
       },
       {
         name: "accentColor",
-        type: "string",
-        fallback: '"#3b82f6"',
         about: "Any CSS color, for the open number and the Live site button.",
       },
     ],

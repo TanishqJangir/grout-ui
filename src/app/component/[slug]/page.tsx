@@ -4,8 +4,9 @@ import type { Metadata } from "next";
 import { Suspense, type ReactNode } from "react";
 import { notFound } from "next/navigation";
 import { CodeBlock } from "../code-block";
-import { Icon } from "../icons";
 import { InstallCommand } from "../install-command";
+import { InstallTabs } from "../install-tabs";
+import { readProps, type PropInfo } from "../read-props";
 import { docs, getDoc, hrefOf, type ComponentDoc } from "../data";
 import { TabLink, Workspace, WorkspaceSkeleton } from "../workspace";
 
@@ -108,32 +109,9 @@ function Install({ doc, sources }: { doc: ComponentDoc; sources: { file: string;
     },
   ];
   return (
-    <div className="space-y-8 text-[13.5px]/6">
-      <section>
-        <div className="mb-3 flex items-center gap-2">
-          <h3 className="text-[13px] font-medium">Command</h3>
-          <span className="rounded-full border border-border px-1.5 py-px text-[10.5px] font-medium text-muted-foreground">
-            Coming soon
-          </span>
-        </div>
-        <p className="mb-3 text-pretty text-muted-foreground">
-          Add {doc.name} to your project with one command. The CLI is not released
-          yet, so use the manual steps below for now.
-        </p>
-        <div
-          aria-disabled="true"
-          className="flex h-11 items-center gap-2.5 rounded-lg border border-dashed border-border bg-surface px-3 font-mono text-xs text-muted-foreground"
-        >
-          <Icon name="terminal" className="size-3.5" />
-          <span className="min-w-0 flex-1 truncate">CLI installation is not available yet</span>
-          <span aria-hidden className="flex size-7 items-center justify-center opacity-40">
-            <Icon name="copy" />
-          </span>
-        </div>
-      </section>
-
-      <section>
-        <h3 className="mb-4 text-[13px] font-medium">Manual</h3>
+    <InstallTabs
+      name={doc.name}
+      manual={
         <ol>
           {steps.map((step, index) => (
             <li
@@ -151,8 +129,8 @@ function Install({ doc, sources }: { doc: ComponentDoc; sources: { file: string;
             </li>
           ))}
         </ol>
-      </section>
-    </div>
+      }
+    />
   );
 }
 
@@ -169,37 +147,80 @@ function Usage({ doc }: { doc: ComponentDoc }) {
   );
 }
 
-function Props({ doc }: { doc: ComponentDoc }) {
+type DocProp = PropInfo & { about: string };
+
+// Types and defaults come from the source; only descriptions come from data.ts.
+// A prop without a description, or a description without a prop, fails the build.
+function documentedProps(doc: ComponentDoc, sources: { code: string }[]): DocProp[] {
+  const source = sources.find(({ code }) => code.includes(`function ${doc.component}(`));
+  if (!source) throw new Error(`${doc.slug}: no file defines ${doc.component}`);
+  const props = readProps(source.code, doc.component);
+  const about = new Map(doc.props.map((prop) => [prop.name, prop.about]));
+  const missing = props.filter((prop) => !about.has(prop.name)).map((prop) => prop.name);
+  const stale = doc.props.filter((prop) => !props.some((p) => p.name === prop.name)).map((prop) => prop.name);
+  if (missing.length || stale.length)
+    throw new Error(`${doc.slug} props out of sync. Undocumented: ${missing.join(", ") || "none"}. Not in source: ${stale.join(", ") || "none"}.`);
+  return props.map((prop) => ({ ...prop, about: about.get(prop.name)! }));
+}
+
+function Props({ name, props }: { name: string; props: DocProp[] }) {
   return (
     <div>
       <Heading>Props</Heading>
-      <ul className="divide-y divide-border border-y border-border">
-        {doc.props.map((prop) => (
-          <li key={prop.name} className="py-3.5">
-            <div className="flex flex-wrap items-center gap-2">
-              <code className="font-mono text-[13px] font-medium">{prop.name}</code>
-              {prop.fallback === "required" && (
-                <span className="rounded bg-amber-500/10 px-1.5 py-px text-[10.5px] font-medium text-amber-700 dark:text-amber-400">
-                  required
-                </span>
-              )}
-            </div>
-            <p className="mt-1.5 text-[13px]/5.5 text-pretty text-muted-foreground">{prop.about}</p>
-            <dl className="mt-2 flex flex-wrap gap-x-4 gap-y-1 font-mono text-[11.5px]">
-              <div className="flex gap-1.5">
-                <dt className="text-muted-foreground">type</dt>
-                <dd className="text-[#005cc5] dark:text-[#79b8ff]">{prop.type}</dd>
-              </div>
-              {prop.fallback !== "required" && (
-                <div className="flex gap-1.5">
-                  <dt className="text-muted-foreground">default</dt>
-                  <dd className="text-[#032f62] dark:text-[#9ecbff]">{prop.fallback}</dd>
-                </div>
-              )}
-            </dl>
-          </li>
-        ))}
-      </ul>
+      <p className="mb-4 text-[13px] text-muted-foreground">{name} props</p>
+      <div className="overflow-hidden rounded-lg border border-border">
+        <table className="w-full table-fixed border-collapse text-left">
+          <colgroup>
+            <col className="w-[33%]" />
+            <col className="w-[37%]" />
+            <col />
+          </colgroup>
+          <thead className="bg-surface">
+            <tr className="text-xs text-muted-foreground">
+              <th scope="col" className="py-2 pr-3 pl-3.5 font-medium">Prop</th>
+              <th scope="col" className="py-2 pr-3 font-medium">Type</th>
+              <th scope="col" className="py-2 pr-3.5 font-medium">Default</th>
+            </tr>
+          </thead>
+          {props.map((prop) => (
+            <tbody key={prop.name} className="border-t border-border align-top">
+              <tr>
+                <th scope="row" className="pt-3 pr-3 pl-3.5 font-mono text-[12.5px] leading-5 font-medium break-words">
+                  {prop.name}
+                </th>
+                <td className="pt-3 pr-3 font-mono text-[12px] leading-5 break-words text-[#005cc5] dark:text-[#79b8ff]">
+                  {/* Union members stay whole; lines break only before a pipe. */}
+                  {prop.type.split(" | ").map((part, i) => (
+                    <span key={i} className="whitespace-nowrap">
+                      {i > 0 && " "}
+                      {i > 0 && <span className="text-muted-foreground">| </span>}
+                      {part}
+                    </span>
+                  ))}
+                </td>
+                <td className="pt-3 pr-3.5 leading-5 break-words">
+                  {prop.required ? (
+                    <span className="inline-flex rounded-full bg-amber-500/10 px-1.5 text-[10.5px] leading-[18px] font-medium text-amber-700 ring-1 ring-amber-600/20 ring-inset dark:text-amber-400">
+                      Required
+                    </span>
+                  ) : prop.fallback === undefined ? (
+                    <span aria-label="No default" className="text-muted-foreground">—</span>
+                  ) : (
+                    <code className="rounded border border-border bg-surface px-1 py-px font-mono text-[11.5px] [box-decoration-break:clone] text-[#032f62] dark:text-[#9ecbff]">
+                      {prop.fallback}
+                    </code>
+                  )}
+                </td>
+              </tr>
+              <tr>
+                <td colSpan={3} className="px-3.5 pt-1.5 pb-3.5 text-[13px]/5.5 text-pretty text-muted-foreground">
+                  {prop.about}
+                </td>
+              </tr>
+            </tbody>
+          ))}
+        </table>
+      </div>
     </div>
   );
 }
@@ -244,7 +265,7 @@ async function ComponentDoc({ params }: { params: Promise<{ slug: string }> }) {
         overview: <Overview doc={doc} />,
         install: <Install doc={doc} sources={sources} />,
         usage: <Usage doc={doc} />,
-        props: <Props doc={doc} />,
+        props: <Props name={doc.name} props={documentedProps(doc, sources)} />,
       }}
     />
   );

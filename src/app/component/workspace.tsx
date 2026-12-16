@@ -13,7 +13,7 @@ const tabs: { id: Tab; label: string; icon: IconName }[] = [
   { id: "overview", label: "Overview", icon: "info" },
   { id: "install", label: "Installation", icon: "download" },
   { id: "usage", label: "Usage", icon: "code" },
-  { id: "props", label: "Props", icon: "sliders" },
+  { id: "props", label: "API Reference", icon: "sliders" },
 ];
 
 const viewports: { id: Viewport; label: string; icon: IconName; width?: number }[] = [
