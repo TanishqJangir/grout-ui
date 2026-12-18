@@ -85,10 +85,12 @@ function cardStyle(i: number, n: number, p: number, vp: Viewport) {
 export function UnfoldingRing({
   items,
   hint = 'Scroll to explore',
+  zoomOnClick = true,
   children,
 }: {
   items: RingItem[]
   hint?: string
+  zoomOnClick?: boolean
   children?: ReactNode
 }) {
   const cards = useMemo(
@@ -245,8 +247,8 @@ export function UnfoldingRing({
                 href={item.href}
                 draggable={false}
                 onClick={(e) => {
-                  // Modified clicks still open the link, in a new tab or window.
-                  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+                  // Without zoom, and on modified clicks (new tab or window), the card is a plain link.
+                  if (!zoomOnClick || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
                   e.preventDefault()
                   // Enter on a focused card still clicks it while the ring is closed.
                   if (!opened(progress.current)) return
@@ -257,7 +259,7 @@ export function UnfoldingRing({
                     aspect: img.naturalWidth / img.naturalHeight || 1 / TALL,
                   })
                 }}
-                className="group block size-full cursor-zoom-in overflow-hidden rounded-[14px] border border-foreground/15 bg-surface shadow-[0_1px_2px_rgba(0,0,0,.12),0_12px_28px_-10px_rgba(0,0,0,.35)] ring-foreground/60 ring-offset-2 ring-offset-background outline-none focus-visible:ring-2"
+                className={`group block size-full overflow-hidden ${zoomOnClick ? 'cursor-zoom-in' : ''} rounded-[14px] border border-foreground/15 bg-surface shadow-[0_1px_2px_rgba(0,0,0,.12),0_12px_28px_-10px_rgba(0,0,0,.35)] ring-foreground/60 ring-offset-2 ring-offset-background outline-none focus-visible:ring-2`}
               >
                 {/* eslint-disable-next-line @next/next/no-img-element -- plain img keeps it framework-free */}
                 <img

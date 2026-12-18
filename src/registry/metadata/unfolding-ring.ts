@@ -40,11 +40,16 @@ export function Work() {
         "One card each: image, title (the image's alt text) and href. Every card is a portrait, so tall images fit best.",
     },
     { name: "hint", about: "Text in the middle of the closed ring, faded out as it opens." },
+    {
+      name: "zoomOnClick",
+      about:
+        "Whether clicking a card grows its image to fill the screen. Set it to false to make each card a plain link to its href instead.",
+    },
     { name: "children", about: "A heading shown above the arc once the ring has opened." },
   ],
   notes: [
     "The cards follow the scroll through a spring, so they glide and coast to a stop.",
-    "Once the ring has opened, clicking a card grows its image to fill the screen. Close, Esc or a click outside flies it back into its card. While the ring is closed the cards cannot be clicked.",
+    "Once the ring has opened, clicking a card (unless zoomOnClick is false) grows its image to fill the screen. Close, Esc or a click outside flies it back into its card. While the ring is closed the cards cannot be clicked.",
     "The Open button in the zoomed view is a placeholder: wire it to your own action.",
     "Every card is a real link, so it can be tabbed to and Ctrl or Cmd clicked to open in a new tab.",
     "With reduced motion the section does not pin: it shows the opened arc and the heading at once.",
