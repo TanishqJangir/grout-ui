@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { UnfoldingRing } from "./ui/unfolding-ring";
 import { AsciiBanner } from "./ui/ascii-banner";
 import { AsciiCard } from "./ui/ascii-card";
 import { AsciiClouds } from "./ui/ascii-clouds";
@@ -76,6 +77,18 @@ function TMonogram() {
   );
 }
 
+// Portrait samples for the gallery, one of every colour, ordered around the
+// colour wheel (red, orange, yellow, green, teal, blue, purple, pink, white,
+// grey, black, brown and back to red) so neighbours always blend. The ring
+// wraps, so the last card sits beside the first. Preview only.
+const ringItems = [
+  ["ace3", "Ace"], ["mikasa1", "Mikasa"], ["naruto1", "Naruto"], ["dog1", "Ichigo"],
+  ["zenetsu2", "Zenitsu"], ["zoro2", "Zoro"], ["greenery1", "Summer hill"], ["myst1", "Muichiro"],
+  ["hells-paradise1", "Gabimaru"], ["kilua1", "Killua"], ["reading1", "Reading"], ["robin1", "Robin"],
+  ["doflamingo1", "Doflamingo"], ["shanks1", "Shanks"], ["luffy5", "Luffy"], ["nagi1", "Nagi"],
+  ["mikey1", "Mikey"], ["kakushibo1", "Kokushibo"], ["levi1", "Levi"], ["luffy2", "Luffy"],
+].map(([file, title]) => ({ image: `/demo/arc/${file}.webp`, title, href: "#" }));
+
 const center = "flex min-h-dvh w-full items-center justify-center p-6 sm:p-12";
 
 export const previews: Record<string, ReactNode> = {
@@ -118,6 +131,34 @@ export const previews: Record<string, ReactNode> = {
     <div className="mx-auto w-full max-w-4xl px-4 py-8 sm:px-8 sm:py-12">
       <ProjectStack projects={projects} top={24} />
     </div>
+  ),
+  "unfolding-ring": (
+    <UnfoldingRing items={ringItems} hint="Twenty legends, one wheel.">
+      <h1 className="text-[clamp(2rem,4.2vw,3rem)] leading-none font-semibold tracking-[-0.025em] text-balance text-foreground">
+        Every colour has a{" "}
+        <span className="bg-[linear-gradient(100deg,#fcd34d,#f97316_55%,#dc2626)] bg-clip-text text-transparent">
+          legend.
+        </span>
+      </h1>
+      <p className="mt-3 max-w-[32rem] text-base leading-[1.625] font-medium text-pretty text-muted-foreground">
+        Twenty heroes, from Ace&apos;s red flames to Kokushibo&apos;s midnight black, set
+        along one turning arc.
+      </p>
+      <div className="mt-5 flex flex-wrap justify-center gap-2">
+        <a
+          href="#"
+          className="inline-flex h-10 items-center rounded-xl bg-foreground px-5 text-[13px] font-semibold text-background transition-opacity hover:opacity-85"
+        >
+          Explore the wheel
+        </a>
+        <a
+          href="#"
+          className="inline-flex h-10 items-center rounded-xl border border-border px-5 text-[13px] font-semibold text-foreground transition-colors hover:bg-surface"
+        >
+          Suggest a hero
+        </a>
+      </div>
+    </UnfoldingRing>
   ),
   "project-showcase": (
     <div className="mx-auto w-full max-w-4xl px-4 py-8 sm:px-8 sm:py-16">

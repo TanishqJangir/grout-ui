@@ -1,4 +1,5 @@
 import type { Category } from "./categories";
+import { unfoldingRing } from "./metadata/unfolding-ring";
 import { asciiBanner } from "./metadata/ascii-banner";
 import { asciiCard } from "./metadata/ascii-card";
 import { asciiClouds } from "./metadata/ascii-clouds";
@@ -21,6 +22,7 @@ export const registry: ComponentDoc[] = [
   cardOrbit,
   projectStack,
   projectShowcase,
+  unfoldingRing,
 ];
 
 export const getComponentDoc = (slug: string) => registry.find((doc) => doc.slug === slug);
