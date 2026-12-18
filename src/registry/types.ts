@@ -1,5 +1,5 @@
 import type { IconName } from "@/components/ui/icons";
-import type { Category } from "@/registry/categories";
+import type { Category, SectionGroup } from "@/registry/categories";
 
 // Only the description lives here: names, types, defaults and whether a prop is
 // required are read from the component source, so they cannot drift.
@@ -13,7 +13,7 @@ export type ComponentDoc = {
   name: string;
   // The exported component function, read for its props.
   component: string;
-  category: Category;
+  category: Category | SectionGroup;
   description: string;
   isNew: boolean;
   // Stands in for the name when the sidebar is collapsed.

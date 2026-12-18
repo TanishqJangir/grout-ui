@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getComponentDoc, registry } from "@/registry";
+import { allDocs, getComponentDoc } from "@/registry";
 import { previews } from "@/registry/previews";
 import { PreviewThemeToggle } from "@/components/ui/preview-theme-toggle";
 
@@ -12,7 +12,7 @@ import { PreviewThemeToggle } from "@/components/ui/preview-theme-toggle";
 export const instant = false;
 
 export function generateStaticParams() {
-  return registry.map((doc) => ({ slug: doc.slug }));
+  return allDocs.map((doc) => ({ slug: doc.slug }));
 }
 
 export async function generateMetadata({

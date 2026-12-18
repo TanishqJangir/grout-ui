@@ -27,6 +27,9 @@ export function Header({ version }: { version: string }) {
           <Link href="/component" className={navLink}>
             Components
           </Link>
+          <Link href="/section" className={navLink}>
+            Sections
+          </Link>
           <a href="#get-started" className={navLink}>
             Get started
           </a>

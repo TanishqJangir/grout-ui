@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { componentHref, registry } from "@/registry";
+import { allDocs, componentHref } from "@/registry";
 import { Icon } from "@/components/ui/icons";
 import { useWorkspace } from "@/features/component-library/workspace-context";
 
@@ -14,7 +14,13 @@ const entries = [
     description: "Every component, grouped by category",
     href: "/component",
   },
-  ...registry.map((doc) => ({
+  {
+    name: "All sections",
+    category: "Browse",
+    description: "Every whole page section, grouped by type",
+    href: "/section",
+  },
+  ...allDocs.map((doc) => ({
     name: doc.name,
     category: doc.category,
     description: doc.description,

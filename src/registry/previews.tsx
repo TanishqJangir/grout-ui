@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { UnfoldingRing } from "./ui/unfolding-ring";
+import { ProcessLine } from "./ui/process-line";
 import { AsciiBanner } from "./ui/ascii-banner";
 import { AsciiCard } from "./ui/ascii-card";
 import { AsciiClouds } from "./ui/ascii-clouds";
@@ -7,7 +8,7 @@ import { AsciiFlowTrail } from "./ui/ascii-flow-trail";
 import { CardOrbit } from "./ui/card-orbit";
 import { ProjectShowcase } from "./ui/project-showcase";
 import { ProjectStack } from "./ui/project-stack";
-import { registry } from "@/registry";
+import { allDocs } from "@/registry";
 
 // The live demo of each component, rendered alone by /preview/[slug] inside the
 // docs iframe and the homepage tiles. Kept apart from the metadata so only the
@@ -160,6 +161,7 @@ export const previews: Record<string, ReactNode> = {
       </div>
     </UnfoldingRing>
   ),
+  "process-line": <ProcessLine />,
   "project-showcase": (
     <div className="mx-auto w-full max-w-4xl px-4 py-8 sm:px-8 sm:py-16">
       <ProjectShowcase projects={projects} />
@@ -168,7 +170,7 @@ export const previews: Record<string, ReactNode> = {
 };
 
 // A component without a demo, or a demo without a component, fails the build.
-const missing = registry.filter((doc) => !(doc.slug in previews)).map((doc) => doc.slug);
-const stale = Object.keys(previews).filter((slug) => !registry.some((doc) => doc.slug === slug));
+const missing = allDocs.filter((doc) => !(doc.slug in previews)).map((doc) => doc.slug);
+const stale = Object.keys(previews).filter((slug) => !allDocs.some((doc) => doc.slug === slug));
 if (missing.length || stale.length)
   throw new Error(`Previews out of sync. Missing: ${missing.join(", ") || "none"}. Not in registry: ${stale.join(", ") || "none"}.`);

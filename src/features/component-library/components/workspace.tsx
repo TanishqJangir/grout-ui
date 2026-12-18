@@ -1,9 +1,11 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
 import { IconButton } from "@/components/ui/icon-button";
 import { Icon } from "@/components/ui/icons";
+import { library, libraryOf } from "@/registry";
 import { useWorkspace, type Tab } from "@/features/component-library/workspace-context";
 import { ComponentPreview } from "./component-preview";
 import { DocsPanel, docTabs } from "./docs-panel";
@@ -29,6 +31,7 @@ export function Workspace({
   sections: Record<Tab, ReactNode>;
 }) {
   const { panel, setPanel, lastTab } = useWorkspace();
+  const lib = library(libraryOf(usePathname()));
 
   // Esc closes the panel, unless a dialog (search, menu) is taking it.
   useEffect(() => {
@@ -46,8 +49,8 @@ export function Workspace({
         <main className="flex min-w-0 flex-1 flex-col overflow-y-auto">
           <header className="px-4 pt-5 sm:px-8 sm:pt-7">
             <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs text-muted-foreground">
-              <Link href="/component" className="transition-colors hover:text-foreground">
-                Components
+              <Link href={lib.href} className="transition-colors hover:text-foreground">
+                {lib.title}
               </Link>
               <Icon name="chevronRight" className="size-3 opacity-50" />
               <span>{doc.category}</span>

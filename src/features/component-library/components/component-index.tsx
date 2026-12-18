@@ -1,22 +1,29 @@
 import Link from "next/link";
 import { Icon } from "@/components/ui/icons";
-import { categories, componentHref, componentsIn } from "@/registry";
+import { componentHref, library, type LibraryKind } from "@/registry";
 import { SearchHint } from "./search-hint";
 
-export function ComponentIndex() {
+const intros: Record<LibraryKind, string> = {
+  component:
+    "Interactive components for React and Tailwind CSS v4. Open one to try it live, then use the docs panel on the right to install it.",
+  section:
+    "Whole page sections, ready to drop into a page as they are. Open one to try it live, then use the docs panel on the right to install it.",
+};
+
+export function ComponentIndex({ kind = "component" }: { kind?: LibraryKind }) {
+  const lib = library(kind);
   return (
     <main className="min-h-0 flex-1 overflow-y-auto">
       <div className="mx-auto max-w-3xl px-4 pt-10 pb-20 sm:px-8 sm:pt-16">
         <p className="text-xs font-medium text-muted-foreground">Grout UI</p>
-        <h1 className="mt-2 text-3xl font-semibold tracking-tight">Components</h1>
+        <h1 className="mt-2 text-3xl font-semibold tracking-tight">{lib.title}</h1>
         <p className="mt-3 max-w-xl text-[15px]/6 text-pretty text-muted-foreground">
-          Interactive components for React and Tailwind CSS v4. Open one to try
-          it live, then use the docs panel on the right to install it.
+          {intros[kind]}
         </p>
         <SearchHint />
 
-        {categories.map((category) => {
-          const items = componentsIn(category);
+        {lib.groups.map((category) => {
+          const items = lib.in(category);
           return (
             <section key={category} aria-labelledby={`cat-${category}`} className="mt-12">
               <h2

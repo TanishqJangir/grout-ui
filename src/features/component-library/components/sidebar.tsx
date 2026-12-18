@@ -6,11 +6,12 @@ import { useState } from "react";
 import { IconButton } from "@/components/ui/icon-button";
 import { Icon, Logo, type IconName } from "@/components/ui/icons";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
-import { categories, componentHref, componentsIn, registry } from "@/registry";
+import { componentHref, library, libraryOf } from "@/registry";
 import { useIsMac, useWorkspace } from "@/features/component-library/workspace-context";
 
 export function Sidebar({ version, onClose }: { version: string; onClose?: () => void }) {
   const pathname = usePathname();
+  const lib = library(libraryOf(pathname));
   const { setSearchOpen, setNavCollapsed } = useWorkspace();
   const isMac = useIsMac();
   const [closed, setClosed] = useState<string[]>([]);
@@ -63,21 +64,21 @@ export function Sidebar({ version, onClose }: { version: string; onClose?: () =>
         </button>
       </div>
 
-      <nav aria-label="Components" className="mt-3 min-h-0 flex-1 overflow-y-auto px-3 pb-6 [scrollbar-width:thin]">
+      <nav aria-label={lib.title} className="mt-3 min-h-0 flex-1 overflow-y-auto px-3 pb-6 [scrollbar-width:thin]">
         <Link
-          href="/component"
-          aria-current={pathname === "/component" ? "page" : undefined}
+          href={lib.href}
+          aria-current={pathname === lib.href ? "page" : undefined}
           className="flex h-8 items-center gap-2 rounded-md px-2 text-[13px] text-muted-foreground transition-colors hover:bg-accent/60 hover:text-foreground aria-[current=page]:bg-accent aria-[current=page]:font-medium aria-[current=page]:text-foreground"
         >
           <Icon name="grid" />
-          All components
+          All {lib.title.toLowerCase()}
           <span className="ml-auto text-[11px] text-muted-foreground tabular-nums">
-            {registry.length}
+            {lib.items.length}
           </span>
         </Link>
 
-        {categories.map((category) => {
-          const items = componentsIn(category);
+        {lib.groups.map((category) => {
+          const items = lib.in(category);
           const open = !closed.includes(category);
           const id = `nav-${category}`;
           return (
@@ -189,6 +190,7 @@ function RailButton({ icon, label, onClick, shortcut }: { icon: IconName; label:
 
 export function CollapsedRail() {
   const pathname = usePathname();
+  const lib = library(libraryOf(pathname));
   const { setSearchOpen, setNavCollapsed } = useWorkspace();
   const isMac = useIsMac();
   const mod = isMac ? "⌘" : "Ctrl ";
@@ -205,12 +207,12 @@ export function CollapsedRail() {
       </div>
       <RailButton icon="search" label={`Search · ${mod}K`} onClick={() => setSearchOpen(true)} />
 
-      <nav aria-label="Components" className="mt-3 flex min-h-0 flex-1 flex-col items-center gap-1 overflow-y-auto [scrollbar-width:none]">
-        <RailLink href="/component" icon="grid" label="All components" current={pathname === "/component"} />
-        {categories.map((category) => (
+      <nav aria-label={lib.title} className="mt-3 flex min-h-0 flex-1 flex-col items-center gap-1 overflow-y-auto [scrollbar-width:none]">
+        <RailLink href={lib.href} icon="grid" label={`All ${lib.title.toLowerCase()}`} current={pathname === lib.href} />
+        {lib.groups.map((category) => (
           <div key={category} role="group" aria-label={category} className="flex flex-col items-center gap-1">
             <span aria-hidden className="my-1.5 h-px w-4 bg-border" />
-            {componentsIn(category).map((doc) => (
+            {lib.in(category).map((doc) => (
               <RailLink
                 key={doc.slug}
                 href={componentHref(doc)}

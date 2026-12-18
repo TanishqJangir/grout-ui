@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { componentHref, getComponentDoc, registry, type ComponentDoc } from "@/registry";
+import { componentHref, getComponentDoc, isSection, library, type ComponentDoc, type LibraryKind } from "@/registry";
 import { documentedProps, readComponentSources } from "@/features/component-library/lib/component-source";
 import { Installation } from "./documentation/installation";
 import { Overview } from "./documentation/overview";
@@ -7,13 +7,21 @@ import { PropsTable } from "./documentation/props-table";
 import { Usage } from "./documentation/usage";
 import { Workspace } from "./workspace";
 
-export async function ComponentDocView({ params }: { params: Promise<{ slug: string }> }) {
+export async function ComponentDocView({
+  params,
+  kind = "component",
+}: {
+  params: Promise<{ slug: string }>;
+  kind?: LibraryKind;
+}) {
   const { slug } = await params;
   const doc = getComponentDoc(slug);
-  if (!doc) notFound();
+  // A section is only served under /section, a component only under /component.
+  if (!doc || isSection(doc) !== (kind === "section")) notFound();
 
   const sources = readComponentSources(doc);
-  const index = registry.indexOf(doc);
+  const list = library(kind).items;
+  const index = list.indexOf(doc);
   const link = (other?: ComponentDoc) => other && { name: other.name, href: componentHref(other) };
 
   return (
@@ -26,8 +34,8 @@ export async function ComponentDocView({ params }: { params: Promise<{ slug: str
         hint: doc.hint,
         isNew: doc.isNew,
       }}
-      previous={link(registry[index - 1])}
-      next={link(registry[index + 1])}
+      previous={link(list[index - 1])}
+      next={link(list[index + 1])}
       sections={{
         overview: <Overview doc={doc} />,
         install: <Installation doc={doc} sources={sources} />,
