@@ -81,7 +81,7 @@ export function DocsPanel({ name, sections }: { name: string; sections: Record<T
           id="docs-panel"
           role="tabpanel"
           aria-labelledby={`tab-${tab}`}
-          className="min-h-0 flex-1 overflow-y-auto px-5 pt-5 pb-10 [scrollbar-width:thin]"
+          className="min-h-0 flex-1 overflow-y-auto px-5 pt-5 pb-10"
         >
           {sections[tab]}
         </div>

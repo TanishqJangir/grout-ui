@@ -3,3 +3,21 @@ body {
   color: var(--foreground);
   font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
 }
+
+/* One slim scrollbar for the site and every preview, in both themes. The
+   standard properties, not ::-webkit-scrollbar: current Chrome ignores those
+   on the page's own bar. The page's bar sits on the page colour, since in an
+   iframe a clear track shows the frame's dark backdrop instead. In the base
+   layer, so a component's own scrollbar classes still win. */
+@layer base {
+  :root {
+    --scrollbar: light-dark(rgb(0 0 0 / 0.22), rgb(255 255 255 / 0.18));
+    scrollbar-color: var(--scrollbar) var(--background);
+  }
+  * {
+    scrollbar-width: thin;
+  }
+  :where(body *) {
+    scrollbar-color: var(--scrollbar) transparent;
+  }
+}

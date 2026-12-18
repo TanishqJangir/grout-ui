@@ -164,7 +164,7 @@ export function Search() {
           id="search-results"
           role="listbox"
           aria-label="Results"
-          className="max-h-[min(380px,60vh)] overflow-y-auto p-1.5 [scrollbar-width:thin]"
+          className="max-h-[min(380px,60vh)] overflow-y-auto p-1.5"
         >
           {results.map((entry, index) => (
             <li

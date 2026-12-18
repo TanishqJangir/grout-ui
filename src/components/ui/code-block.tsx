@@ -39,7 +39,7 @@ export function CodeBlock({
       <pre
         tabIndex={0}
         aria-label={title}
-        className={`py-3 font-mono leading-5 text-[#24292e] [scrollbar-width:thin] focus-visible:outline-none dark:text-[#e1e4e8] ${
+        className={`py-3 font-mono leading-5 text-[#24292e] focus-visible:outline-none dark:text-[#e1e4e8] ${
           collapse
             ? "max-h-64 overflow-hidden group-has-checked/code:max-h-none group-has-checked/code:overflow-x-auto"
             : "overflow-x-auto"

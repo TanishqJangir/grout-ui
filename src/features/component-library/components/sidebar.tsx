@@ -64,7 +64,7 @@ export function Sidebar({ version, onClose }: { version: string; onClose?: () =>
         </button>
       </div>
 
-      <nav aria-label={lib.title} className="mt-3 min-h-0 flex-1 overflow-y-auto px-3 pb-6 [scrollbar-width:thin]">
+      <nav aria-label={lib.title} className="mt-3 min-h-0 flex-1 overflow-y-auto px-3 pb-6">
         <Link
           href={lib.href}
           aria-current={pathname === lib.href ? "page" : undefined}
