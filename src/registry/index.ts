@@ -4,6 +4,7 @@ import { asciiCard } from "./metadata/ascii-card";
 import { asciiClouds } from "./metadata/ascii-clouds";
 import { asciiFlowTrail } from "./metadata/ascii-flow-trail";
 import { projectShowcase } from "./metadata/project-showcase";
+import { cardOrbit } from "./metadata/card-orbit";
 import { projectStack } from "./metadata/project-stack";
 import type { ComponentDoc } from "./types";
 
@@ -17,6 +18,7 @@ export const registry: ComponentDoc[] = [
   asciiClouds,
   asciiFlowTrail,
   asciiCard,
+  cardOrbit,
   projectStack,
   projectShowcase,
 ];

@@ -3,6 +3,7 @@ import { AsciiBanner } from "./ui/ascii-banner";
 import { AsciiCard } from "./ui/ascii-card";
 import { AsciiClouds } from "./ui/ascii-clouds";
 import { AsciiFlowTrail } from "./ui/ascii-flow-trail";
+import { CardOrbit } from "./ui/card-orbit";
 import { ProjectShowcase } from "./ui/project-showcase";
 import { ProjectStack } from "./ui/project-stack";
 import { registry } from "@/registry";
@@ -55,6 +56,26 @@ const projects = [
   },
 ];
 
+// The ring as it is on tanishq's /work pages: the same 16 thumbnails and the
+// same "T" monogram. Preview only; the component itself ships neither.
+const orbitImages = [
+  "altura", "herioum-ai-data-insights", "kairo", "cafe-ibiza", "rune",
+  "nimble-saas-landing-page-mockup", "folk-coffee-editorial-landing-page",
+  "shri-hit-rasmandal-ashram", "deeo-studio-creative-lab-hero", "ideas-into-reality",
+  "brune-burgers", "sleekins", "modern-ui-showcase-collage", "solace",
+  "nord-architectural-spaces-landing-page", "jangid-electronics",
+].map((name) => `/demo/orbit/${name}-48.webp`);
+
+function TMonogram() {
+  return (
+    <svg width={22} height={22} viewBox="0 0 64 64" fill="none" aria-hidden="true">
+      <path d="M8 10H42V22H8Z" fill="currentColor" />
+      <path d="M24 22H36V46L24 56Z" fill="#cd1c18" />
+      <circle cx="50" cy="16" r="6" fill="#cd1c18" />
+    </svg>
+  );
+}
+
 const center = "flex min-h-dvh w-full items-center justify-center p-6 sm:p-12";
 
 export const previews: Record<string, ReactNode> = {
@@ -84,6 +105,13 @@ export const previews: Record<string, ReactNode> = {
           Anything you put here sits below the tear line.
         </p>
       </AsciiCard>
+    </div>
+  ),
+  "card-orbit": (
+    <div className={center}>
+      <CardOrbit images={orbitImages}>
+        <TMonogram />
+      </CardOrbit>
     </div>
   ),
   "project-stack": (
