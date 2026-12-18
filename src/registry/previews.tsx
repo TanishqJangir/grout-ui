@@ -10,6 +10,7 @@ import { CardOrbit } from "./ui/card-orbit";
 import { StretchableIdCard } from "./ui/stretchable-id-card";
 import { ProjectShowcase } from "./ui/project-showcase";
 import { ProjectStack } from "./ui/project-stack";
+import { PricingCards, type PricingPlan } from "./ui/pricing-cards";
 import { allDocs } from "@/registry";
 
 // The live demo of each component, rendered alone by /preview/[slug] inside the
@@ -139,6 +140,86 @@ const aboutSocials = [
   },
 ];
 
+// core-me's three plans, for the preview only.
+const pricingPlans: PricingPlan[] = [
+  {
+    name: "Launch",
+    description:
+      "For founders, creators and personal brands. A premium one-page website that helps you stand out online.",
+    price: "$1119",
+    priceNote: "starting price",
+    button: "Start your project",
+    href: "#",
+    featured: false,
+    details: ["Typical delivery: 7 to 10 days", "2 refinement rounds included"],
+    features: [
+      { icon: "browser", text: "1 custom landing page" },
+      { icon: "target-arrow", text: "Custom conversion-focused design" },
+      { icon: "brand-nextjs", text: "Next.js / React development" },
+      { icon: "device-mobile", text: "Mobile responsive" },
+      { icon: "seo", text: "SEO-ready setup" },
+      { icon: "forms", text: "Lead capture & contact forms" },
+      { icon: "rocket", text: "Deployment included" },
+      { icon: "lifebuoy", text: "14-day launch support" },
+    ],
+    plus: "",
+    addOn: "Extra page $200",
+  },
+  {
+    name: "Startup",
+    description:
+      "Perfect for SaaS, AI startups and growing businesses. Everything in Launch, plus everything needed for a real company website.",
+    price: "$2999",
+    priceNote: "starting price",
+    button: "Build with me",
+    href: "#",
+    featured: true,
+    details: ["Typical delivery: 2 to 4 weeks", "3 refinement rounds included"],
+    features: [
+      { icon: "files", text: "4 to 6 custom pages" },
+      { icon: "components", text: "Custom design system" },
+      { icon: "database", text: "CMS integration" },
+      { icon: "article", text: "Blog setup" },
+      { icon: "sparkles", text: "Animations & interactions" },
+      { icon: "user-plus", text: "Lead generation workflows" },
+      { icon: "chart-line", text: "Analytics & conversion tracking" },
+      { icon: "world-search", text: "Built for search visibility" },
+      { icon: "layout-grid", text: "Conversion-optimized layouts" },
+      { icon: "headset", text: "Priority support" },
+    ],
+    plus: "Everything in Launch",
+    addOn: "Extra page $300",
+  },
+  {
+    name: "Enterprise",
+    description:
+      "For companies that need a polished digital presence. Built around your product, marketing and engineering teams.",
+    price: "Custom",
+    priceNote: "Custom scope & pricing",
+    button: "Talk to me",
+    href: "#",
+    featured: false,
+    details: [],
+    features: [
+      { icon: "bulb", text: "Unlimited discovery sessions" },
+      { icon: "messages", text: "Dedicated project channel" },
+      { icon: "components", text: "Custom design system" },
+      { icon: "language", text: "Multi-language support" },
+      { icon: "wand", text: "Advanced motion & interactions" },
+      { icon: "sitemap", text: "Marketing website architecture" },
+      { icon: "layout-dashboard", text: "Product & dashboard design" },
+      { icon: "stack-2", text: "CMS & content workflows" },
+      { icon: "trending-up", text: "Enterprise SEO strategy" },
+      { icon: "users-group", text: "Stakeholder collaboration" },
+      { icon: "bolt", text: "Priority delivery" },
+      { icon: "heart-handshake", text: "Dedicated launch partnership" },
+    ],
+    plus: "",
+    addOn: "",
+  },
+]
+
+
 const center = "flex min-h-dvh w-full items-center justify-center p-6 sm:p-12";
 
 export const previews: Record<string, ReactNode> = {
@@ -237,6 +318,11 @@ export const previews: Record<string, ReactNode> = {
   "project-showcase": (
     <div className="mx-auto w-full max-w-4xl px-4 py-8 sm:px-8 sm:py-16">
       <ProjectShowcase projects={projects} />
+    </div>
+  ),
+  "pricing-cards": (
+    <div className="mx-auto w-full max-w-7xl px-5 py-16 sm:px-8 sm:py-24">
+      <PricingCards plans={pricingPlans} />
     </div>
   ),
 };
