@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { switchTheme } from "@/lib/theme-transition";
 
 // Drives an iframe showing /preview/[slug]. Same origin, so the frame's <html>
 // takes data attributes (theme, canvas) directly. `run` is the frame's key:
@@ -14,10 +15,27 @@ export function usePreviewFrame(
   const [run, setRun] = useState(0);
   const [loaded, setLoaded] = useState(false);
 
+  // The theme the frame is showing or switching to, so a switch animates once.
+  const shown = useRef(data.theme);
+
   function sync() {
-    const root = ref.current?.contentDocument?.documentElement;
-    if (root) Object.assign(root.dataset, data);
+    const doc = ref.current?.contentDocument;
+    // Mid-load the frame's document can have no root element yet.
+    const root = doc?.documentElement;
+    if (!doc || !root) return;
+    const apply = () => {
+      Object.assign(root.dataset, data);
+    };
+    const flip = data.theme !== shown.current;
+    shown.current = data.theme;
+    // While the page itself is switching theme its circle already covers the
+    // frame, and a second transition nested inside it crashes Chrome.
+    const pageSwitching = "themeFlip" in document.documentElement.dataset;
+    // A theme switch grows from the frame's top right, under the toolbar's theme button.
+    if (flip && !pageSwitching) switchTheme(doc, apply, root.clientWidth, 0);
+    else apply();
   }
+
   useEffect(sync);
 
   function onLoad() {

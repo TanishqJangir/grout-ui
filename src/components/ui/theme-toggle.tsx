@@ -1,12 +1,24 @@
 "use client";
 
+import type { MouseEvent } from "react";
+import { switchTheme } from "@/lib/theme-transition";
+
 // shortcut: the choice resets on reload, persist it when theming becomes a real feature
-function toggleTheme() {
+// The new theme grows as a circle from the button.
+function toggleTheme(event: MouseEvent<HTMLButtonElement>) {
   const root = document.documentElement;
   const current =
     root.dataset.theme ??
     (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
-  root.dataset.theme = current === "dark" ? "light" : "dark";
+  const r = event.currentTarget.getBoundingClientRect();
+  switchTheme(
+    document,
+    () => {
+      root.dataset.theme = current === "dark" ? "light" : "dark";
+    },
+    r.left + r.width / 2,
+    r.top + r.height / 2,
+  );
 }
 
 export function ThemeToggle() {

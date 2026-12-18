@@ -16,3 +16,11 @@
   );
   background-size: 20px 20px;
 }
+
+/* Theme switches (site and preview) reveal the new theme with a growing circle
+   (see lib/theme-transition.ts), so drop the default crossfade while it runs. */
+:root[data-theme-flip]::view-transition-old(root),
+:root[data-theme-flip]::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}

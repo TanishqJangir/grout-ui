@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getComponentDoc, registry } from "@/registry";
 import { previews } from "@/registry/previews";
+import { PreviewThemeToggle } from "@/components/ui/preview-theme-toggle";
 
 // Rendered alone inside the docs iframe, so breakpoints, scrolling and the
 // theme all belong to the preview and not to the docs around it.
@@ -26,5 +27,10 @@ export default async function PreviewPage({
 }: PageProps<"/preview/[slug]">) {
   const { slug } = await params;
   if (!previews[slug]) notFound();
-  return <main className="flex min-h-dvh flex-col">{previews[slug]}</main>;
+  return (
+    <main className="flex min-h-dvh flex-col">
+      {previews[slug]}
+      <PreviewThemeToggle />
+    </main>
+  );
 }
