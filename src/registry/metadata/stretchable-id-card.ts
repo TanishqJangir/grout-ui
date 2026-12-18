@@ -16,18 +16,30 @@ export const stretchableIdCard: ComponentDoc = {
     "React and Tailwind CSS v4, plus three and Rapier for the physics. Keep both files side by side: the 3D badge is loaded from ./lanyard-3d only when it comes near the screen.",
   usage: {
     intro:
-      "Import StretchableIdCard and pass a portrait for the front of the card and a white logo for the strap and the back.",
+      "Import StretchableIdCard and pass a portrait for the front of the card and a white logo for the strap and the back. Set gravity to change how it falls.",
     imports: `import { StretchableIdCard } from "@/components/ui/stretchable-id-card"`,
     example: `export function Badge() {
-  return <StretchableIdCard photo="/me.webp" mark="/logo-white.svg" alt="Ada's ID badge" />
+  return (
+    <StretchableIdCard
+      photo="/me.webp"
+      mark="/logo-white.svg"
+      alt="Ada's ID badge"
+      gravity="snappy" // or "floaty", "natural", "heavy", or a number in px/s²
+    />
+  )
 }`,
   },
   usageNote:
-    "The box is 640px tall and fills the width it is given; the strap hangs from the middle of its top edge, so put the box at the top of a section or card and the lanyard seems to come from above it. While dragged, the badge can go anywhere on the screen.",
+    "The box fills the width it is given and is 640px tall on a screen at least 680px tall; in less room, such as a phone or an embedded preview, the whole badge shrinks to fit, down to half size; the strap hangs from the middle of its top edge, so put the box at the top of a section or card and the lanyard seems to come from above it. While dragged, the badge can go anywhere on the screen.",
   props: [
     { name: "photo", about: "Portrait on the front of the card. A tall image fits best." },
     { name: "mark", about: "A logo for dark backgrounds, printed along the strap and in the middle of the back of the card." },
     { name: "alt", about: "Describes the badge for screen readers." },
+    {
+      name: "gravity",
+      about:
+        "How fast the card falls and swings back: \"floaty\" (5200 px/s²), \"natural\" (7850, the About section's feel), \"snappy\" (10450) or \"heavy\" (14000), or your own number in px/s². Given at full size; it shrinks with the badge, so a smaller badge keeps the same feel.",
+    },
     { name: "className", about: "Classes for the box the badge hangs in." },
   ],
   notes: [

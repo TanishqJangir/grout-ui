@@ -24,7 +24,8 @@ const tidy = (text: string) =>
 
 // Reads a component's props straight from its source: names and types from the
 // props type, defaults from the destructured parameter. Private type aliases and
-// constants are inlined, since a reader cannot see them; exported names are kept.
+// constants are inlined, since a reader cannot see them; exported names are kept,
+// except unions, whose options are the point (a reader needs "a" | "b", not a name).
 export function readProps(source: string, component: string): PropInfo[] {
   const file = ts.createSourceFile("c.tsx", source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
   const aliases = new Map<string, string>();
@@ -32,7 +33,7 @@ export function readProps(source: string, component: string): PropInfo[] {
   let fn: ts.FunctionDeclaration | undefined;
 
   for (const node of file.statements) {
-    if (ts.isTypeAliasDeclaration(node) && !isExported(node))
+    if (ts.isTypeAliasDeclaration(node) && (!isExported(node) || ts.isUnionTypeNode(node.type)))
       aliases.set(node.name.text, node.type.getText(file));
     if (ts.isVariableStatement(node))
       for (const d of node.declarationList.declarations)

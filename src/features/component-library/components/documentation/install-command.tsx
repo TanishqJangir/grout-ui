@@ -55,9 +55,11 @@ export function InstallCommand({ packages }: { packages: string[] }) {
           <CopyButton text={command} label="Copy command" />
         </div>
       </div>
-      <pre className="overflow-x-auto px-3.5 py-3 font-mono leading-5 [scrollbar-width:thin]">
-        {/* Remounts per manager so the new command fades in. */}
-        <code key={packageManager} className="block transition-opacity duration-200 starting:opacity-0">
+      <pre className="overflow-x-auto py-3 font-mono leading-5 [scrollbar-width:thin]">
+        {/* Remounts per manager so the new command fades in. The side padding
+            lives on a w-max code, as in CodeBlock: a scroll box drops its own
+            end padding, which left the last character against the edge. */}
+        <code key={packageManager} className="block w-max min-w-full px-3.5 transition-opacity duration-200 starting:opacity-0">
           <span className="text-[#6f42c1] dark:text-[#b392f0]">{commands[packageManager]}</span>{" "}
           <span className="text-[#032f62] dark:text-[#9ecbff]">{packages.join(" ")}</span>
         </code>

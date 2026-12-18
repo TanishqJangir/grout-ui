@@ -4,10 +4,27 @@ import { useEffect, useRef, useState } from 'react'
 import type { Geo, Lanyard } from './lanyard-3d'
 
 // The badge from the About section of ProcessLineAbout, without its ring and
-// with a longer strap, which hangs from the top edge of the box.
-const GEO: Geo = { ring: 0, strapW: 34, strap: 180, clip: 48, cardW: 260, cardH: 364, radius: 16, slotW: 36, slotH: 9, slotTop: 14 }
+// with a longer strap, which hangs from the top edge of the box. Full size.
+const FULL: Geo = { ring: 0, strapW: 34, strap: 180, clip: 48, cardW: 260, cardH: 364, radius: 16, slotW: 36, slotH: 9, slotTop: 14 }
+
+// Full size on a screen at least 680px tall (and 420px wide); smaller in less
+// room, such as a phone or an embedded preview, down to half size.
+const fit = () => Math.max(0.5, Math.min(1, window.innerHeight / 680, window.innerWidth / 420))
+const sized = (scale: number) =>
+  Object.fromEntries(Object.entries(FULL).map(([key, px]) => [key, px * scale])) as Geo
+// How hard the badge falls, as a preset or in px/s² at full size. It shrinks
+// with the badge, so a smaller badge swings with the same feel.
+export type CardGravity = 'floaty' | 'natural' | 'snappy' | 'heavy' | number
+const GRAVITY = {
+  floaty: 5200,
+  // The original About section's feel.
+  natural: 7850,
+  // natural, as it feels on a 75% badge.
+  snappy: 10450,
+  heavy: 14000,
+}
 // Room for the strap, clasp and card, plus a little to swing into.
-const HEIGHT = GEO.strap + GEO.clip + GEO.cardH + 48
+const heightOf = (g: Geo) => g.strap + g.clip + g.cardH + 48
 
 /**
  * A photo ID card hanging on a lanyard. With WebGL it is a 3D physics badge
@@ -19,13 +36,16 @@ export function StretchableIdCard({
   photo,
   mark,
   alt = '',
+  gravity = 'snappy',
   className = '',
 }: {
   photo: string
   mark: string
   alt?: string
+  gravity?: CardGravity
   className?: string
 }) {
+  const pull = typeof gravity === 'number' ? gravity : GRAVITY[gravity]
   const boxRef = useRef<HTMLDivElement>(null)
   const hostRef = useRef<HTMLDivElement>(null)
   const lanyard = useRef<Lanyard | null>(null)
@@ -35,6 +55,8 @@ export function StretchableIdCard({
   const [inView, setInView] = useState(false)
   // Viewport size: the canvas covers it, so a new size means a new canvas.
   const [screen, setScreen] = useState('')
+  const [scale, setScale] = useState(1)
+  const geo = sized(scale)
   const [ready, setReady] = useState(false)
   const [failed, setFailed] = useState(false)
   const use3d = gl && near && !failed && screen !== ''
@@ -75,7 +97,10 @@ export function StretchableIdCard({
       const { x, y } = pinAt()
       lanyard.current?.setAnchor(x, y)
     }
-    const onResize = () => setScreen(`${window.innerWidth}x${window.innerHeight}`)
+    const onResize = () => {
+      setScreen(`${window.innerWidth}x${window.innerHeight}`)
+      setScale(fit())
+    }
     const ro = new ResizeObserver(follow)
     onResize()
     nearIo.observe(box)
@@ -98,7 +123,7 @@ export function StretchableIdCard({
     import('./lanyard-3d')
       .then(({ createLanyard }) =>
         createLanyard(hostRef.current!, {
-          geo: GEO,
+          geo,
           anchor: { ...pinAt(), angle: 0, pts: [], sx: 0, sy: 0 },
           lineW: 0,
           // Hidden until first seen, so the drop plays where it can be watched.
@@ -111,6 +136,7 @@ export function StretchableIdCard({
           // The card can be flung anywhere, so it can be picked up anywhere.
           grabRoot: document.body,
           ring: false,
+          gravity: pull * scale,
         }),
       )
       .then((l) => {
@@ -129,7 +155,9 @@ export function StretchableIdCard({
       lanyard.current = null
       setReady(false)
     }
-  }, [use3d, screen, photo, mark])
+    // geo follows scale, which only changes with screen.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [use3d, screen, scale, photo, mark, pull])
 
   const show2d = !(use3d && ready)
 
@@ -137,7 +165,7 @@ export function StretchableIdCard({
     <div
       ref={boxRef}
       className={`relative w-full min-w-72 ${className}`}
-      style={{ height: HEIGHT }}
+      style={{ height: heightOf(geo) }}
       role="img"
       aria-label={alt}
     >
@@ -152,24 +180,24 @@ export function StretchableIdCard({
             className="absolute"
             style={{
               top: 0,
-              left: -GEO.strapW / 2,
-              width: GEO.strapW,
-              height: GEO.strap,
+              left: -geo.strapW / 2,
+              width: geo.strapW,
+              height: geo.strap,
               background: `#0a0a0a url("${mark}") 50% / 56% no-repeat`,
               boxShadow: 'inset 0 0 0 1px #ffffff0a, inset 0 7px 6px -4px #ffffff1f',
             }}
           >
             <span className="absolute inset-x-[3px] top-4 border-t-2 border-dashed border-[#f0f0f0b3]" />
           </span>
-          <Clasp />
+          <Clasp geo={geo} />
           <div
             className="absolute shadow-[0_30px_60px_-28px_#0a0a0a73]"
             style={{
-              top: GEO.strap + GEO.clip,
-              left: -GEO.cardW / 2,
-              width: GEO.cardW,
-              height: GEO.cardH,
-              borderRadius: GEO.radius,
+              top: geo.strap + geo.clip,
+              left: -geo.cardW / 2,
+              width: geo.cardW,
+              height: geo.cardH,
+              borderRadius: geo.radius,
             }}
           >
             {/* eslint-disable-next-line @next/next/no-img-element -- also the 3D texture source */}
@@ -179,15 +207,15 @@ export function StretchableIdCard({
               loading="lazy"
               decoding="async"
               className="absolute inset-0 size-full object-cover"
-              style={{ borderRadius: GEO.radius }}
+              style={{ borderRadius: geo.radius }}
             />
             <span
               className="absolute rounded-full bg-background shadow-[inset_0_1px_2px_#00000059]"
               style={{
-                top: GEO.slotTop - GEO.slotH / 2,
-                left: `calc(50% - ${GEO.slotW / 2}px)`,
-                width: GEO.slotW,
-                height: GEO.slotH,
+                top: geo.slotTop - geo.slotH / 2,
+                left: `calc(50% - ${geo.slotW / 2}px)`,
+                width: geo.slotW,
+                height: geo.slotH,
               }}
             />
           </div>
@@ -214,15 +242,15 @@ const metal = (id: string) => (
   </linearGradient>
 )
 
-function Clasp() {
+function Clasp({ geo }: { geo: Geo }) {
   return (
     <svg
       className="absolute z-[1] overflow-visible"
       style={{
-        top: GEO.strap - 4,
-        left: -GEO.strapW / 2 - 2,
-        width: GEO.strapW + 4,
-        height: GEO.clip + GEO.slotTop + 6,
+        top: geo.strap - 4,
+        left: -geo.strapW / 2 - 2,
+        width: geo.strapW + 4,
+        height: geo.clip + geo.slotTop + 6,
       }}
       viewBox="-20 0 40 66"
       aria-hidden="true"

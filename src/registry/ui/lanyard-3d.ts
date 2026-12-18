@@ -48,6 +48,8 @@ export type LanyardOpts = {
   // false: no ring. The strap starts at the anchor itself, cut straight, as
   // if it carried on up out of view.
   ring?: boolean;
+  // Gravity in CSS px/s². Defaults to GRAVITY_PX.
+  gravity?: number;
 };
 export type Lanyard = {
   setOut(o: boolean): void;
@@ -422,7 +424,7 @@ export async function createLanyard(host: HTMLElement, o: LanyardOpts): Promise<
   // Colliders only supply mass: links and card never collide (membership 1, filter 0), else they jitter against each other after a pull.
   const NO_CONTACT = 0x00010000;
   const zero = { x: 0, y: 0, z: 0 };
-  const world = new RAPIER.World({ x: 0, y: -GRAVITY_PX * k, z: 0 });
+  const world = new RAPIER.World({ x: 0, y: -(o.gravity ?? GRAVITY_PX) * k, z: 0 });
   world.timestep = STEP;
   const body = (d: RAPIER.RigidBodyDesc, x: number, y: number) =>
     world.createRigidBody(
