@@ -1,12 +1,13 @@
 import { categories, sectionGroups, type Category } from "./categories";
 import { unfoldingRing } from "./metadata/unfolding-ring";
-import { processLine } from "./metadata/process-line";
+import { processLineAbout } from "./metadata/process-line-about";
 import { asciiBanner } from "./metadata/ascii-banner";
 import { asciiCard } from "./metadata/ascii-card";
 import { asciiClouds } from "./metadata/ascii-clouds";
 import { asciiFlowTrail } from "./metadata/ascii-flow-trail";
 import { projectShowcase } from "./metadata/project-showcase";
 import { cardOrbit } from "./metadata/card-orbit";
+import { stretchableIdCard } from "./metadata/stretchable-id-card";
 import { projectStack } from "./metadata/project-stack";
 import type { ComponentDoc } from "./types";
 
@@ -21,13 +22,14 @@ export const registry: ComponentDoc[] = [
   asciiFlowTrail,
   asciiCard,
   cardOrbit,
+  stretchableIdCard,
   projectStack,
   projectShowcase,
   unfoldingRing,
 ];
 
 // Whole page sections, shown under /section in the same order.
-export const sections: ComponentDoc[] = [processLine];
+export const sections: ComponentDoc[] = [processLineAbout];
 
 export const allDocs = [...registry, ...sections];
 

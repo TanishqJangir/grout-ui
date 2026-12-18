@@ -1,6 +1,18 @@
 'use client'
 
-import { useLayoutEffect, useRef, type CSSProperties, type ReactNode } from 'react'
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type CSSProperties,
+  type ReactNode,
+} from 'react'
+import type { Anchor, Geo, Lanyard } from './lanyard-3d'
+
+export type AboutSocial = { label: string; href: string; d: string; fill?: boolean }
+export type AboutTool = { name: string; color: string; d: string }
 
 type Pt = [number, number]
 type XY = { x: number; y: number }
@@ -14,7 +26,7 @@ const PROC_W = 1440
 const PROC_PATH =
   'M760 0 C760 170 1120 150 1120 330 C1120 470 420 450 420 610 C420 720 560 770 650 742 C760 708 770 600 696 596 C620 592 610 700 690 760 C780 828 1040 760 1040 880 C1040 1020 420 980 420 1120 C420 1260 1060 1180 1060 1330 C1060 1450 560 1370 560 1462 C560 1520 720 1500 720 1560'
 
-// The closing curl under the steps, relative to (width, tailTop + y·S).
+// The loop the line draws above the About section, relative to (width, aboutTop + y·S).
 const CURL: Pt[] = [
   [0.5, 0],
   [0.5, 0.05],
@@ -32,6 +44,14 @@ const CURL: Pt[] = [
 ]
 
 const MOBILE_Q = '(max-width: 1023px), (hover: none) and (pointer: coarse)'
+const isMobile = () => window.matchMedia(MOBILE_Q).matches
+const isStill = () => isMobile() || window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+const GEO_LG: Geo = { ring: 20, strapW: 34, strap: 100, clip: 48, cardW: 260, cardH: 364, radius: 16, slotW: 36, slotH: 9, slotTop: 14 }
+const GEO_SM: Geo = { ring: 16, strapW: 28, strap: 66, clip: 40, cardW: 210, cardH: 294, radius: 14, slotW: 30, slotH: 8, slotTop: 12 }
+const hangSize = (g: Geo) => g.ring + g.strap + g.clip + g.cardH
+
+type Story = { anchor: Anchor | null; out: boolean; lineW: number }
 
 // Catmull-Rom through p as cubic segments (the pen is already at p[0]).
 function catmull(p: Pt[]) {
@@ -504,28 +524,215 @@ const CSS = `
 @keyframes pi-lift { 0% { transform: translateY(14px); } 55% { transform: translateY(-6px); } to { transform: none; } }
 @keyframes pi-puffs { 0% { opacity: 0; transform: scale(0.4); } }
 
-/* Room under the steps for the closing curl. */
-.story-tail { height: calc(max(19vw, 106px) + 64px); }
+/* ---------- About ---------- */
+.fd { position: relative; padding: 0 0 88px; }
+.fd-grid { z-index: 2; position: relative; display: flex; flex-direction: column; }
+.fd-hang { order: -1; height: 640px; }
+@media (min-width: 1024px) {
+  .fd { padding: calc(19vw + 64px) 0 112px; }
+  .fd-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; gap: 48px; }
+  .fd-hang { order: 0; }
+}
+.fd-text { display: flex; flex-direction: column; align-items: flex-start; gap: 22px; container-type: inline-size; }
+.fd-line2 { white-space: nowrap; }
+.fd-title {
+  margin: 0;
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+  color: var(--foreground);
+  font-size: min(clamp(30px, 3.6vw, 56px), calc(100cqi / var(--fd-k, 11.5)));
+}
+.fd-canvas { position: absolute !important; inset: 0; z-index: 4; opacity: 0; transition: opacity 0.4s var(--story-ease); }
+.fd-canvas, .fd-canvas canvas { pointer-events: none !important; }
+.fd[data-3d] .fd-canvas { opacity: 1; }
+.fd[data-3d] .fd-fb { opacity: 0; }
+.fd-fb {
+  position: absolute;
+  top: var(--ay, 19vw);
+  left: var(--ax, 75%);
+  z-index: 3;
+  width: 0;
+  height: 0;
+  transition: opacity 0.4s var(--story-ease);
+}
+.fd-fb-ring {
+  position: absolute;
+  top: -40px;
+  left: -40px;
+  width: 80px;
+  height: 80px;
+  overflow: visible;
+  opacity: 0;
+  transition: opacity 0.3s var(--story-ease);
+}
+.fd-fb-ring-in { transform: rotate(var(--angle, 0deg)); }
+.fd-fb-ring-line, .fd-fb-ring-path { stroke: var(--story-accent); stroke-width: var(--lw); }
+.fd-fb-ring-path { fill: none; stroke-linejoin: round; display: none; }
+.fd-fb[data-out] .fd-fb-ring { opacity: 1; }
+.fd-fb-hang { position: absolute; top: var(--ring); left: 0; opacity: 0; transform-origin: 0 0; }
+.fd-fb[data-out] .fd-fb-hang { opacity: 1; animation: fd-drop 0.9s cubic-bezier(0.16, 1, 0.3, 1) both; }
+@keyframes fd-drop {
+  0% { opacity: 0; transform: translateY(-40px) scaleY(0.4) rotate(9deg); }
+  45% { opacity: 1; transform: rotate(-5deg); }
+  75% { transform: rotate(2deg); }
+  to { opacity: 1; transform: none; }
+}
+.fd-fb-swing { position: absolute; top: 0; left: 0; transform-origin: 0 0; }
+.fd-fb-strap {
+  position: absolute;
+  top: 0;
+  left: calc(var(--strap-w) / -2);
+  width: var(--strap-w);
+  height: var(--strap);
+  border-radius: 6px 6px 0 0;
+  background: #0a0a0a var(--mark) 50% / 56% no-repeat;
+  box-shadow: inset 0 0 0 1px #ffffff0a, inset 0 7px 6px -4px #ffffff1f;
+}
+.fd-fb-strap::after {
+  content: "";
+  position: absolute;
+  top: 16px;
+  left: 3px;
+  right: 3px;
+  border-top: 2px dashed #f0f0f0b3;
+}
+.fd-fb-clasp {
+  position: absolute;
+  z-index: 1;
+  top: calc(var(--strap) - 4px);
+  left: calc(var(--strap-w) / -2 - 2px);
+  width: calc(var(--strap-w) + 4px);
+  height: calc(var(--clip) + var(--slot-top) + 6px);
+  overflow: visible;
+}
+.fd-fb-card {
+  position: absolute;
+  top: calc(var(--strap) + var(--clip));
+  left: calc(var(--card-w) / -2);
+  width: var(--card-w);
+  height: var(--card-h);
+  border-radius: var(--radius);
+  box-shadow: 0 30px 60px -28px #0a0a0a73;
+}
+.fd-fb-card > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: var(--radius); }
+.fd-fb-slot {
+  position: absolute;
+  top: calc(var(--slot-top) - var(--slot-h) / 2);
+  left: calc(50% - var(--slot-w) / 2);
+  width: var(--slot-w);
+  height: var(--slot-h);
+  border-radius: 9999px;
+  background: var(--background);
+  box-shadow: inset 0 1px 2px #00000059;
+}
 
+/* Rotating name (typewriter) */
+.rw { position: relative; isolation: isolate; display: inline-block; white-space: nowrap; text-align: start; transition: width 0.16s var(--story-ease); }
+.rw-inner { display: inline-block; }
+.rw-text {
+  color: transparent;
+  background-image: linear-gradient(to bottom right in oklab, #ff8a73, #cd1c18, #6a0d0e);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+.rw-text::after { content: "\\200b"; }
+.rw-ch::before { content: attr(data-c); }
+.rw-typed { animation: rw-in 0.22s var(--story-ease) both; }
+.rw-hl {
+  position: absolute;
+  inset: 0.12em -0.06em 0.02em;
+  z-index: -1;
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 0.18s var(--story-ease);
+  background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--story-accent) 22%, transparent));
+}
+.rw[data-lit] .rw-hl { clip-path: inset(0); transition-duration: 0.6s; }
+.rw-slot { display: inline-grid; vertical-align: bottom; white-space: nowrap; }
+.rw-slot > * { grid-area: 1 / 1; justify-self: start; }
+.rw-ghost { visibility: hidden; }
+.rw-ghost::before { content: attr(data-c); }
+.rw-ghost::after { content: ""; display: inline-block; width: calc(2px + 0.04em); }
+@keyframes rw-in { 0% { opacity: 0.15; } }
+
+/* Tools marquee */
+.fd-tools { position: relative; z-index: 2; margin-top: 56px; }
+.fd-tool {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 72px;
+  height: 72px;
+  border-radius: 18px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--muted-foreground);
+  transition: color 0.3s var(--story-ease);
+}
+.fd-tool svg { width: 30px; height: 30px; fill: currentColor; }
+.fd-tool:hover { color: var(--c); }
+.fd-marquee { overflow: hidden; mask-image: linear-gradient(90deg, transparent, #000 10% 90%, transparent); }
+.fd-marquee-track { display: flex; width: max-content; animation: fd-marquee 60s linear infinite; }
+.fd-marquee:hover .fd-marquee-track,
+.fd-marquee:focus-within .fd-marquee-track,
+.fd-marquee[data-off] .fd-marquee-track { animation-play-state: paused; }
+@keyframes fd-marquee { to { transform: translate(-50%); } }
+
+/* Touch and small screens: lighter motion. */
 @media (max-width: 1023px), (hover: none) and (pointer: coarse) {
   .proc-halo { animation: none; }
+  .fd-fb[data-out] .fd-fb-hang { animation-duration: 0.35s; }
+  .fd-fb-ring-line { display: none; }
+  .fd-fb-ring-path { display: inline; }
 }
 @media (prefers-reduced-motion: reduce) {
   .story *, .story *::before, .story *::after { animation: none !important; transition: none !important; }
+  .fd-marquee { mask-image: none; }
+  .fd-marquee-track { width: auto; justify-content: center; }
+  .fd-tool-set { flex-wrap: wrap; justify-content: center; padding: 0; }
+  .fd-tools [data-dup] { display: none; }
 }
 `
 
 const accentText =
   'bg-[linear-gradient(to_bottom_right_in_oklab,#ff8a73,#cd1c18,#6a0d0e)] bg-clip-text text-transparent'
 
-// ---------- Component ----------
+// ---------- Process + line ----------
 
-/** One continuous line drawn by scroll through the process steps, then curling off the page. */
-export function ProcessLine({ children }: { children?: ReactNode }) {
+/**
+ * One continuous line drawn by scroll through the process steps, then looping
+ * down through a ring that drops the About section's badge.
+ */
+export function ProcessLineAbout({
+  name,
+  words,
+  role,
+  bio,
+  photo,
+  mark,
+  socials,
+  tools,
+  bookHref = '#',
+  workHref = '#',
+  children,
+}: {
+  name: string
+  words: string[]
+  role: string
+  bio: string
+  photo: string
+  mark: string
+  socials: AboutSocial[]
+  tools: AboutTool[]
+  bookHref?: string
+  workHref?: string
+  children?: ReactNode
+}) {
   const rootRef = useRef<HTMLDivElement>(null)
   const svgRef = useRef<SVGSVGElement>(null)
   const pathRef = useRef<SVGPathElement>(null)
   const tipRef = useRef<SVGGElement>(null)
+  const [story, setStory] = useState<Story>({ anchor: null, out: true, lineW: 8 })
 
   useLayoutEffect(() => {
     const root = rootRef.current!
@@ -533,7 +740,7 @@ export function ProcessLine({ children }: { children?: ReactNode }) {
     const path = pathRef.current!
     const tip = tipRef.current!
     const proc = root.querySelector<HTMLElement>('.proc')!
-    const tail = root.querySelector<HTMLElement>('.story-tail')!
+    const about = root.querySelector<HTMLElement>('.fd')!
     const steps = Array.from(proc.querySelectorAll<HTMLElement>('.proc-step'))
     // Draws with scroll on every device; only reduced motion gets the static line.
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -542,6 +749,8 @@ export function ProcessLine({ children }: { children?: ReactNode }) {
     let y = 0
     let target = 0
     let raf = 0
+    let outAt = Infinity
+    let out = true
     let lut: Lut = buildLut('M0 0')
     let table: Sample[] = []
     let trig: number[] = []
@@ -552,22 +761,23 @@ export function ProcessLine({ children }: { children?: ReactNode }) {
       const r = root.getBoundingClientRect()
       const procTop = proc.getBoundingClientRect().top - r.top
       const procEnd = procTop + proc.offsetHeight
-      const tailTop = tail.getBoundingClientRect().top - r.top
+      const fdTop = about.getBoundingClientRect().top - r.top
       const lg = window.matchMedia('(min-width: 1101px)').matches
       const center = (el: Element) => {
         const b = el.getBoundingClientRect()
         return { x: b.left + b.width / 2 - r.left, y: b.top + b.height / 2 - r.top }
       }
       const icons = steps.map((s) => center(s.querySelector('.proc-ic')!))
+      const hang = about.querySelector('.fd-hang')
       const S = window.matchMedia('(min-width: 1024px)').matches ? w : Math.max(w, 560)
       root.style.setProperty('--line-top', `${procTop.toFixed(1)}px`)
       let d: string
-      if (!lg && window.matchMedia(MOBILE_Q).matches) {
-        d = touchPath(procTop + 40, icons, 0.75 * w, tailTop + 0.186 * S, w)
+      if (!lg && isMobile()) {
+        d = touchPath(procTop + 40, icons, hang ? center(hang).x : w / 2, fdTop + 0.186 * S, w)
       } else {
         d = lg ? desktopPath(w, procTop, procTop - 12) : stackPath(icons, w, procEnd, procTop - 12)
-        if (Math.abs(tailTop - procEnd) > 0.5) d += ` L${w / 2} ${tailTop.toFixed(1)}`
-        d += catmull(CURL.map(([px, py]): Pt => [px * w, tailTop + py * S]))
+        if (Math.abs(fdTop - procEnd) > 0.5) d += ` L${w / 2} ${fdTop.toFixed(1)}`
+        d += catmull(CURL.map(([px, py]): Pt => [px * w, fdTop + py * S]))
       }
       const lineW = lg ? (10 * w) / PROC_W : 8
       svg.setAttribute('viewBox', `0 0 ${w} ${h}`)
@@ -602,12 +812,41 @@ export function ProcessLine({ children }: { children?: ReactNode }) {
       for (let i = left; i <= n; i++) if (table[i].x < table[left].x) left = i
       let mid = left
       while (mid < n && table[mid].x < w / 2) mid++
-      // Scroll maps to the furthest y reached; past the curl's midpoint, progress keeps moving at 0.35px per px.
+      // The badge drops once the line crosses its column after the loop.
+      const hx = hang ? center(hang).x : 0.75 * w
+      let cross = left
+      while (cross < n && table[cross].x < hx) cross++
+      outAt = table[cross].l
+      // Scroll maps to the furthest y reached; past the loop's midpoint, progress keeps moving at 0.35px per px.
       let maxY = 0
       table.forEach((s, i) => {
         maxY = Math.max(maxY, s.y)
         s.k = i <= mid ? maxY : table[mid].k + (s.l - table[mid].l) * 0.35
       })
+
+      const z = table[cross]
+      const a0 = table[Math.max(0, cross - 3)]
+      const a1 = table[Math.min(n, cross + 3)]
+      const pts = table.filter((s) => s.l >= z.l - 44 && s.l <= z.l + 14).map((s): Pt => [s.x, s.y - fdTop])
+      setStory((p) =>
+        p.anchor &&
+        p.lineW === lineW &&
+        Math.abs(p.anchor.x - z.x) < 0.5 &&
+        Math.abs(p.anchor.y - (z.y - fdTop)) < 0.5
+          ? p
+          : {
+              ...p,
+              lineW,
+              anchor: {
+                x: z.x,
+                y: z.y - fdTop,
+                angle: Math.atan2(a1.y - a0.y, a1.x - a0.x),
+                pts,
+                sx: z.x,
+                sy: z.y,
+              },
+            },
+      )
       if (!still) path.style.strokeDasharray = `${total * ratio} ${total * ratio}`
     }
 
@@ -646,6 +885,11 @@ export function ProcessLine({ children }: { children?: ReactNode }) {
       trig.forEach((l, i) => {
         if (y >= l - 4 && !('on' in steps[i].dataset)) steps[i].dataset.on = ''
       })
+      const o = y >= outAt
+      if (o !== out) {
+        out = o
+        setStory((s) => ({ ...s, out: o }))
+      }
     }
 
     const tick = () => {
@@ -732,7 +976,14 @@ export function ProcessLine({ children }: { children?: ReactNode }) {
           ))}
         </ol>
       </section>
-      <div className="story-tail" aria-hidden="true" />
+      <About
+        story={story}
+        person={{ name, words, role, bio, photo, mark }}
+        socials={socials}
+        tools={tools}
+        bookHref={bookHref}
+        workHref={workHref}
+      />
       <svg ref={svgRef} className="story-svg" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true">
         <defs>
           <radialGradient id="story-halo">
@@ -740,12 +991,486 @@ export function ProcessLine({ children }: { children?: ReactNode }) {
             <stop offset="1" style={{ stopColor: 'var(--story-accent)', stopOpacity: 0 }} />
           </radialGradient>
         </defs>
-        <path ref={pathRef} className="story-line" />
+        <path ref={pathRef} id="story-line-path" className="story-line" />
         <g ref={tipRef} className="proc-tip">
           <circle className="proc-halo" r={15.4} fill="url(#story-halo)" />
           <circle r={7} className="pa" />
         </g>
       </svg>
     </div>
+  )
+}
+
+// ---------- About ----------
+
+const LG_Q = '(min-width: 1024px)'
+const subscribeLg = (cb: () => void) => {
+  const m = window.matchMedia(LG_Q)
+  m.addEventListener('change', cb)
+  return () => m.removeEventListener('change', cb)
+}
+
+// Resolves any CSS colour (light-dark(), color-mix()...) to rgb for three.js.
+function cssRgb(c: string) {
+  const ctx = document.createElement('canvas').getContext('2d')!
+  ctx.fillStyle = c
+  ctx.fillRect(0, 0, 1, 1)
+  const [r, g, b] = ctx.getImageData(0, 0, 1, 1).data
+  return `rgb(${r}, ${g}, ${b})`
+}
+// The accent is a light-dark() pair, which a canvas cannot parse; a styled
+// element resolves it for the current theme.
+function accentRgb(el: Element) {
+  const probe = document.createElement('span')
+  probe.style.color = 'var(--story-accent)'
+  el.appendChild(probe)
+  const c = getComputedStyle(probe).color
+  probe.remove()
+  return cssRgb(c)
+}
+
+const arrow = <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 12h14m-7-7 7 7-7 7" />
+
+function About({
+  story,
+  person,
+  socials,
+  tools,
+  bookHref,
+  workHref,
+}: {
+  story: Story
+  person: { name: string; words: string[]; role: string; bio: string; photo: string; mark: string }
+  socials: AboutSocial[]
+  tools: AboutTool[]
+  bookHref: string
+  workHref: string
+}) {
+  const secRef = useRef<HTMLElement>(null)
+  const hangRef = useRef<HTMLDivElement>(null)
+  const hostRef = useRef<HTMLDivElement>(null)
+  const marqueeRef = useRef<HTMLDivElement>(null)
+  const lanyard = useRef<Lanyard | null>(null)
+  const live = useRef({ out: true, inView: false })
+  const { anchor, out, lineW } = story
+  const lg = useSyncExternalStore(subscribeLg, () => window.matchMedia(LG_Q).matches, () => false)
+  const geo = lg ? GEO_LG : GEO_SM
+  const [gl, setGl] = useState(false)
+  const [near, setNear] = useState(false)
+  const [size, setSize] = useState('')
+  const [ready, setReady] = useState(false)
+  const [failed, setFailed] = useState(false)
+  const use3d = gl && near && !failed && !!anchor
+
+  useEffect(() => {
+    const sec = secRef.current!
+    const mq = marqueeRef.current!
+    // The WebGL probe waits for idle time. Reduced motion keeps the still badge;
+    // phones and tablets get the 3D one too, so it can be dragged by touch.
+    const probe = () => {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+      try {
+        const c = document.createElement('canvas')
+        const ctx = c.getContext('webgl2') || c.getContext('webgl')
+        setGl(!!ctx)
+        // Release the test context: browsers cap live WebGL contexts per page.
+        ctx?.getExtension('WEBGL_lose_context')?.loseContext()
+      } catch {
+        setGl(false)
+      }
+    }
+    const hasIdle = typeof window.requestIdleCallback === 'function' // Safari < 18 lacks it
+    const idle = hasIdle ? window.requestIdleCallback(probe, { timeout: 4000 }) : window.setTimeout(probe, 2500)
+    const nearIo = new IntersectionObserver(([e]) => e.isIntersecting && setNear(true), { rootMargin: '400px 0px' })
+    const viewIo = new IntersectionObserver(([e]) => {
+      live.current.inView = e.isIntersecting
+      lanyard.current?.setActive(e.isIntersecting)
+    })
+    const mqIo = new IntersectionObserver(([e]) => mq.toggleAttribute('data-off', !e.isIntersecting))
+    const ro = new ResizeObserver(() => setSize(`${sec.offsetWidth}x${sec.offsetHeight}`))
+    nearIo.observe(sec)
+    viewIo.observe(sec)
+    mqIo.observe(mq)
+    ro.observe(sec)
+    // The 3D line segment through the ring follows the theme's red.
+    const theme = new MutationObserver(() => lanyard.current?.setColor(accentRgb(sec)))
+    theme.observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'style', 'data-theme'] })
+    return () => {
+      if (hasIdle) window.cancelIdleCallback(idle)
+      else window.clearTimeout(idle)
+      ;[nearIo, viewIo, mqIo, ro, theme].forEach((o) => o.disconnect())
+    }
+  }, [])
+
+  // Reserve room under the line for the badge to hang.
+  useEffect(() => {
+    const hang = hangRef.current
+    const sec = secRef.current
+    if (!hang || !sec || !anchor) return
+    const top = hang.getBoundingClientRect().top - sec.getBoundingClientRect().top
+    hang.style.height = `${Math.max(0, anchor.y + hangSize(geo) + 32 - top)}px`
+  }, [anchor, geo])
+
+  useEffect(() => {
+    live.current.out = out
+    lanyard.current?.setOut(out)
+  }, [out])
+
+  useEffect(() => {
+    if (!use3d || !anchor) return
+    let alive = true
+    const sec = secRef.current!
+    const host = hostRef.current!
+    import('./lanyard-3d')
+      .then(({ createLanyard }) =>
+        createLanyard(host, {
+          geo,
+          anchor,
+          lineW,
+          out: live.current.out,
+          photo: person.photo,
+          mark: person.mark,
+          color: accentRgb(sec),
+          onReady: () => alive && setReady(true),
+          onFail: () => alive && setFailed(true),
+        }),
+      )
+      .then((l) => {
+        if (!alive) return l.dispose()
+        lanyard.current = l
+        l.setActive(live.current.inView)
+      })
+      .catch(() => alive && setFailed(true))
+    return () => {
+      alive = false
+      lanyard.current?.dispose()
+      lanyard.current = null
+      setReady(false)
+    }
+  }, [use3d, anchor, geo, lineW, size, person.photo, person.mark])
+
+  const vars = {
+    '--lw': `${lineW}px`,
+    '--ax': anchor ? `${anchor.x}px` : undefined,
+    '--ay': anchor ? `${anchor.y}px` : undefined,
+    '--angle': anchor ? `${anchor.angle}rad` : undefined,
+    '--ring': `${geo.ring}px`,
+    '--strap-w': `${geo.strapW}px`,
+    '--strap': `${geo.strap}px`,
+    '--clip': `${geo.clip}px`,
+    '--card-w': `${geo.cardW}px`,
+    '--card-h': `${geo.cardH}px`,
+    '--radius': `${geo.radius}px`,
+    '--slot-w': `${geo.slotW}px`,
+    '--slot-h': `${geo.slotH}px`,
+    '--slot-top': `${geo.slotTop}px`,
+    '--mark': `url("${person.mark}")`,
+  } as CSSProperties
+
+  return (
+    <section
+      ref={secRef}
+      aria-labelledby="founder-title"
+      className="fd"
+      data-3d={use3d && ready ? '' : undefined}
+      style={vars}
+    >
+      <div className="fd-grid mx-auto max-w-7xl px-5 sm:px-8">
+        <div className="fd-text">
+          <p className="inline-flex h-8 items-center gap-2 self-start rounded-full border border-border bg-surface px-3 text-[13px] font-medium text-emerald-600 dark:text-emerald-400">
+            <span aria-hidden="true" className="relative flex size-2">
+              <span className="absolute inline-flex size-full rounded-full bg-emerald-400 opacity-60 motion-safe:animate-ping" />
+              <span className="relative inline-flex size-2 rounded-full bg-emerald-500 dark:bg-emerald-400" />
+            </span>
+            Available for new projects
+          </p>
+          <h2 id="founder-title" className="fd-title">
+            <span className="sr-only">{`Hello, I'm ${person.name}`}</span>
+            <span aria-hidden="true">
+              Hello,
+              <br />
+              <span className="fd-line2">
+                {"I'm "}
+                <RotatingWord words={person.words} />
+              </span>
+            </span>
+          </h2>
+          <p className="text-[22px] leading-[1.25] font-bold tracking-[-0.02em] text-muted-foreground md:text-[28px]">
+            {person.role}
+          </p>
+          <p className="max-w-[48ch] text-[15px] leading-relaxed text-muted-foreground sm:text-[17px]">{person.bio}</p>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <a
+              href={bookHref}
+              className="group/wbtn relative inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-primary px-6 text-[15px] font-medium whitespace-nowrap text-primary-foreground shadow-[inset_0_1px_0_rgb(255_255_255/0.18),0_0_0_1px_rgb(0_0_0/0.75),0_6px_16px_-8px_rgb(0_0_0/0.35)] transition-[filter,transform] duration-200 ease-out hover:brightness-[1.12] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#cd1c18] active:scale-[0.985] dark:hover:brightness-[0.96]"
+            >
+              Book a free call
+              <svg
+                className="size-[18px] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-safe:group-hover/wbtn:-rotate-45"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
+                {arrow}
+              </svg>
+            </a>
+            <a
+              href={workHref}
+              className="group/more relative inline-flex min-h-12 items-center gap-2 px-2 text-[15px] leading-none font-semibold text-foreground"
+            >
+              See my work
+              <svg
+                className="size-[18px] transition-transform duration-300 ease-out group-hover/more:translate-x-1"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
+                {arrow}
+              </svg>
+              <span
+                aria-hidden="true"
+                className="absolute inset-x-2 bottom-3 h-px origin-left scale-x-0 bg-foreground transition-transform duration-300 ease-out group-hover/more:scale-x-100"
+              />
+            </a>
+          </div>
+          <ul className="flex flex-wrap gap-2.5" aria-label={`${person.name} on social media`}>
+            {socials.map((s) => (
+              <li key={s.label}>
+                <a
+                  href={s.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={s.label}
+                  className="flex size-11 items-center justify-center rounded-full border border-border bg-surface text-foreground transition-all duration-300 hover:-translate-y-[3px] hover:border-[#cd1c18] hover:bg-[#cd1c18] hover:text-white motion-reduce:hover:translate-y-0"
+                >
+                  <svg
+                    width="18"
+                    height="18"
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                    {...(s.fill
+                      ? { fill: 'currentColor' }
+                      : {
+                          fill: 'none',
+                          stroke: 'currentColor',
+                          strokeWidth: 1.8,
+                          strokeLinecap: 'round',
+                          strokeLinejoin: 'round',
+                        })}
+                  >
+                    <path d={s.d} />
+                  </svg>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div ref={hangRef} className="fd-hang" aria-hidden="true" />
+      </div>
+
+      <div className="fd-fb" data-out={out || undefined}>
+        <Ring at={anchor ? [anchor.sx, anchor.sy] : null} />
+        <div className="fd-fb-hang">
+          <div className="fd-fb-swing">
+            <span className="fd-fb-strap" aria-hidden="true" />
+            <Clasp />
+            <div className="fd-fb-card">
+              {/* eslint-disable-next-line @next/next/no-img-element -- also the 3D texture source */}
+              <img src={person.photo} alt={`Portrait of ${person.name}`} loading="lazy" decoding="async" />
+              <span className="fd-fb-slot" aria-hidden="true" />
+            </div>
+          </div>
+        </div>
+      </div>
+      <div ref={hostRef} className="fd-canvas" aria-hidden="true" />
+
+      <div className="fd-tools mx-auto max-w-7xl px-5 sm:px-8">
+        <p className="mb-5 text-[11px] font-medium tracking-[0.12em] text-muted-foreground uppercase">Tools I use</p>
+        <div ref={marqueeRef} className="fd-marquee">
+          {/* Duration follows the tool count, so adding tools keeps the same scroll speed. */}
+          <div className="fd-marquee-track" style={{ animationDuration: `${tools.length * 7.5}s` }}>
+            {[false, true].map((dup) => (
+              <ul
+                key={String(dup)}
+                className="fd-tool-set flex gap-4 pe-4"
+                data-dup={dup || undefined}
+                aria-hidden={dup || undefined}
+              >
+                {tools.map((t) => (
+                  <li key={t.name} className="fd-tool" style={{ '--c': t.color } as CSSProperties}>
+                    <svg viewBox="0 0 24 24" role="img" aria-label={t.name}>
+                      <path d={t.d} />
+                    </svg>
+                  </li>
+                ))}
+              </ul>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+const metal = (id: string) => (
+  <linearGradient id={id} x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stopColor="#f6f7f8" />
+    <stop offset=".35" stopColor="#b9bec3" />
+    <stop offset=".55" stopColor="#eef0f2" />
+    <stop offset=".8" stopColor="#80868c" />
+    <stop offset="1" stopColor="#c9cdd1" />
+  </linearGradient>
+)
+
+// 2D ring the line threads through: back half, the line, then the front half on top.
+function Ring({ at }: { at: [number, number] | null }) {
+  return (
+    <svg className="fd-fb-ring" viewBox="-40 -40 80 80" aria-hidden="true">
+      <defs>
+        {metal('fd-metal-r')}
+        <clipPath id="fd-ring-clip">
+          <circle r="12" />
+        </clipPath>
+      </defs>
+      <g className="fd-fb-ring-in">
+        <path d="M0 -20 A7 20 0 0 0 0 20" fill="none" stroke="#8d9399" strokeWidth="3.4" />
+        <line className="fd-fb-ring-line" x1="-40" y1="0" x2="40" y2="0" />
+      </g>
+      {at && (
+        <g clipPath="url(#fd-ring-clip)">
+          <use
+            className="fd-fb-ring-path"
+            href="#story-line-path"
+            transform={`translate(${(-at[0]).toFixed(2)} ${(-at[1]).toFixed(2)})`}
+          />
+        </g>
+      )}
+      <g className="fd-fb-ring-in">
+        <path d="M0 -20 A7 20 0 0 1 0 20" fill="none" stroke="url(#fd-metal-r)" strokeWidth="3.6" strokeLinecap="round" />
+      </g>
+    </svg>
+  )
+}
+
+function Clasp() {
+  return (
+    <svg className="fd-fb-clasp" viewBox="-20 0 40 66" aria-hidden="true">
+      <defs>{metal('fd-metal-c')}</defs>
+      <path
+        d="M-15 4 H15 C15 15 8 20 0 20 C-8 20 -15 15 -15 4 Z"
+        fill="none"
+        stroke="url(#fd-metal-c)"
+        strokeWidth="2.8"
+        strokeLinejoin="round"
+      />
+      <ellipse cx="0" cy="22.5" rx="2.4" ry="3.6" fill="none" stroke="url(#fd-metal-c)" strokeWidth="2" />
+      <rect x="-3.6" y="25.5" width="7.2" height="7" rx="2" fill="url(#fd-metal-c)" />
+      <rect x="-2.4" y="32" width="4.8" height="2.6" rx="1" fill="#9aa0a6" />
+      <path
+        d="M0 34.5 C-7 36 -8.5 48 -5 56 C-3 61 2 63 4.5 59 C6.5 55 5.5 49 3.4 46"
+        fill="none"
+        stroke="url(#fd-metal-c)"
+        strokeWidth="4"
+        strokeLinecap="round"
+      />
+      <path d="M0 34.5 C5 36 6 41 3.4 46" fill="none" stroke="url(#fd-metal-c)" strokeWidth="2.4" strokeLinecap="round" />
+      <path d="M-4.6 41 l-2.6 -1.6" stroke="#9aa0a6" strokeWidth="2" strokeLinecap="round" />
+    </svg>
+  )
+}
+
+type Ch = { c: string; typed: boolean }
+const chars = (s: string, typed = false): Ch[] => [...s].map((c) => ({ c, typed }))
+
+// Typewriter that cycles the words: holds the first word 4s, and resets to it
+// whenever it comes back into view.
+function RotatingWord({ words }: { words: string[] }) {
+  const rwRef = useRef<HTMLSpanElement>(null)
+  const textRef = useRef<HTMLSpanElement>(null)
+  const [text, setText] = useState(() => chars(words[0]))
+  const [lit, setLit] = useState(true)
+
+  useEffect(() => {
+    const rw = rwRef.current!
+    const inner = textRef.current!.parentElement!
+    const ro = new ResizeObserver(() => {
+      rw.style.width = `${inner.offsetWidth}px`
+    })
+    ro.observe(inner)
+    if (isStill()) return () => ro.disconnect()
+    let dead = false
+    let timer = 0
+    let visible = false
+    let reset = true
+    const wait = (ms: number) =>
+      new Promise<void>((r) => {
+        timer = window.setTimeout(r, ms)
+      })
+    const io = new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting
+      if (!visible) reset = true
+    })
+    io.observe(rw)
+    ;(async () => {
+      let n = 0
+      while (!dead) {
+        while (!visible || document.hidden) {
+          await wait(200)
+          if (dead) return
+        }
+        if (reset) {
+          reset = false
+          n = 0
+          setText(chars(words[0]))
+          setLit(true)
+          await wait(4000)
+          continue
+        }
+        const cur = words[n]
+        const next = words[(n + 1) % words.length]
+        setLit(false)
+        for (let i = [...cur].length - 1; i >= 0 && !dead && !reset; i--) {
+          await wait(45)
+          setText((t) => t.slice(0, i))
+        }
+        if (reset) continue
+        await wait(260)
+        const typed = chars(next, true)
+        for (let i = 1; i <= typed.length && !dead && !reset; i++) {
+          await wait(70)
+          setText(typed.slice(0, i))
+        }
+        if (reset) continue
+        setLit(true)
+        n = (n + 1) % words.length
+        await wait(n === 0 ? 4000 : 2000)
+      }
+    })()
+    return () => {
+      dead = true
+      window.clearTimeout(timer)
+      io.disconnect()
+      ro.disconnect()
+    }
+  }, [words])
+
+  return (
+    <span className="rw-slot">
+      {words.map((w) => (
+        <span key={w} className="rw-ghost" data-c={w} />
+      ))}
+      <span ref={rwRef} className="rw" data-lit={lit || undefined}>
+        <span className="rw-hl" />
+        <span className="rw-inner">
+          <span ref={textRef} className="rw-text">
+            {text.map((ch, i) => (
+              <span key={`${i}${ch.c}`} className={ch.typed ? 'rw-ch rw-typed' : 'rw-ch'} data-c={ch.c} />
+            ))}
+          </span>
+        </span>
+      </span>
+    </span>
   )
 }

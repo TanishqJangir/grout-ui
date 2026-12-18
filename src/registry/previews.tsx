@@ -1,11 +1,13 @@
 import type { ReactNode } from "react";
 import { UnfoldingRing } from "./ui/unfolding-ring";
-import { ProcessLine } from "./ui/process-line";
+import { ProcessLineAbout } from "./ui/process-line-about";
+import { TOOLS } from "./about-tools";
 import { AsciiBanner } from "./ui/ascii-banner";
 import { AsciiCard } from "./ui/ascii-card";
 import { AsciiClouds } from "./ui/ascii-clouds";
 import { AsciiFlowTrail } from "./ui/ascii-flow-trail";
 import { CardOrbit } from "./ui/card-orbit";
+import { StretchableIdCard } from "./ui/stretchable-id-card";
 import { ProjectShowcase } from "./ui/project-showcase";
 import { ProjectStack } from "./ui/project-stack";
 import { allDocs } from "@/registry";
@@ -90,6 +92,33 @@ const ringItems = [
   ["mikey1", "Mikey"], ["kakushibo1", "Kokushibo"], ["levi1", "Levi"], ["luffy2", "Luffy"],
 ].map(([file, title]) => ({ image: `/demo/arc/${file}.webp`, title, href: "#" }));
 
+// The About half of Process Line + About. Preview only.
+const aboutWords = ["Luffy", "an AI Engineer"];
+const aboutSocials = [
+  {
+    label: "X",
+    href: "https://x.com/Tanishq_Jangir",
+    fill: true,
+    d: "M17.75 3h3.07l-6.71 7.67L22 21h-6.18l-4.84-6.33L5.44 21H2.37l7.18-8.2L2 3h6.33l4.38 5.79L17.75 3Zm-1.08 16.2h1.7L7.4 4.73H5.58L16.67 19.2Z",
+  },
+  {
+    label: "Instagram",
+    href: "https://www.instagram.com/tanishq__dev",
+    d: "M8 3h8a5 5 0 0 1 5 5v8a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5V8a5 5 0 0 1 5-5Zm4 5a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm5.5-2.5h.01",
+  },
+  {
+    label: "LinkedIn",
+    href: "https://www.linkedin.com/in/tanishq-jangir-b17b0725a",
+    fill: true,
+    d: "M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9.75h4v11H3v-11Zm7 0h3.8v1.6h.06c.53-1 1.84-2.06 3.79-2.06 4.05 0 4.8 2.66 4.8 6.12v5.34h-4v-4.74c0-1.13-.02-2.59-1.58-2.59-1.58 0-1.82 1.23-1.82 2.49v4.84h-4v-11Z",
+  },
+  {
+    label: "GitHub",
+    href: "https://github.com/TanishqJangir",
+    d: "M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4M9 18c-4.51 2-5-2-7-2",
+  },
+];
+
 const center = "flex min-h-dvh w-full items-center justify-center p-6 sm:p-12";
 
 export const previews: Record<string, ReactNode> = {
@@ -128,6 +157,16 @@ export const previews: Record<string, ReactNode> = {
       </CardOrbit>
     </div>
   ),
+  "stretchable-id-card": (
+    <div className="flex min-h-dvh w-full justify-center px-6">
+      <StretchableIdCard
+        className="max-w-2xl"
+        photo="/sample/portrait/red/luffy-honcok2.png"
+        mark="/demo/about/logo-white.svg"
+        alt="Luffy's ID badge"
+      />
+    </div>
+  ),
   "project-stack": (
     <div className="mx-auto w-full max-w-4xl px-4 py-8 sm:px-8 sm:py-12">
       <ProjectStack projects={projects} top={24} />
@@ -161,7 +200,18 @@ export const previews: Record<string, ReactNode> = {
       </div>
     </UnfoldingRing>
   ),
-  "process-line": <ProcessLine />,
+  "process-line-about": (
+    <ProcessLineAbout
+      name="Luffy"
+      words={aboutWords}
+      role="AI Engineer"
+      bio="I design and build thoughtful digital products for startups and brands, working directly with clients from the first call to launch day, with clean code and careful attention to every detail."
+      photo="/sample/portrait/red/luffy-honcok2.png"
+      mark="/demo/about/logo-white.svg"
+      socials={aboutSocials}
+      tools={TOOLS}
+    />
+  ),
   "project-showcase": (
     <div className="mx-auto w-full max-w-4xl px-4 py-8 sm:px-8 sm:py-16">
       <ProjectShowcase projects={projects} />
