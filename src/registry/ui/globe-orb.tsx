@@ -127,6 +127,10 @@ type Tween = {
 };
 
 /** The colour actually under the ball: the nearest ancestor with an opaque background. */
+/** Line colours: the source's cream on a dark page, near black on a light one. */
+const LIGHT_INK = [1.0, 0.99216, 0.85882];
+const DARK_INK = [0.1, 0.098, 0.098];
+
 function pageColor(el: Element): [number, number, number] {
   for (let n: Element | null = el.parentElement; n; n = n.parentElement) {
     const m = getComputedStyle(n).backgroundColor.match(/[\d.]+/g);
@@ -244,7 +248,7 @@ export function GlobeOrb({ href = "/" }: { href?: string }) {
     const gl = canvas.getContext("webgl2", { alpha: true, premultipliedAlpha: true, antialias: false });
     let prog: WebGLProgram | null = null;
     let tex: WebGLTexture | null = null;
-    let loc: Record<"page" | "a" | "b" | "c", WebGLUniformLocation | null> | null = null;
+    let loc: Record<"page" | "ink" | "a" | "b" | "c", WebGLUniformLocation | null> | null = null;
     if (gl) {
       const shader = (type: number, src: string) => {
         const s = gl.createShader(type)!;
@@ -271,6 +275,7 @@ export function GlobeOrb({ href = "/" }: { href?: string }) {
       gl.useProgram(prog);
       loc = {
         page: gl.getUniformLocation(prog, "uPage"),
+        ink: gl.getUniformLocation(prog, "uInk"),
         a: gl.getUniformLocation(prog, "uA"),
         b: gl.getUniformLocation(prog, "uB"),
         c: gl.getUniformLocation(prog, "uC"),
@@ -318,6 +323,15 @@ export function GlobeOrb({ href = "/" }: { href?: string }) {
     const ro = new ResizeObserver(measure);
     ro.observe(el);
     window.addEventListener("resize", measure);
+    // A theme switch changes the page colour without a resize, so read it again then.
+    const repaint = () => {
+      page = pageColor(el);
+    };
+    const themeMo = new MutationObserver(repaint);
+    themeMo.observe(document.documentElement, { attributes: true });
+    themeMo.observe(document.body, { attributes: true });
+    const schemeMq = window.matchMedia("(prefers-color-scheme: dark)");
+    schemeMq.addEventListener("change", repaint);
 
     let cleared = false;
     const step = (dt: number) => {
@@ -350,6 +364,8 @@ export function GlobeOrb({ href = "/" }: { href?: string }) {
       const on = 1 - (1 - X.presence) * Math.min(1, R / SWELL);
 
       gl.uniform3f(loc.page, page[0], page[1], page[2]);
+      const ink = 0.2126 * page[0] + 0.7152 * page[1] + 0.0722 * page[2] > 0.5 ? DARK_INK : LIGHT_INK;
+      gl.uniform3f(loc.ink, ink[0], ink[1], ink[2]);
       gl.uniform4f(loc.a, cx, cy, R, dpr);
       gl.uniform4f(loc.b, on, X.press, g + p, X.dim);
       gl.uniform2f(loc.c, p, shutter);
@@ -389,6 +405,8 @@ export function GlobeOrb({ href = "/" }: { href?: string }) {
       cancelAnimationFrame(raf);
       ro.disconnect();
       window.removeEventListener("resize", measure);
+      themeMo.disconnect();
+      schemeMq.removeEventListener("change", repaint);
       smallMq.removeEventListener("change", onSmall);
       motionMq.removeEventListener("change", onMotion);
       controls.current = null;

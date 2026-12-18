@@ -27,10 +27,12 @@ export function ComponentPreview({ slug, name, hint }: { slug: string; name: str
   const theme = previewTheme ?? (night ? "dark" : "light");
   const stage = useRef<HTMLElement>(null);
   const [fullscreen, setFullscreen] = useState(false);
+  // A page colour to try the component on; empty is the theme's own background.
+  const [bg, setBg] = useState("");
   const width = viewports.find((v) => v.id === viewport)?.width;
   const src = `/preview/${slug}`;
   // Keys typed while the preview has focus never reach this page, so pass ⌘K on.
-  const { ref: frame, run, loaded, onLoad, reload } = usePreviewFrame(src, { theme, canvas }, (win) => {
+  const { ref: frame, run, loaded, onLoad, reload } = usePreviewFrame(src, { theme, canvas, bg }, (win) => {
     win.addEventListener("keydown", (event) => {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
         event.preventDefault();
@@ -86,6 +88,24 @@ export function ComponentPreview({ slug, name, hint }: { slug: string; name: str
             label={theme === "dark" ? "Preview in light mode" : "Preview in dark mode"}
             onClick={() => setPreviewTheme(theme === "dark" ? "light" : "dark")}
           />
+          <label
+            title="Background colour"
+            className="relative flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-md transition-colors duration-150 hover:bg-accent has-focus-visible:outline-2 has-focus-visible:outline-offset-1 has-focus-visible:outline-foreground/40"
+          >
+            <span
+              aria-hidden
+              className="size-3.5 rounded-full ring-1 ring-foreground/25"
+              style={{ background: bg || (theme === "dark" ? "#0e0e10" : "#ffffff") }}
+            />
+            <input
+              type="color"
+              aria-label="Preview background colour"
+              value={bg || (theme === "dark" ? "#0e0e10" : "#ffffff")}
+              onChange={(e) => setBg(e.target.value)}
+              className="absolute inset-0 cursor-pointer opacity-0"
+            />
+          </label>
+          {bg && <IconButton icon="x" label="Reset background colour" onClick={() => setBg("")} />}
           <IconButton icon="reset" label="Reload preview" onClick={reload} />
           <a
             href={src}

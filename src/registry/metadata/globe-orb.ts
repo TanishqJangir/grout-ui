@@ -31,7 +31,7 @@ export const globeOrb: ComponentDoc = {
   props: [{ name: "href", about: "Where a click goes, through the Next.js router." }],
   notes: [
     "At rest the lattice turns once every 24 seconds. Under a mouse pointer or keyboard focus the T spins up towards 8 turns a second with motion blur, and the glass darkens.",
-    "On leave a critically damped spring carries the spin on to the next whole turn, so the T always lands face on. Its stem and dot are chili red, the crossbar is cream.",
+    "On leave a critically damped spring carries the spin on to the next whole turn, so the T always lands face on. Its stem and dot are chili red. The lines and crossbar are cream on a dark page and near black on a light one, and follow a theme switch.",
     "Pressing shrinks the ball a little and it springs back on release. It fades and swells in half a second after load.",
     "With reduced motion nothing spins; the darkening on hover remains.",
   ],

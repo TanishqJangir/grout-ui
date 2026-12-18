@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { switchTheme } from "@/lib/theme-transition";
 
 // Drives an iframe showing /preview/[slug]. Same origin, so the frame's <html>
-// takes data attributes (theme, canvas) directly. `run` is the frame's key:
+// takes data attributes (theme, canvas) directly, and its <body> the optional bg colour. `run` is the frame's key:
 // reload() bumps it to remount the frame and restart every animation.
 export function usePreviewFrame(
   src: string,
@@ -23,8 +23,11 @@ export function usePreviewFrame(
     // Mid-load the frame's document can have no root element yet.
     const root = doc?.documentElement;
     if (!doc || !root) return;
+    const { bg = "", ...attrs } = data;
     const apply = () => {
-      Object.assign(root.dataset, data);
+      Object.assign(root.dataset, attrs);
+      // Inline, so it beats the theme's background; empty gives the theme's back.
+      doc.body.style.backgroundColor = bg;
     };
     const flip = data.theme !== shown.current;
     shown.current = data.theme;

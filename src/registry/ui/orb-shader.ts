@@ -131,7 +131,8 @@ uniform sampler2D uLetter;
 
 out vec4 outColor;
 
-const vec3 INK = vec3(1.0, 0.99216, 0.85882);
+uniform vec3 uInk;      // the lines' and crossbar's colour: cream on a dark page, near black on a light one
+#define INK uInk
 const vec3 CHILI = vec3(0.80392, 0.10980, 0.09412); // #cd1c18, the logo's accent
 const float TILT = 0.41;
 const float STEP = 0.5235988;
@@ -212,8 +213,15 @@ float lattice(vec3 n, float spin, float w, float haze) {
   return max(mer, par);
 }
 
+// 0 on a dark page, 1 on a light one: there the glass stays clear instead of tinting grey,
+// and the dark lines are drawn stronger, since 34% black on white reads as pale grey.
+float lightPage() {
+  return smoothstep(0.35, 0.75, dot(uPage, vec3(0.2126, 0.7152, 0.0722)));
+}
+
 vec3 room(vec3 d, vec3 page) {
   vec3 sweep = mix(vec3(0.07, 0.066, 0.064), vec3(0.60, 0.59, 0.55), smoothstep(-0.4, 0.9, d.y));
+  sweep = mix(sweep, page, lightPage());
   return mix(sweep, page * 0.88 + INK * 0.1, smoothstep(0.15, -0.35, d.z));
 }
 
@@ -255,10 +263,11 @@ void main() {
   if (r > R + 1.0 || reff < 0.5) { outColor = vec4(0.0, 0.0, 0.0, sh); return; }
 
   vec3 col = under();
-  float trans = exp(-SMOKE * t.len / R);
+  float light = lightPage();
+  float trans = mix(exp(-SMOKE * t.len / R), 1.0, light);
   col *= trans;
-  col = mix(col, INK * 0.9 * trans, backL * BACK);
-  col = mix(col * (1.0 - mix(TINT, DIM, uB.w)), vec3(1.0), MILK);
+  col = mix(col, INK * 0.9 * trans, backL * BACK * (1.0 + light));
+  col = mix(col * (1.0 - mix(TINT * (1.0 - light), DIM * (1.0 - 0.7 * light), uB.w)), vec3(1.0), MILK);
 
   float gh = GSCALE * R;
   float letter = 0.0;
@@ -285,7 +294,7 @@ void main() {
 
   float crossG = mix(1.0, CROSS, letter);
   col = mix(col, col * 0.5, frontS * (1.0 - frontL) * GROOVE * crossG);
-  col = mix(col, INK * (0.7 + 0.3 * max(dot(N1, KEY), 0.0)), frontL * FRONT * crossG);
+  col = mix(col, INK * (0.7 + 0.3 * max(dot(N1, KEY), 0.0)), frontL * FRONT * (1.0 + 1.2 * light) * crossG);
 
   vec3 Rv = reflect(vec3(0.0, 0.0, -1.0), N1);
   float F = F0 + (1.0 - F0) * pow(1.0 - N1.z, FPOW);
