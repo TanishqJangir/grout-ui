@@ -16,58 +16,78 @@ import { allDocs } from "@/registry";
 // docs iframe and the homepage tiles. Kept apart from the metadata so only the
 // preview route imports the components themselves.
 
-// Dummy projects and links, for the preview only.
+// Made-up projects with real-sounding details, for the preview only. The
+// images are landscape samples cropped to 16:9 (public/demo/projects).
 const projects = [
   {
-    title: "Orbit",
+    title: "Grand Line",
     kind: "Personal project",
     description:
-      "A tiny dashboard for watching satellites pass overhead, with alerts before each flyover.",
-    image: "/demo/orbit.svg",
-    tags: ["React", "TypeScript", "WebGL"],
+      "A trip planner that turns a rough route into day-by-day legs, with ferry times, weather and maps that work offline.",
+    image: "/demo/projects/grand-line.webp",
+    tags: ["Next.js", "Mapbox GL", "PWA"],
     href: "https://example.com",
     codeUrl: "https://example.com",
     demoUrl: "https://example.com",
   },
   {
-    title: "Ledger",
-    kind: "Client work",
+    title: "Verdict",
+    kind: "Open source",
     description:
-      "Invoices, expenses and tax totals for a small studio, in one calm screen.",
-    image: "/demo/ledger.svg",
-    tags: ["Next.js", "Postgres", "Stripe"],
-    href: "https://example.com",
-  },
-  {
-    title: "Canvas",
-    kind: "Personal project",
-    description:
-      "A shared whiteboard where every stroke syncs live between everyone in the room.",
-    image: "/demo/canvas.svg",
-    tags: ["SvelteKit", "WebSockets", "Redis"],
+      "A review bot for pull requests: it reads the diff, flags the risky changes and explains each one in plain words.",
+    image: "/demo/projects/verdict.webp",
+    tags: ["TypeScript", "Node.js", "GitHub API"],
     href: "https://example.com",
     codeUrl: "https://example.com",
   },
   {
-    title: "Harbor",
+    title: "Chart Room",
     kind: "Client work",
     description:
-      "A booking site for a marina: berths, dates and payments without a phone call.",
-    image: "/demo/harbor.svg",
-    tags: ["Astro", "Tailwind CSS", "Supabase"],
+      "A shared map desk for a sailing school, where instructors sketch routes and students see every change live.",
+    image: "/demo/projects/chart-room.webp",
+    tags: ["React", "Canvas", "WebSockets"],
     href: "https://example.com",
+    demoUrl: "https://example.com",
+  },
+  {
+    title: "Ember",
+    kind: "Client work",
+    description:
+      "An incident board that lights up when error rates spike, groups the alerts and pages whoever is on call.",
+    image: "/demo/projects/ember.webp",
+    tags: ["Go", "Postgres", "Grafana"],
+    href: "https://example.com",
+  },
+  {
+    title: "Summit Log",
+    kind: "Personal project",
+    description:
+      "A hiking journal that records elevation and campsites with no signal, then syncs the trip once you are back online.",
+    image: "/demo/projects/summit-log.webp",
+    tags: ["React Native", "Expo", "SQLite"],
+    href: "https://example.com",
+    demoUrl: "https://example.com",
+  },
+  {
+    title: "Blink",
+    kind: "Open source",
+    description:
+      "An image service at the edge that resizes and converts on the fly, answering most requests in under 50 ms.",
+    image: "/demo/projects/blink.webp",
+    tags: ["Rust", "WebAssembly", "Cloudflare Workers"],
+    href: "https://example.com",
+    codeUrl: "https://example.com",
     demoUrl: "https://example.com",
   },
 ];
 
-// The ring as it is on tanishq's /work pages: the same 16 thumbnails and the
-// same "T" monogram. Preview only; the component itself ships neither.
+// Sixteen of the Unfolding Ring's portraits, in the same colour-wheel order,
+// as 48px thumbnails. The "T" monogram is tanishq's. Preview only; the
+// component itself ships neither.
 const orbitImages = [
-  "altura", "herioum-ai-data-insights", "kairo", "cafe-ibiza", "rune",
-  "nimble-saas-landing-page-mockup", "folk-coffee-editorial-landing-page",
-  "shri-hit-rasmandal-ashram", "deeo-studio-creative-lab-hero", "ideas-into-reality",
-  "brune-burgers", "sleekins", "modern-ui-showcase-collage", "solace",
-  "nord-architectural-spaces-landing-page", "jangid-electronics",
+  "ace3", "mikasa1", "naruto1", "dog1", "zenetsu2", "zoro2", "myst1", "hells-paradise1",
+  "kilua1", "reading1", "robin1", "doflamingo1", "shanks1", "mikey1", "levi1", "luffy2",
 ].map((name) => `/demo/orbit/${name}-48.webp`);
 
 function TMonogram() {
@@ -167,8 +187,10 @@ export const previews: Record<string, ReactNode> = {
       />
     </div>
   ),
+  // No bottom padding: the deck ends in its own spacer, and padding below it
+  // would stop the last card short of its place in a short frame.
   "project-stack": (
-    <div className="mx-auto w-full max-w-4xl px-4 py-8 sm:px-8 sm:py-12">
+    <div className="mx-auto w-full max-w-4xl px-4 pt-8 sm:px-8 sm:pt-12">
       <ProjectStack projects={projects} top={24} />
     </div>
   ),

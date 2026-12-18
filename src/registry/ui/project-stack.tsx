@@ -290,6 +290,28 @@ export function ProjectStack({
   accentColor?: string
 }) {
   const cards = useRef<(HTMLElement | null)[]>([])
+  const spacer = useRef<HTMLDivElement>(null)
+
+  // Room after the last card, so the deck can scroll until it settles in its
+  // place: the height of the scroll box below that place, minus the card.
+  useEffect(() => {
+    const room = spacer.current!
+    const last = () => cards.current[projects.length - 1]
+    let box: HTMLElement | null = room.parentElement
+    while (box && !/auto|scroll/.test(getComputedStyle(box).overflowY)) box = box.parentElement
+    const fit = () => {
+      const card = last()
+      if (!card) return
+      const view = box ? box.clientHeight : window.innerHeight
+      const place = top + (projects.length - 1) * STEP
+      room.style.height = `${Math.max(0, view - place - card.offsetHeight)}px`
+    }
+    fit()
+    const ro = new ResizeObserver(fit)
+    ro.observe(box ?? document.documentElement)
+    if (last()) ro.observe(last()!)
+    return () => ro.disconnect()
+  }, [projects.length, top])
 
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
@@ -339,7 +361,9 @@ export function ProjectStack({
             cards.current[i] = el
           }}
           style={{ top: top + i * STEP }}
-          className="sticky mb-10 origin-top [transform:scale(calc(1-var(--depth)*0.04))] overflow-hidden rounded-2xl border border-border bg-surface shadow-[0_-8px_30px_-12px_rgb(0_0_0/0.25)] [--depth:0] motion-reduce:transform-none"
+          // A sticky card stops short of its parent's end by its margin too, so
+          // the last card gets none: in a short view it would be pushed up the deck.
+          className={`sticky ${i < projects.length - 1 ? 'mb-10' : ''} origin-top [transform:scale(calc(1-var(--depth)*0.04))] overflow-hidden rounded-2xl border border-border bg-surface shadow-[0_-8px_30px_-12px_rgb(0_0_0/0.25)] [--depth:0] motion-reduce:transform-none`}
         >
           {/* Dims the card as more of the deck covers it. */}
           <div
@@ -423,10 +447,9 @@ export function ProjectStack({
           </div>
         </article>
       ))}
-      {/* Room after the last card, so it settles onto the deck instead of
-          pushing it away. A spacer, not padding: sticky cards stop at the
-          parent's content edge, so padding gives them no room. */}
-      <div aria-hidden="true" className="h-40" />
+      {/* Room after the last card, sized above. A spacer, not padding: sticky
+          cards stop at the parent's content edge, so padding gives them no room. */}
+      <div ref={spacer} aria-hidden="true" className="h-40" />
     </div>
   )
 }
