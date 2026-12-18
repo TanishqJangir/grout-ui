@@ -11,6 +11,7 @@ import { StretchableIdCard } from "./ui/stretchable-id-card";
 import { ProjectShowcase } from "./ui/project-showcase";
 import { ProjectStack } from "./ui/project-stack";
 import { PricingCards, type PricingPlan } from "./ui/pricing-cards";
+import { GlobeOrb } from "./ui/globe-orb";
 import { allDocs } from "@/registry";
 
 // The live demo of each component, rendered alone by /preview/[slug] inside the
@@ -249,6 +250,14 @@ export const previews: Record<string, ReactNode> = {
           Anything you put here sits below the tear line.
         </p>
       </AsciiCard>
+    </div>
+  ),
+  // On the page colour it was made for; href="#" keeps a click inside the preview.
+  // The orb pins itself bottom-left at 9 units wide; the wrapper doubles it and moves it to
+  // the middle without touching its code (it measures itself, so the shader follows).
+  "globe-orb": (
+    <div className="min-h-dvh w-full bg-[#181616] [&>button]:bottom-[calc(50%-9*var(--r))] [&>button]:left-[calc(50%-9*var(--r))] [&>button]:w-[calc(18*var(--r))]">
+      <GlobeOrb href="#" />
     </div>
   ),
   "card-orbit": (
