@@ -16,7 +16,7 @@ export function Header({ version }: { version: string }) {
           <Logo />
           <span className="whitespace-nowrap max-[360px]:sr-only">Grout UI</span>
         </Link>
-        <span className="rounded-full border border-border px-1.5 py-px font-mono text-[10px] text-muted-foreground">
+        <span className="rounded-full border border-border px-1.5 py-px md:max-lg:hidden font-mono text-[10px] text-muted-foreground">
           v{version}
         </span>
 
@@ -29,8 +29,8 @@ export function Header({ version }: { version: string }) {
             href="/component"
             className="group ml-1.5 inline-flex h-8 items-center gap-1.5 rounded-md bg-primary px-3 text-[13px] font-medium text-primary-foreground transition-colors hover:bg-primary/85"
           >
-            <span className="max-sm:hidden">Browse components</span>
-            <span className="sm:hidden">Components</span>
+            <span className="max-lg:hidden">Browse components</span>
+            <span className="lg:hidden">Components</span>
             <Arrow />
           </Link>
         </div>

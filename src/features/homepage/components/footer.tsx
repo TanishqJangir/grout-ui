@@ -16,9 +16,12 @@ export function Footer({ version }: { version: string }) {
           <Link href="/component" className="transition-colors hover:text-foreground">
             Components
           </Link>
-          <a href="#get-started" className="transition-colors hover:text-foreground">
+          <Link href="/landing-page" className="transition-colors hover:text-foreground">
+            Landing pages
+          </Link>
+          <Link href="/#get-started" className="transition-colors hover:text-foreground">
             Get started
-          </a>
+          </Link>
           <a
             href={siteConfig.repoUrl}
             target="_blank"

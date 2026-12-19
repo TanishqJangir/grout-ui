@@ -61,7 +61,7 @@ export function Sidebar({ version, onClose }: { version: string; onClose?: () =>
       )}
 
       {/* Too narrow for the navbar's links, so the menu carries them. */}
-      {onClose && <SiteNav className="flex px-3 pb-2 md:hidden" />}
+      {onClose && <SiteNav className="flex flex-wrap px-3 pb-2 md:hidden" />}
 
       <div className={`flex items-center gap-1 px-3 ${onClose ? "" : "pt-3"}`}>
         <button

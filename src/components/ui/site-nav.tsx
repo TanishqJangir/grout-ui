@@ -7,6 +7,7 @@ import { siteConfig } from "@/lib/site";
 const links = [
   { href: "/component", label: "Components" },
   { href: "/section", label: "Sections" },
+  { href: "/landing-page", label: "Landing pages" },
   { href: "/#get-started", label: "Get started" },
 ];
 
