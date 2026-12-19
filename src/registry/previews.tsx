@@ -13,6 +13,8 @@ import { ProjectStack } from "./ui/project-stack";
 import { PricingCards, type PricingPlan } from "./ui/pricing-cards";
 import { GlobeOrb } from "./ui/globe-orb";
 import { Clutch, type ClutchItem } from "./ui/clutch";
+import { ArcWave } from "./ui/arc-wave";
+import { arcWaveTeam } from "./arc-wave-team";
 import { allDocs } from "@/registry";
 
 // The live demo of each component, rendered alone by /preview/[slug] inside the
@@ -325,6 +327,11 @@ export const previews: Record<string, ReactNode> = {
   clutch: (
     <div className="h-dvh">
       <Clutch items={clutchItems} label="Seven anime heroes" />
+    </div>
+  ),
+  "arc-wave": (
+    <div className="h-dvh">
+      <ArcWave people={arcWaveTeam} label="Twenty anime portraits" />
     </div>
   ),
   "card-orbit": (

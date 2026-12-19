@@ -12,6 +12,7 @@ import { projectStack } from "./metadata/project-stack";
 import { pricingCards } from "./metadata/pricing-cards";
 import { globeOrb } from "./metadata/globe-orb";
 import { clutch } from "./metadata/clutch";
+import { arcWave } from "./metadata/arc-wave";
 import type { ComponentDoc } from "./types";
 
 export { categories, categoryDescriptions, type Category } from "./categories";
@@ -32,6 +33,7 @@ export const registry: ComponentDoc[] = [
   stretchableIdCard,
   projectStack,
   pricingCards,
+  arcWave,
   projectShowcase,
   unfoldingRing,
 ];
