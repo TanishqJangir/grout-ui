@@ -18,6 +18,7 @@ import { pricingCards } from "./metadata/pricing-cards";
 import { globeOrb } from "./metadata/globe-orb";
 import { clutch } from "./metadata/clutch";
 import { arcWave } from "./metadata/arc-wave";
+import { reelSlider } from "./metadata/reel-slider";
 import { sky } from "./metadata/sky";
 import type { ComponentDoc } from "./types";
 
@@ -40,6 +41,7 @@ export const registry: ComponentDoc[] = [
   projectStack,
   pricingCards,
   arcWave,
+  reelSlider,
   projectShowcase,
   unfoldingRing,
 ];

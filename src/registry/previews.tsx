@@ -14,6 +14,7 @@ import { PricingCards, type PricingPlan } from "./ui/pricing-cards";
 import { GlobeOrb } from "./ui/globe-orb";
 import { Clutch, type ClutchItem } from "./ui/clutch";
 import { ArcWave } from "./ui/arc-wave";
+import { ReelSlider, type Reel } from "./ui/reel-slider";
 import { SkyLanding, type SkyPicture, type SkyRoom } from "./ui/sky-landing";
 import { arcWaveTeam } from "./arc-wave-team";
 import { allDocs } from "@/registry";
@@ -117,6 +118,14 @@ const ringItems = [
   ["doflamingo1", "Doflamingo"], ["shanks1", "Shanks"], ["luffy5", "Luffy"], ["nagi1", "Nagi"],
   ["mikey1", "Mikey"], ["kakushibo1", "Kokushibo"], ["levi1", "Levi"], ["luffy2", "Luffy"],
 ].map(([file, title]) => ({ image: `/demo/arc/${file}.webp`, title, href: "#" }));
+
+// Ten of the larger portrait samples, uncropped (public/demo/reel-slider) and ordered
+// so neighbours contrast, the last and first included. Preview only.
+const reels: Reel[] = [
+  ["Luffy", "luffy"], ["Zoro", "zoro", "50% 45%"], ["Nami", "nami"], ["Killua", "killua"],
+  ["Madara", "madara"], ["Shanks", "shanks"], ["Sanji", "sanji", "50% 100%"],
+  ["Summer hill", "summer-hill", "60% 50%"], ["Doflamingo", "doflamingo", "50% 20%"], ["Kenpachi", "kenpachi"],
+].map(([title, file, focus]) => ({ title, image: `/demo/reel-slider/${file}.webp`, focus }));
 
 // Fifteen portrait samples no other preview uses, cropped to the card's shape
 // (public/demo/sky) and ordered so warm and cool ones alternate. Preview only.
@@ -372,6 +381,11 @@ export const previews: Record<string, ReactNode> = {
   "arc-wave": (
     <div className="h-dvh">
       <ArcWave people={arcWaveTeam} label="Twenty anime portraits" />
+    </div>
+  ),
+  "reel-slider": (
+    <div className="h-dvh">
+      <ReelSlider reels={reels} label="Ten anime portraits" />
     </div>
   ),
   sky: (
