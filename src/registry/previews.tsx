@@ -12,6 +12,7 @@ import { ProjectShowcase } from "./ui/project-showcase";
 import { ProjectStack } from "./ui/project-stack";
 import { PricingCards, type PricingPlan } from "./ui/pricing-cards";
 import { GlobeOrb } from "./ui/globe-orb";
+import { Clutch, type ClutchItem } from "./ui/clutch";
 import { allDocs } from "@/registry";
 
 // The live demo of each component, rendered alone by /preview/[slug] inside the
@@ -113,6 +114,67 @@ const ringItems = [
   ["doflamingo1", "Doflamingo"], ["shanks1", "Shanks"], ["luffy5", "Luffy"], ["nagi1", "Nagi"],
   ["mikey1", "Mikey"], ["kakushibo1", "Kokushibo"], ["levi1", "Levi"], ["luffy2", "Luffy"],
 ].map(([file, title]) => ({ image: `/demo/arc/${file}.webp`, title, href: "#" }));
+
+// Seven of the same portraits for Clutch, red round to purple, each with a
+// colour picked from its own artwork. Preview only.
+const clutchItems: ClutchItem[] = [
+  {
+    name: "Ace",
+    subtitle: "Fire Fist",
+    image: "/demo/arc/ace3.webp",
+    color: "#e5322d",
+    facts: [["series", "One Piece"], ["age", "20"], ["power", "Flame-Flame Fruit"], ["crew", "Whitebeard Pirates"]],
+    meter: { label: "height", value: 185, max: 200, unit: "cm" },
+  },
+  {
+    name: "Naruto",
+    subtitle: "Nine-Tails' host",
+    image: "/demo/arc/naruto1.webp",
+    color: "#f58a1f",
+    facts: [["series", "Naruto"], ["age", "16"], ["power", "Rasengan"], ["crew", "Team 7"]],
+    meter: { label: "height", value: 166, max: 200, unit: "cm" },
+  },
+  {
+    name: "Zenitsu",
+    subtitle: "Thunder Breather",
+    image: "/demo/arc/zenetsu2.webp",
+    color: "#eab308",
+    facts: [["series", "Demon Slayer"], ["age", "16"], ["power", "Thunder Breathing"], ["crew", "Demon Slayer Corps"]],
+    meter: { label: "height", value: 164.5, max: 200, unit: "cm" },
+  },
+  {
+    name: "Zoro",
+    subtitle: "Pirate Hunter",
+    image: "/demo/arc/zoro2.webp",
+    color: "#22a94f",
+    facts: [["series", "One Piece"], ["age", "21"], ["power", "Three Sword Style"], ["crew", "Straw Hat Pirates"]],
+    meter: { label: "height", value: 181, max: 200, unit: "cm" },
+  },
+  {
+    name: "Muichiro",
+    subtitle: "Mist Hashira",
+    image: "/demo/arc/myst1.webp",
+    color: "#0d9aa6",
+    facts: [["series", "Demon Slayer"], ["age", "14"], ["power", "Mist Breathing"], ["crew", "Demon Slayer Corps"]],
+    meter: { label: "height", value: 160, max: 200, unit: "cm" },
+  },
+  {
+    name: "Killua",
+    subtitle: "Zoldyck heir",
+    image: "/demo/arc/kilua1.webp",
+    color: "#5b8def",
+    facts: [["series", "Hunter × Hunter"], ["age", "12"], ["power", "Lightning Nen"], ["crew", "Zoldyck family"]],
+    meter: { label: "height", value: 158, max: 200, unit: "cm" },
+  },
+  {
+    name: "Robin",
+    subtitle: "Devil Child",
+    image: "/demo/arc/robin1.webp",
+    color: "#8b6cd9",
+    facts: [["series", "One Piece"], ["age", "30"], ["power", "Flower-Flower Fruit"], ["crew", "Straw Hat Pirates"]],
+    meter: { label: "height", value: 188, max: 200, unit: "cm" },
+  },
+];
 
 // The About half of Process Line + About. Preview only.
 const aboutWords = ["Luffy", "an AI Engineer"];
@@ -258,6 +320,11 @@ export const previews: Record<string, ReactNode> = {
   "globe-orb": (
     <div className="min-h-dvh w-full [&>button]:bottom-[calc(50%-9*var(--r))] [&>button]:left-[calc(50%-9*var(--r))] [&>button]:w-[calc(18*var(--r))]">
       <GlobeOrb href="#" />
+    </div>
+  ),
+  clutch: (
+    <div className="h-dvh">
+      <Clutch items={clutchItems} label="Seven anime heroes" />
     </div>
   ),
   "card-orbit": (
