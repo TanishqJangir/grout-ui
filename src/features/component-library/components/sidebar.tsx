@@ -18,27 +18,19 @@ export function Sidebar({ version, onClose }: { version: string; onClose?: () =>
 
   return (
     <div className="flex h-full flex-col">
-      <div className="flex h-14 shrink-0 items-center gap-2.5 px-4">
-        <Link
-          href="/component"
-          className="flex items-center gap-2.5 rounded-md text-[15px] font-semibold tracking-tight focus-visible:outline-2 focus-visible:outline-offset-4"
-        >
-          <Logo />
-          Grout UI
-        </Link>
-        <span className="rounded-full border border-border px-1.5 py-px font-mono text-[10px] text-muted-foreground">
-          v{version}
-        </span>
-        {!onClose && (
-          <IconButton
-            icon="panelLeftClose"
-            label={`Collapse sidebar · ${isMac ? "⌘" : "Ctrl "}B`}
-            aria-keyshortcuts={isMac ? "Meta+B" : "Control+B"}
-            onClick={() => setNavCollapsed(true)}
-            className="ml-auto"
-          />
-        )}
-        {onClose && (
+      {/* On desktop the navbar above carries the logo. */}
+      {onClose && (
+        <div className="flex h-14 shrink-0 items-center gap-2.5 px-4">
+          <Link
+            href="/component"
+            className="flex items-center gap-2.5 rounded-md text-[15px] font-semibold tracking-tight focus-visible:outline-2 focus-visible:outline-offset-4"
+          >
+            <Logo />
+            Grout UI
+          </Link>
+          <span className="rounded-full border border-border px-1.5 py-px font-mono text-[10px] text-muted-foreground">
+            v{version}
+          </span>
           <button
             type="button"
             onClick={onClose}
@@ -47,24 +39,32 @@ export function Sidebar({ version, onClose }: { version: string; onClose?: () =>
           >
             <Icon name="x" className="size-4" />
           </button>
-        )}
-      </div>
+        </div>
+      )}
 
       {/* Too narrow for the navbar's links, so the menu carries them. */}
       {onClose && <SiteNav className="flex px-3 pb-2 md:hidden" />}
 
-      <div className="px-3">
+      <div className={`flex items-center gap-1 px-3 ${onClose ? "" : "pt-3"}`}>
         <button
           type="button"
           onClick={() => setSearchOpen(true)}
-          className="flex h-8 w-full items-center gap-2 rounded-md border border-border bg-background px-2.5 text-[13px] text-muted-foreground shadow-[0_1px_2px_rgb(0_0_0/0.04)] transition-colors hover:border-foreground/15 hover:text-foreground"
+          className="flex h-8 min-w-0 flex-1 items-center gap-2 rounded-md border border-border bg-background px-2.5 text-[13px] text-muted-foreground shadow-[0_1px_2px_rgb(0_0_0/0.04)] transition-colors hover:border-foreground/15 hover:text-foreground"
         >
           <Icon name="search" />
-          Search components
-          <kbd className="ml-auto rounded border border-border bg-surface px-1 font-sans text-[10.5px] font-medium">
+          Search
+          <kbd className="ml-auto whitespace-nowrap rounded border border-border bg-surface px-1 font-sans text-[10.5px] font-medium">
             {isMac ? "⌘K" : "Ctrl K"}
           </kbd>
         </button>
+        {!onClose && (
+          <IconButton
+            icon="panelLeftClose"
+            label={`Collapse sidebar · ${isMac ? "⌘" : "Ctrl "}B`}
+            aria-keyshortcuts={isMac ? "Meta+B" : "Control+B"}
+            onClick={() => setNavCollapsed(true)}
+          />
+        )}
       </div>
 
       <nav aria-label={lib.title} className="mt-3 min-h-0 flex-1 overflow-y-auto px-3 pb-6">
