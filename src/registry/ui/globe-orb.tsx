@@ -9,6 +9,7 @@ import { FRAG, LETTER_SIZE, LOGO_ACCENT, LOGO_INK, LOGO_VIEWBOX, VERT, bakeLette
 const TAU = Math.PI * 2;
 const IDLE_PERIOD = 24; // seconds per idle turn of the lattice
 const HOVER_SPEED = 8 * TAU; // rad/s the coin spins up to under the pointer
+const FLAT_HOVER_SPEED = 2 * TAU; // the CSS fallback has no motion blur, so a faster coin would only flicker
 const SPIN_UP = 4; // exp(-4 dt) approach to HOVER_SPEED
 const SHUTTER_PER_RAD_S = 1 / 15; // motion-blur arc per unit of angular speed, capped at PI
 const SPRING = { response: 1.5, dampingRatio: 1 };
@@ -18,6 +19,8 @@ const DRAG_SLOP = 8; // px a click may travel and still count
 const SWELL = 48; // px — the radius the ball grows over as it appears
 const MAX_DPR = 2;
 const SMALL_QUERY = "(max-width: 649.98px), (max-width: 999.98px) and (orientation: portrait)";
+
+const MERIDIANS = 6; // lattice circles through the poles in the CSS fallback
 
 type Ease = (t: number) => number;
 const power1Out: Ease = (t) => 1 - (1 - t) ** 2;
@@ -149,6 +152,7 @@ export function GlobeOrb({ href = "/" }: { href?: string }) {
   const router = useRouter();
   const btnRef = useRef<HTMLButtonElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const flatRef = useRef<HTMLSpanElement>(null);
   const controls = useRef<Controls | null>(null);
   const downAt = useRef({ x: 0, y: 0 });
   const [small, setSmall] = useState(true);
@@ -291,10 +295,16 @@ export function GlobeOrb({ href = "/" }: { href?: string }) {
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
       gl.uniform1i(gl.getUniformLocation(prog, "uLetter"), 0);
       gl.clearColor(0, 0, 0, 0);
-    } else {
-      // the source's DOM fallback: the CSS globe, faded by presence
-      setCssFallback(true);
     }
+    // the source's DOM fallback: the CSS globe, faded by presence. Used without WebGL2,
+    // and from then on if the GPU drops the context while the orb is showing.
+    let flat = !gl || !prog;
+    if (flat) setCssFallback(true);
+    const onLost = () => {
+      flat = true;
+      setCssFallback(true);
+    };
+    canvas.addEventListener("webglcontextlost", onLost);
 
     // canvas: the ball plus its shadow's reach (1.45 R down-right), pinned to device pixels
     let R = 0;
@@ -333,21 +343,31 @@ export function GlobeOrb({ href = "/" }: { href?: string }) {
     const schemeMq = window.matchMedia("(prefers-color-scheme: dark)");
     schemeMq.addEventListener("change", repaint);
 
+    const drawFlat = (ink: number[]) => {
+      el.style.opacity = String(X.presence);
+      const globe = flatRef.current;
+      if (!globe) return;
+      globe.style.color = `rgb(${ink.map((v) => Math.round(v * 255)).join(" ")})`;
+      globe.style.transform = `scale(${1 - 0.06 * X.press})`;
+      globe.querySelectorAll("ellipse").forEach((ring, i) => {
+        ring.setAttribute("rx", String(Math.abs(Math.sin(g + (i * Math.PI) / MERIDIANS)) * 0.96));
+      });
+      globe.querySelector<SVGElement>("[data-letter]")!.style.transform = `rotateY(${p}rad)`;
+    };
+
     let cleared = false;
     const step = (dt: number) => {
-      if (!gl || !prog || !loc) {
-        el.style.opacity = String(X.presence);
-        return;
-      }
       if (X.presence <= 0) {
-        if (!cleared) gl.clear(gl.COLOR_BUFFER_BIT);
+        if (flat) el.style.opacity = "0";
+        else if (!cleared) gl?.clear(gl.COLOR_BUFFER_BIT);
         cleared = true;
         return;
       }
       cleared = false;
       if (!reduced) g = (g + (dt / IDLE_PERIOD) * TAU) % TAU;
       if (spinning) {
-        T = HOVER_SPEED + (T - HOVER_SPEED) * Math.exp(-SPIN_UP * dt);
+        const top = flat ? FLAT_HOVER_SPEED : HOVER_SPEED;
+        T = top + (T - top) * Math.exp(-SPIN_UP * dt);
         p += T * dt;
       } else if (settling) {
         spring.step(dt);
@@ -359,12 +379,16 @@ export function GlobeOrb({ href = "/" }: { href?: string }) {
           T = 0;
         }
       }
+      const ink = 0.2126 * page[0] + 0.7152 * page[1] + 0.0722 * page[2] > 0.5 ? DARK_INK : LIGHT_INK;
+      if (flat || !gl || !loc) {
+        drawFlat(ink);
+        return;
+      }
       const shutter = spinning || settling ? Math.min(Math.PI, Math.abs(T) * SHUTTER_PER_RAD_S) : 0;
       if (spinning) p %= TAU;
       const on = 1 - (1 - X.presence) * Math.min(1, R / SWELL);
 
       gl.uniform3f(loc.page, page[0], page[1], page[2]);
-      const ink = 0.2126 * page[0] + 0.7152 * page[1] + 0.0722 * page[2] > 0.5 ? DARK_INK : LIGHT_INK;
       gl.uniform3f(loc.ink, ink[0], ink[1], ink[2]);
       gl.uniform4f(loc.a, cx, cy, R, dpr);
       gl.uniform4f(loc.b, on, X.press, g + p, X.dim);
@@ -404,6 +428,7 @@ export function GlobeOrb({ href = "/" }: { href?: string }) {
     return () => {
       cancelAnimationFrame(raf);
       ro.disconnect();
+      canvas.removeEventListener("webglcontextlost", onLost);
       window.removeEventListener("resize", measure);
       themeMo.disconnect();
       schemeMq.removeEventListener("change", repaint);
@@ -454,21 +479,30 @@ export function GlobeOrb({ href = "/" }: { href?: string }) {
       onFocus={(e) => e.currentTarget.matches(":focus-visible") && controls.current?.hover(true)}
       onBlur={() => controls.current?.hover(false)}
     >
-      <canvas ref={canvasRef} aria-hidden="true" className="pointer-events-none absolute" />
+      <canvas ref={canvasRef} aria-hidden="true" className={cn("pointer-events-none absolute", cssFallback && "hidden")} />
       {cssFallback && (
         <span
+          ref={flatRef}
           aria-hidden="true"
-          className="absolute inset-0 overflow-hidden rounded-full border border-[#FFFDDB]/15 bg-black/30 shadow-[calc(0.3*var(--r))_calc(0.5*var(--r))_calc(1.2*var(--r))_0_rgba(0,0,0,0.3)] transition-colors duration-[.35s] ease-out group-hover:bg-black/60 group-focus-visible:bg-black/60"
+          className="absolute inset-0 overflow-hidden rounded-full border border-current/20 bg-[radial-gradient(circle_at_35%_28%,color-mix(in_oklab,currentColor_4%,transparent),color-mix(in_oklab,currentColor_16%,transparent))] shadow-[calc(0.3*var(--r))_calc(0.5*var(--r))_calc(1.2*var(--r))_0_rgba(0,0,0,0.2)]"
         >
-          <svg viewBox="-1 -1 2 2" className="absolute inset-0 size-full text-[#FFFDDB]/30" fill="none" stroke="currentColor" strokeWidth="1">
-            <ellipse rx="0.34" ry="0.96" vectorEffect="non-scaling-stroke" />
-            <ellipse rx="0.7" ry="0.96" vectorEffect="non-scaling-stroke" />
-            <path d="M0 -0.96V0.96M-0.96 0H0.96M-0.82 -0.5H0.82M-0.82 0.5H0.82" vectorEffect="non-scaling-stroke" />
+          <svg
+            viewBox="-1 -1 2 2"
+            className="absolute inset-0 size-full opacity-45 transition-opacity duration-[.35s] group-hover:opacity-25"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1"
+          >
+            {Array.from({ length: MERIDIANS }, (_, i) => (
+              <ellipse key={i} ry="0.96" vectorEffect="non-scaling-stroke" />
+            ))}
+            <path d="M-0.96 0H0.96M-0.82 -0.5H0.82M-0.82 0.5H0.82" vectorEffect="non-scaling-stroke" />
           </svg>
           <svg
+            data-letter
             viewBox={LOGO_VIEWBOX}
             fill="currentColor"
-            className="absolute left-1/2 top-1/2 h-1/4 w-auto -translate-x-1/2 -translate-y-1/2 text-[#FFFDDB]"
+            className="absolute inset-0 m-auto h-1/4 w-auto"
           >
             {LOGO_INK.map((d) => (
               <path key={d} d={d} />

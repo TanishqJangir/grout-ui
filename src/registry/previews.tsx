@@ -315,10 +315,10 @@ export const previews: Record<string, ReactNode> = {
     </div>
   ),
   // href="#" keeps a click inside the preview.
-  // The orb pins itself bottom-left at 9 units wide; the wrapper doubles it and moves it to
+  // The orb pins itself bottom-left at 9 units wide; the wrapper makes it 14 and moves it to
   // the middle without touching its code (it measures itself, so the shader follows).
   "globe-orb": (
-    <div className="min-h-dvh w-full [&>button]:bottom-[calc(50%-9*var(--r))] [&>button]:left-[calc(50%-9*var(--r))] [&>button]:w-[calc(18*var(--r))]">
+    <div className="min-h-dvh w-full [&>button]:bottom-[calc(50%-7*var(--r))] [&>button]:left-[calc(50%-7*var(--r))] [&>button]:w-[calc(14*var(--r))]">
       <GlobeOrb href="#" />
     </div>
   ),
