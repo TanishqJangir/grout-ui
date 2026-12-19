@@ -30,7 +30,7 @@ export default async function PreviewPage({
   return (
     <main className="flex min-h-dvh flex-col">
       {previews[slug]}
-      <PreviewThemeToggle />
+      {!getComponentDoc(slug)?.ownColours && <PreviewThemeToggle />}
     </main>
   );
 }

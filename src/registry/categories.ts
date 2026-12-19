@@ -21,3 +21,10 @@ export const sectionGroupDescriptions = {
 };
 
 export type SectionGroup = keyof typeof sectionGroupDescriptions;
+
+// Full landing pages live under /landing-page, grouped by how they open.
+export const landingPageGroupDescriptions = {
+  Immersive: "Full-screen scenes that pull the visitor in.",
+};
+
+export type LandingPageGroup = keyof typeof landingPageGroupDescriptions;

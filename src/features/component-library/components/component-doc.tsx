@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { componentHref, getComponentDoc, groupOf, isSection, library, type ComponentDoc, type LibraryKind } from "@/registry";
+import { componentHref, getComponentDoc, groupOf, kindOf, library, type ComponentDoc, type LibraryKind } from "@/registry";
 import { documentedProps, readComponentSources } from "@/features/component-library/lib/component-source";
 import { Installation } from "./documentation/installation";
 import { Overview } from "./documentation/overview";
@@ -16,8 +16,8 @@ export async function ComponentDocView({
 }) {
   const { slug } = await params;
   const doc = getComponentDoc(slug);
-  // A section is only served under /section, a component only under /component.
-  if (!doc || isSection(doc) !== (kind === "section")) notFound();
+  // Each doc is only served under its own library: a section under /section, and so on.
+  if (!doc || kindOf(doc) !== kind) notFound();
 
   const sources = readComponentSources(doc);
   const list = library(kind).items;
@@ -33,6 +33,7 @@ export async function ComponentDocView({
         description: doc.description,
         hint: doc.hint,
         isNew: doc.isNew,
+        ownColours: doc.ownColours,
       }}
       previous={link(list[index - 1])}
       next={link(list[index + 1])}

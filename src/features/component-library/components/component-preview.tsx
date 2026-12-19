@@ -20,7 +20,17 @@ const canvases: { id: Canvas; label: string; icon: IconName }[] = [
   { id: "checker", label: "Checkerboard background", icon: "checker" },
 ];
 
-export function ComponentPreview({ slug, name, hint }: { slug: string; name: string; hint: string }) {
+export function ComponentPreview({
+  slug,
+  name,
+  hint,
+  ownColours = false,
+}: {
+  slug: string;
+  name: string;
+  hint: string;
+  ownColours?: boolean;
+}) {
   const { viewport, setViewport, canvas, setCanvas, previewTheme, setPreviewTheme, setSearchOpen } =
     useWorkspace();
   const night = useNight();
@@ -64,42 +74,46 @@ export function ComponentPreview({ slug, name, hint }: { slug: string; name: str
             ))}
           </div>
           <span aria-hidden className="mx-1.5 hidden h-4 w-px bg-border md:block" />
-          <div role="group" aria-label="Background" className="flex items-center gap-0.5">
-            {canvases.map((c) => (
+          {!ownColours && (
+            <>
+              <div role="group" aria-label="Background" className="flex items-center gap-0.5">
+                {canvases.map((c) => (
+                  <IconButton
+                    key={c.id}
+                    icon={c.icon}
+                    label={c.label}
+                    active={canvas === c.id}
+                    aria-pressed={canvas === c.id}
+                    onClick={() => setCanvas(c.id)}
+                  />
+                ))}
+              </div>
+              <span aria-hidden className="mx-1.5 h-4 w-px bg-border" />
               <IconButton
-                key={c.id}
-                icon={c.icon}
-                label={c.label}
-                active={canvas === c.id}
-                aria-pressed={canvas === c.id}
-                onClick={() => setCanvas(c.id)}
+                icon={theme === "dark" ? "moon" : "sun"}
+                label={theme === "dark" ? "Preview in light mode" : "Preview in dark mode"}
+                onClick={() => setPreviewTheme(theme === "dark" ? "light" : "dark")}
               />
-            ))}
-          </div>
-          <span aria-hidden className="mx-1.5 h-4 w-px bg-border" />
-          <IconButton
-            icon={theme === "dark" ? "moon" : "sun"}
-            label={theme === "dark" ? "Preview in light mode" : "Preview in dark mode"}
-            onClick={() => setPreviewTheme(theme === "dark" ? "light" : "dark")}
-          />
-          <label
-            title="Background colour"
-            className="relative flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-md transition-colors duration-150 hover:bg-accent has-focus-visible:outline-2 has-focus-visible:outline-offset-1 has-focus-visible:outline-foreground/40"
-          >
-            <span
-              aria-hidden
-              className="size-3.5 rounded-full ring-1 ring-foreground/25"
-              style={{ background: bg || (theme === "dark" ? "#0e0e10" : "#ffffff") }}
-            />
-            <input
-              type="color"
-              aria-label="Preview background colour"
-              value={bg || (theme === "dark" ? "#0e0e10" : "#ffffff")}
-              onChange={(e) => setBg(e.target.value)}
-              className="absolute inset-0 cursor-pointer opacity-0"
-            />
-          </label>
-          {bg && <IconButton icon="x" label="Reset background colour" onClick={() => setBg("")} />}
+              <label
+                title="Background colour"
+                className="relative flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-md transition-colors duration-150 hover:bg-accent has-focus-visible:outline-2 has-focus-visible:outline-offset-1 has-focus-visible:outline-foreground/40"
+              >
+                <span
+                  aria-hidden
+                  className="size-3.5 rounded-full ring-1 ring-foreground/25"
+                  style={{ background: bg || (theme === "dark" ? "#0e0e10" : "#ffffff") }}
+                />
+                <input
+                  type="color"
+                  aria-label="Preview background colour"
+                  value={bg || (theme === "dark" ? "#0e0e10" : "#ffffff")}
+                  onChange={(e) => setBg(e.target.value)}
+                  className="absolute inset-0 cursor-pointer opacity-0"
+                />
+              </label>
+              {bg && <IconButton icon="x" label="Reset background colour" onClick={() => setBg("")} />}
+            </>
+          )}
           <IconButton icon="reset" label="Reload preview" onClick={reload} />
           <a
             href={src}

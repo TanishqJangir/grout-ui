@@ -8,6 +8,8 @@ const intros: Record<LibraryKind, string> = {
     "Interactive components for React and Tailwind CSS v4. Pick a category to see what is in it, then open a component to try it live and install it.",
   section:
     "Whole page sections, ready to drop into a page as they are. Pick a category to see what is in it, then open a section to try it live and install it.",
+  "landing page":
+    "Full landing pages, ready to make your own. Pick a category to see what is in it, then open a page to try it live and install it.",
 };
 
 // Up to three stills from the category itself, set like tiles with grout between.

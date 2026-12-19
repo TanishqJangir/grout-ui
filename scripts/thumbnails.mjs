@@ -17,8 +17,6 @@ const site = process.env.SITE_URL ?? "http://localhost:3000";
 const out = "public/thumbnails";
 // Saved at twice a card's usual width, for sharp screens.
 const savedWidth = 960;
-// Long enough for entrance animations to finish.
-const settle = 4000;
 
 const chrome = [
   process.env.CHROME_PATH,
@@ -92,7 +90,7 @@ try {
     const url = `${site}/preview/${slug}`;
     const response = await fetch(url);
     if (!response.ok) throw new Error(`${url} answered ${response.status}`);
-    const { width, height, zoom, x, y, scroll, stroke } = framingOf(slug);
+    const { width, height, zoom, x, y, scroll, settle, stroke } = framingOf(slug);
     await send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: false });
     const clip = {
       x: (width - width / zoom) / 2 + x,

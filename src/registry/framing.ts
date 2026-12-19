@@ -11,6 +11,8 @@ export type Framing = {
   y?: number;
   // How far down the page to start.
   scroll?: number;
+  // For the still: milliseconds to wait, when the entrance runs past the usual 4 seconds.
+  settle?: number;
   // For the still: draw across the page with the cursor first.
   stroke?: boolean;
 };
@@ -28,10 +30,11 @@ const framing: Record<string, Framing> = {
   "project-stack": { page: 768 },
   "project-showcase": { page: 640 },
   "process-line-about": { page: 1440, scroll: 900 },
+  sky: { page: 1440, settle: 8000 },
 };
 
 // Cards are 16:10.
 export function framingOf(slug: string) {
-  const { page = 960, zoom = 1, x = 0, y = 0, scroll = 0, stroke = false } = framing[slug] ?? {};
-  return { width: page, height: page * 0.625, zoom, x, y, scroll, stroke };
+  const { page = 960, zoom = 1, x = 0, y = 0, scroll = 0, settle = 4000, stroke = false } = framing[slug] ?? {};
+  return { width: page, height: page * 0.625, zoom, x, y, scroll, settle, stroke };
 }

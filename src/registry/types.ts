@@ -1,4 +1,4 @@
-import type { Category, SectionGroup } from "@/registry/categories";
+import type { Category, LandingPageGroup, SectionGroup } from "@/registry/categories";
 
 // Only the description lives here: names, types, defaults and whether a prop is
 // required are read from the component source, so they cannot drift.
@@ -12,11 +12,13 @@ export type ComponentDoc = {
   name: string;
   // The exported component function, read for its props.
   component: string;
-  category: Category | SectionGroup;
+  category: Category | SectionGroup | LandingPageGroup;
   description: string;
   isNew: boolean;
   // Shows its still image in the category grid even under the cursor, instead of running live.
   imageOnly?: boolean;
+  // Paints the whole page in its own colours, so its preview offers no theme or background.
+  ownColours?: boolean;
   // How to interact with the live preview, shown in the toolbar.
   hint: string;
   // Files under src/registry/ui, in install order.

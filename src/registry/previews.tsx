@@ -14,6 +14,7 @@ import { PricingCards, type PricingPlan } from "./ui/pricing-cards";
 import { GlobeOrb } from "./ui/globe-orb";
 import { Clutch, type ClutchItem } from "./ui/clutch";
 import { ArcWave } from "./ui/arc-wave";
+import { SkyLanding, type SkyPicture, type SkyRoom } from "./ui/sky-landing";
 import { arcWaveTeam } from "./arc-wave-team";
 import { allDocs } from "@/registry";
 
@@ -116,6 +117,45 @@ const ringItems = [
   ["doflamingo1", "Doflamingo"], ["shanks1", "Shanks"], ["luffy5", "Luffy"], ["nagi1", "Nagi"],
   ["mikey1", "Mikey"], ["kakushibo1", "Kokushibo"], ["levi1", "Levi"], ["luffy2", "Luffy"],
 ].map(([file, title]) => ({ image: `/demo/arc/${file}.webp`, title, href: "#" }));
+
+// Fifteen portrait samples no other preview uses, cropped to the card's shape
+// (public/demo/sky) and ordered so warm and cool ones alternate. Preview only.
+const skyPortraits = [
+  "hinata-sky", "ace-flames", "meadow", "luffy-suit", "hinata", "amber", "makima", "ace-embers",
+  "shinobu", "nobara", "mikasa", "luffy", "nelliel", "mikasa-cover", "unohana",
+].map((name) => `/demo/sky/${name}.webp`);
+
+// Ten more samples no other preview uses: four landscapes for the rooms and six
+// portraits for the walls (public/demo/sky/rooms and walls). Preview only.
+const skyRooms: SkyRoom[] = [
+  {
+    title: "Sea breeze",
+    text: "The first door on the left. You can smell the salt before you open it.",
+    image: "/demo/sky/rooms/sea-breeze.webp",
+    focus: "72% 50%",
+  },
+  {
+    title: "Cold front",
+    text: "Bring a coat. Nobody in here blinks, and most visitors leave whispering.",
+    image: "/demo/sky/rooms/cold-front.webp",
+  },
+  {
+    title: "Thunder",
+    text: "The loud room. Lightning every few minutes, laughing the whole time.",
+    image: "/demo/sky/rooms/thunder.webp",
+    focus: "62% 50%",
+  },
+  {
+    title: "Night rain",
+    text: "Last room before the exit. Keep to the path and mind the swords.",
+    image: "/demo/sky/rooms/night-rain.webp",
+    focus: "58% 50%",
+  },
+];
+const skyWalls: SkyPicture[] = [
+  ["Overcast", "overcast"], ["Three hours' sleep", "three-hours-sleep"], ["Late party", "late-party"],
+  ["Still sharp", "still-sharp"], ["Green room", "green-room"], ["Steam", "steam"],
+].map(([title, file]) => ({ title, image: `/demo/sky/walls/${file}.webp` }));
 
 // Seven of the same portraits for Clutch, red round to purple, each with a
 // colour picked from its own artwork. Preview only.
@@ -333,6 +373,15 @@ export const previews: Record<string, ReactNode> = {
     <div className="h-dvh">
       <ArcWave people={arcWaveTeam} label="Twenty anime portraits" />
     </div>
+  ),
+  sky: (
+    <SkyLanding
+      portraits={skyPortraits}
+      rooms={skyRooms}
+      walls={skyWalls}
+      sky="/demo/sky/sky.webp"
+      clouds="/demo/sky/clouds.webp"
+    />
   ),
   "card-orbit": (
     <div className={center}>

@@ -20,6 +20,12 @@ const entries = [
     description: "Every whole page section, grouped by type",
     href: "/section",
   },
+  {
+    name: "All landing pages",
+    category: "Browse",
+    description: "Every full landing page, grouped by type",
+    href: "/landing-page",
+  },
   // Before the components, so a category wins a tie with one of the same name.
   ...allGroups.map((group) => ({
     name: group.name,

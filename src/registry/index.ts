@@ -1,4 +1,9 @@
-import { categoryDescriptions, sectionGroupDescriptions, type Category } from "./categories";
+import {
+  categoryDescriptions,
+  landingPageGroupDescriptions,
+  sectionGroupDescriptions,
+  type Category,
+} from "./categories";
 import { unfoldingRing } from "./metadata/unfolding-ring";
 import { processLineAbout } from "./metadata/process-line-about";
 import { asciiBanner } from "./metadata/ascii-banner";
@@ -13,6 +18,7 @@ import { pricingCards } from "./metadata/pricing-cards";
 import { globeOrb } from "./metadata/globe-orb";
 import { clutch } from "./metadata/clutch";
 import { arcWave } from "./metadata/arc-wave";
+import { sky } from "./metadata/sky";
 import type { ComponentDoc } from "./types";
 
 export { categories, categoryDescriptions, type Category } from "./categories";
@@ -41,23 +47,31 @@ export const registry: ComponentDoc[] = [
 // Whole page sections, shown under /section in the same order.
 export const sections: ComponentDoc[] = [processLineAbout];
 
-export const allDocs = [...registry, ...sections];
+// Full landing pages, shown under /landing-page in the same order.
+export const landingPages: ComponentDoc[] = [sky];
+
+export const allDocs = [...registry, ...sections, ...landingPages];
 
 export const getComponentDoc = (slug: string) => allDocs.find((doc) => doc.slug === slug);
 
-export const isSection = (doc: ComponentDoc) => sections.includes(doc);
+export const kindOf = (doc: ComponentDoc): LibraryKind =>
+  landingPages.includes(doc) ? "landing page" : sections.includes(doc) ? "section" : "component";
 
 export const componentsIn = (category: Category) =>
   registry.filter((doc) => doc.category === category);
 
 export const componentHref = (doc: ComponentDoc) =>
-  `${isSection(doc) ? "/section" : "/component"}/${doc.slug}`;
+  `${library(kindOf(doc)).href}/${doc.slug}`;
 
-// The components and the sections share one library UI; this is what differs.
-export type LibraryKind = "component" | "section";
+// The components, sections and landing pages share one library UI; this is what differs.
+export type LibraryKind = "component" | "section" | "landing page";
 
 export const libraryOf = (pathname: string): LibraryKind =>
-  pathname.startsWith("/section") ? "section" : "component";
+  pathname.startsWith("/landing-page")
+    ? "landing page"
+    : pathname.startsWith("/section")
+      ? "section"
+      : "component";
 
 export type LibraryGroup = {
   name: string;
@@ -93,11 +107,12 @@ function buildLibrary(
 const libraries = {
   component: buildLibrary("/component", "Components", registry, categoryDescriptions),
   section: buildLibrary("/section", "Sections", sections, sectionGroupDescriptions),
+  "landing page": buildLibrary("/landing-page", "Landing pages", landingPages, landingPageGroupDescriptions),
 };
 
 export const library = (kind: LibraryKind) => libraries[kind];
 
-export const allGroups = [...libraries.component.groups, ...libraries.section.groups];
+export const allGroups = Object.values(libraries).flatMap((lib) => lib.groups);
 
 export const groupOf = (doc: ComponentDoc) =>
   allGroups.find((group) => group.items.includes(doc))!;

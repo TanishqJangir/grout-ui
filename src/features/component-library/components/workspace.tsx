@@ -24,6 +24,7 @@ export function Workspace({
     description: string;
     hint: string;
     isNew: boolean;
+    ownColours?: boolean;
   };
   previous?: PageLink;
   next?: PageLink;
@@ -92,7 +93,7 @@ export function Workspace({
             </p>
           </header>
 
-          <ComponentPreview slug={doc.slug} name={doc.name} hint={doc.hint} />
+          <ComponentPreview slug={doc.slug} name={doc.name} hint={doc.hint} ownColours={doc.ownColours} />
         </main>
 
         {panel && (
