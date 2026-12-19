@@ -37,7 +37,7 @@ export function LibraryGrid({ items, categories }: { items: LibraryItem[]; categ
       <div
         role="group"
         aria-label="Filter by category"
-        className="grid grid-cols-2 gap-px border-y border-border bg-border lg:grid-cols-5"
+        className="grid grid-cols-2 gap-px border-y border-border bg-border lg:grid-cols-4"
       >
         {options.map((option) => {
           const value = option.name === "All" ? null : option.name;
@@ -47,7 +47,7 @@ export function LibraryGrid({ items, categories }: { items: LibraryItem[]; categ
               type="button"
               aria-pressed={filter === value}
               onClick={() => setFilter(value)}
-              className="group relative flex flex-col items-start gap-1 bg-background px-5 py-4 text-left transition-colors first:max-lg:col-span-2 hover:bg-surface focus-visible:z-10 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-foreground/40 aria-pressed:bg-surface sm:px-6 sm:py-5"
+              className="group relative flex flex-col items-start gap-1 bg-background px-5 py-4 text-left transition-colors first:col-span-2 hover:bg-surface focus-visible:z-10 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-foreground/40 aria-pressed:bg-surface sm:px-6 sm:py-5"
             >
               {/* The selected cell gets a brand edge along the grout line. */}
               <span aria-hidden className="absolute inset-x-0 top-0 h-px scale-x-0 bg-brand transition-transform duration-300 ease-snappy group-aria-pressed:scale-x-100" />

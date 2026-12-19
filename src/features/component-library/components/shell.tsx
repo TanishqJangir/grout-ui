@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, type ReactNode } from "react";
 import { Icon, Logo } from "@/components/ui/icons";
+import { GitHubLink, SiteNav } from "@/components/ui/site-nav";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { useWorkspaceState, WorkspaceContext } from "@/features/component-library/workspace-context";
 import { Search } from "./search";
@@ -66,28 +67,32 @@ export function Shell({
         </aside>
 
         <div className="flex min-w-0 flex-1 flex-col">
-          <header className="flex h-12 shrink-0 items-center gap-1 border-b border-border px-2 lg:hidden">
+          <header className="flex h-12 shrink-0 items-center gap-1 border-b border-border px-2 sm:px-4 lg:h-14 lg:px-8">
             <button
               type="button"
               onClick={() => drawer.current?.showModal()}
               aria-label="Open navigation"
-              className="flex size-9 items-center justify-center rounded-md hover:bg-accent"
+              className="flex size-9 items-center justify-center rounded-md hover:bg-accent lg:hidden"
             >
               <Icon name="menu" className="size-4" />
             </button>
-            <Link href="/component" className="flex items-center gap-2 px-1 text-sm font-semibold tracking-tight">
+            <Link href="/component" className="flex items-center gap-2 px-1 text-sm font-semibold tracking-tight lg:hidden">
               <Logo className="size-4" />
               Grout UI
             </Link>
+            <SiteNav className="hidden md:flex max-lg:ml-3 lg:-ml-2.5" />
             <button
               type="button"
               onClick={() => state.setSearchOpen(true)}
               aria-label="Search components"
-              className="ml-auto flex size-9 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground"
+              className="ml-auto flex size-9 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground lg:hidden"
             >
               <Icon name="search" className="size-4" />
             </button>
-            <ThemeToggle />
+            <div className="flex items-center gap-1 lg:ml-auto">
+              <GitHubLink />
+              <ThemeToggle />
+            </div>
           </header>
           {children}
         </div>

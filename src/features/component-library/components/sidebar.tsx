@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { IconButton } from "@/components/ui/icon-button";
 import { Icon, Logo, type IconName } from "@/components/ui/icons";
-import { ThemeToggle } from "@/components/ui/theme-toggle";
+import { SiteNav } from "@/components/ui/site-nav";
 import { componentHref, library, libraryOf } from "@/registry";
 import { useIsMac, useWorkspace } from "@/features/component-library/workspace-context";
 
@@ -49,6 +49,9 @@ export function Sidebar({ version, onClose }: { version: string; onClose?: () =>
           </button>
         )}
       </div>
+
+      {/* Too narrow for the navbar's links, so the menu carries them. */}
+      {onClose && <SiteNav className="flex px-3 pb-2 md:hidden" />}
 
       <div className="px-3">
         <button
@@ -134,9 +137,6 @@ export function Sidebar({ version, onClose }: { version: string; onClose?: () =>
           <Icon name="home" />
           Home
         </Link>
-        <div className="ml-auto">
-          <ThemeToggle />
-        </div>
       </div>
     </div>
   );
@@ -227,7 +227,6 @@ export function CollapsedRail() {
 
       <div className="flex shrink-0 flex-col items-center gap-1 border-t border-border py-2">
         <RailLink href="/" icon="home" label="Home" current={false} />
-        <ThemeToggle />
       </div>
     </div>
   );

@@ -5,11 +5,11 @@ export const globeOrb: ComponentDoc = {
   icon: "globe",
   name: "Globe Orb",
   component: "GlobeOrb",
-  category: "Effects",
+  category: "Elements",
   description:
     "A glass globe pinned to the bottom-left corner, its lattice turning slowly, that spins up its T monogram like a coin on hover.",
   isNew: true,
-  hint: "Hover the globe in the bottom-left corner",
+  hint: "Hover the globe to spin it",
   files: ["orb-shader.ts", "globe-orb.tsx"],
   dependencies: [],
   requirements:

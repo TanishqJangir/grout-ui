@@ -6,7 +6,7 @@ export const cardOrbit: ComponentDoc = {
   icon: "orbit",
   name: "Card Orbit",
   component: "CardOrbit",
-  category: "Cards",
+  category: "Elements",
   description:
     "A tiny ring of cards drifting around your mark. Hover it and they fill with your projects as the ring speeds up.",
   isNew: true,

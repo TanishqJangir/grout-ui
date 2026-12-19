@@ -6,7 +6,7 @@ export const asciiBanner: ComponentDoc = {
   icon: "type",
   name: "ASCII Banner",
   component: "AsciiBanner",
-  category: "Effects",
+  category: "Banners",
   description:
     "A word drawn in animated ASCII characters that ripple around the cursor.",
   isNew: true,
