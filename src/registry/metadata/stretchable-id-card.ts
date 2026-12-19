@@ -2,7 +2,6 @@ import type { ComponentDoc } from "@/registry/types";
 
 export const stretchableIdCard: ComponentDoc = {
   slug: "stretchable-id-card",
-  icon: "badge",
   name: "Stretchable ID Card",
   component: "StretchableIdCard",
   category: "Cards",

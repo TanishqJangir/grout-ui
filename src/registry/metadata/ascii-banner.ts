@@ -3,7 +3,6 @@ import type { ComponentDoc } from "@/registry/types";
 
 export const asciiBanner: ComponentDoc = {
   slug: "ascii-banner",
-  icon: "type",
   name: "ASCII Banner",
   component: "AsciiBanner",
   category: "Banners",

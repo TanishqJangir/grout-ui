@@ -3,7 +3,6 @@ import type { ComponentDoc } from "@/registry/types";
 
 export const asciiClouds: ComponentDoc = {
   slug: "ascii-clouds",
-  icon: "cloud",
   name: "ASCII Clouds",
   component: "AsciiClouds",
   category: "Backgrounds",

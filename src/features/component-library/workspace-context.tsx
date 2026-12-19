@@ -48,6 +48,16 @@ export function useWorkspace() {
   return value;
 }
 
+// Keys typed while a preview has focus never reach this page, so pass ⌘K on.
+export function forwardSearchKey(win: Window, openSearch: () => void) {
+  win.addEventListener("keydown", (event) => {
+    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+      event.preventDefault();
+      openSearch();
+    }
+  });
+}
+
 const noop = () => () => {};
 export function useIsMac() {
   return useSyncExternalStore(

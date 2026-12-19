@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { allDocs, componentHref } from "@/registry";
+import { allDocs, allGroups, componentHref } from "@/registry";
 import { Icon } from "@/components/ui/icons";
 import { useWorkspace } from "@/features/component-library/workspace-context";
 
@@ -20,6 +20,13 @@ const entries = [
     description: "Every whole page section, grouped by type",
     href: "/section",
   },
+  // Before the components, so a category wins a tie with one of the same name.
+  ...allGroups.map((group) => ({
+    name: group.name,
+    category: "Category",
+    description: group.description,
+    href: group.href,
+  })),
   ...allDocs.map((doc) => ({
     name: doc.name,
     category: doc.category,
@@ -27,6 +34,9 @@ const entries = [
     href: componentHref(doc),
   })),
 ];
+
+// Drawn at once. The footer still counts every match, and typing narrows them.
+const shownAtOnce = 50;
 
 function rank(entry: (typeof entries)[number], query: string) {
   const name = entry.name.toLowerCase();
@@ -61,13 +71,14 @@ export function Search() {
   const [active, setActive] = useState(0);
 
   const q = query.trim().toLowerCase();
-  const results = q
+  const matches = q
     ? entries
         .map((entry) => ({ entry, score: rank(entry, q) }))
         .filter((result) => result.score > 0)
         .sort((a, b) => b.score - a.score)
         .map((result) => result.entry)
     : entries;
+  const results = matches.slice(0, shownAtOnce);
 
   useEffect(() => {
     const el = dialog.current;
@@ -114,6 +125,8 @@ export function Search() {
       ref={dialog}
       aria-label="Search components"
       onClose={() => {
+        // The event comes late: search may already be open again.
+        if (dialog.current?.open) return;
         setSearchOpen(false);
         search("");
       }}
@@ -136,7 +149,7 @@ export function Search() {
               go(results[active].href);
             }
           }}
-          placeholder="Search by name or category…"
+          placeholder="Search by name, category or description…"
           role="combobox"
           aria-expanded="true"
           aria-controls="search-results"
@@ -224,7 +237,7 @@ export function Search() {
           <kbd className="font-sans">↵</kbd> Open
         </span>
         <span className="ml-auto tabular-nums">
-          {results.length} {results.length === 1 ? "result" : "results"}
+          {matches.length} {matches.length === 1 ? "result" : "results"}
         </span>
       </div>
     </dialog>

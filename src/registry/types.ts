@@ -1,4 +1,3 @@
-import type { IconName } from "@/components/ui/icons";
 import type { Category, SectionGroup } from "@/registry/categories";
 
 // Only the description lives here: names, types, defaults and whether a prop is
@@ -16,8 +15,8 @@ export type ComponentDoc = {
   category: Category | SectionGroup;
   description: string;
   isNew: boolean;
-  // Stands in for the name when the sidebar is collapsed.
-  icon: IconName;
+  // Shows its still image in the category grid even under the cursor, instead of running live.
+  imageOnly?: boolean;
   // How to interact with the live preview, shown in the toolbar.
   hint: string;
   // Files under src/registry/ui, in install order.

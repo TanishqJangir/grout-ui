@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { IconButton } from "@/components/ui/icon-button";
-import { Icon, type IconName } from "@/components/ui/icons";
+import { Icon } from "@/components/ui/icons";
 import { usePreviewFrame } from "@/hooks/use-preview-frame";
 import { useNight } from "@/registry/ui/ascii-clouds";
 
@@ -13,11 +13,10 @@ export type LibraryItem = {
   category: string;
   description: string;
   hint: string;
-  icon: IconName;
   href: string;
 };
 
-export type LibraryCategory = { name: string; about: string; count: number; icons: IconName[] };
+export type LibraryCategory = { name: string; about: string; count: number };
 
 // Every component in the registry gets a live tile. Tiles pair up in rows of
 // alternating weight (7/5, then 5/7); a last tile on its own takes the row.
@@ -30,7 +29,7 @@ function span(index: number, total: number) {
 export function LibraryGrid({ items, categories }: { items: LibraryItem[]; categories: LibraryCategory[] }) {
   const [filter, setFilter] = useState<string | null>(null);
   const shown = filter ? items.filter((item) => item.category === filter) : items;
-  const options = [{ name: "All", about: "Everything in the library.", count: items.length, icons: [] as IconName[] }, ...categories];
+  const options = [{ name: "All", about: "Everything in the library.", count: items.length }, ...categories];
 
   return (
     <>
@@ -55,11 +54,6 @@ export function LibraryGrid({ items, categories }: { items: LibraryItem[]; categ
                 <span className="text-sm font-medium">{option.name}</span>
                 <span className="font-mono text-xs text-muted-foreground tabular-nums">
                   {String(option.count).padStart(2, "0")}
-                </span>
-                <span className="ml-auto flex gap-1 text-muted-foreground/70 group-aria-pressed:text-foreground">
-                  {option.icons.map((icon, i) => (
-                    <Icon key={i} name={icon} className="size-3.5" />
-                  ))}
                 </span>
               </span>
               <span className="text-[12.5px]/5 text-pretty text-muted-foreground max-sm:hidden">

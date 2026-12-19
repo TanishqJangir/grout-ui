@@ -18,6 +18,7 @@ export function switchTheme(doc: Document, apply: () => void, x: number, y: numb
       { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] },
       { duration: 1000, easing: "cubic-bezier(0.22, 1, 0.36, 1)", pseudoElement: "::view-transition-new(root)" },
     );
-  });
+    // Rejects when the document goes away mid-switch; there is nothing left to animate.
+  }, () => {});
   void t.finished.finally(() => delete root.dataset.themeFlip);
 }

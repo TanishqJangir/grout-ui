@@ -1,0 +1,37 @@
+// How a component sits in its gallery card, for the still and the live preview
+// alike. Only for those the plain shot does not flatter. No imports here:
+// scripts/thumbnails.mjs loads this file directly.
+export type Framing = {
+  // Width of the page the component is laid out on, in pixels.
+  page?: number;
+  // Closer into the page, for components that are small on it.
+  zoom?: number;
+  // Moves the view off centre, in page pixels. Only as far as `zoom` leaves room.
+  x?: number;
+  y?: number;
+  // How far down the page to start.
+  scroll?: number;
+  // For the still: draw across the page with the cursor first.
+  stroke?: boolean;
+};
+
+const framing: Record<string, Framing> = {
+  "ascii-banner": { zoom: 1.12 },
+  "ascii-card": { zoom: 1.5 },
+  "ascii-flow-trail": { stroke: true },
+  "ascii-clouds": { page: 640 },
+  clutch: { zoom: 1.15, x: 60 },
+  "globe-orb": { zoom: 5.5 },
+  "card-orbit": { zoom: 3 },
+  "stretchable-id-card": { zoom: 1.25, y: 60 },
+  "pricing-cards": { page: 1040 },
+  "project-stack": { page: 768 },
+  "project-showcase": { page: 640 },
+  "process-line-about": { page: 1440, scroll: 900 },
+};
+
+// Cards are 16:10.
+export function framingOf(slug: string) {
+  const { page = 960, zoom = 1, x = 0, y = 0, scroll = 0, stroke = false } = framing[slug] ?? {};
+  return { width: page, height: page * 0.625, zoom, x, y, scroll, stroke };
+}

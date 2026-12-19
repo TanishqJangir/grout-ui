@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { componentHref, getComponentDoc, isSection, library, type ComponentDoc, type LibraryKind } from "@/registry";
+import { componentHref, getComponentDoc, groupOf, isSection, library, type ComponentDoc, type LibraryKind } from "@/registry";
 import { documentedProps, readComponentSources } from "@/features/component-library/lib/component-source";
 import { Installation } from "./documentation/installation";
 import { Overview } from "./documentation/overview";
@@ -29,7 +29,7 @@ export async function ComponentDocView({
       doc={{
         slug: doc.slug,
         name: doc.name,
-        category: doc.category,
+        category: { name: doc.category, href: groupOf(doc).href },
         description: doc.description,
         hint: doc.hint,
         isNew: doc.isNew,

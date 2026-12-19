@@ -6,7 +6,7 @@ import { Icon, type IconName } from "@/components/ui/icons";
 import { LiveStatus } from "@/components/ui/live-status";
 import { usePreviewFrame } from "@/hooks/use-preview-frame";
 import { useNight } from "@/registry/ui/ascii-clouds";
-import { useWorkspace, type Canvas, type Viewport } from "@/features/component-library/workspace-context";
+import { forwardSearchKey, useWorkspace, type Canvas, type Viewport } from "@/features/component-library/workspace-context";
 
 const viewports: { id: Viewport; label: string; icon: IconName; width?: number }[] = [
   { id: "desktop", label: "Desktop · full width", icon: "monitor" },
@@ -31,15 +31,9 @@ export function ComponentPreview({ slug, name, hint }: { slug: string; name: str
   const [bg, setBg] = useState("");
   const width = viewports.find((v) => v.id === viewport)?.width;
   const src = `/preview/${slug}`;
-  // Keys typed while the preview has focus never reach this page, so pass ⌘K on.
-  const { ref: frame, run, loaded, onLoad, reload } = usePreviewFrame(src, { theme, canvas, bg }, (win) => {
-    win.addEventListener("keydown", (event) => {
-      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
-        event.preventDefault();
-        setSearchOpen(true);
-      }
-    });
-  });
+  const { ref: frame, run, loaded, onLoad, reload } = usePreviewFrame(src, { theme, canvas, bg }, (win) =>
+    forwardSearchKey(win, () => setSearchOpen(true)),
+  );
 
   useEffect(() => {
     const onChange = () => setFullscreen(document.fullscreenElement === stage.current);

@@ -3,7 +3,6 @@ import type { ComponentDoc } from "@/registry/types";
 
 export const asciiFlowTrail: ComponentDoc = {
   slug: "ascii-flow-trail",
-  icon: "waves",
   name: "ASCII Flow Trail",
   component: "AsciiFlowTrail",
   category: "Effects",

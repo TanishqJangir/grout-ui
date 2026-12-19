@@ -2,7 +2,6 @@ import type { ComponentDoc } from "@/registry/types";
 
 export const processLineAbout: ComponentDoc = {
   slug: "process-line-about",
-  icon: "route",
   name: "Process Line + About",
   component: "ProcessLineAbout",
   category: "Process",

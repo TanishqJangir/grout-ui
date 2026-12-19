@@ -2,7 +2,6 @@ import type { ComponentDoc } from "@/registry/types";
 
 export const asciiCard: ComponentDoc = {
   slug: "ascii-card",
-  icon: "ticket",
   name: "ASCII Card",
   component: "AsciiCard",
   category: "Cards",

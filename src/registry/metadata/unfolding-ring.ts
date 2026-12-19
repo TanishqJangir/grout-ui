@@ -3,7 +3,6 @@ import type { ComponentDoc } from "@/registry/types";
 
 export const unfoldingRing: ComponentDoc = {
   slug: "unfolding-ring",
-  icon: "arc",
   name: "Unfolding Ring",
   component: "UnfoldingRing",
   category: "Sections",

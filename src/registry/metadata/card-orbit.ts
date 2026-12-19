@@ -3,7 +3,6 @@ import type { ComponentDoc } from "@/registry/types";
 
 export const cardOrbit: ComponentDoc = {
   slug: "card-orbit",
-  icon: "orbit",
   name: "Card Orbit",
   component: "CardOrbit",
   category: "Elements",

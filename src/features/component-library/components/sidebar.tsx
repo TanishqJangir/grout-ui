@@ -2,11 +2,11 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { IconButton } from "@/components/ui/icon-button";
 import { Icon, Logo, type IconName } from "@/components/ui/icons";
 import { SiteNav } from "@/components/ui/site-nav";
-import { componentHref, library, libraryOf } from "@/registry";
+import { componentHref, library, libraryOf, type LibraryGroup } from "@/registry";
 import { useIsMac, useWorkspace } from "@/features/component-library/workspace-context";
 
 export function Sidebar({ version, onClose }: { version: string; onClose?: () => void }) {
@@ -15,6 +15,24 @@ export function Sidebar({ version, onClose }: { version: string; onClose?: () =>
   const { setSearchOpen, setNavCollapsed } = useWorkspace();
   const isMac = useIsMac();
   const [closed, setClosed] = useState<string[]>([]);
+  const nav = useRef<HTMLElement>(null);
+  // The sidebar is on the page twice: beside the content and in the mobile menu.
+  const uid = useId();
+
+  const isCurrent = (group: LibraryGroup) =>
+    pathname === group.href || group.items.some((doc) => componentHref(doc) === pathname);
+
+  // Arriving on a page opens its category, so the current entry always shows.
+  const [shownPath, setShownPath] = useState(pathname);
+  if (shownPath !== pathname) {
+    setShownPath(pathname);
+    setClosed(closed.filter((slug) => !lib.groups.some((g) => g.slug === slug && isCurrent(g))));
+  }
+
+  // In a long library the current entry can sit below the fold.
+  useEffect(() => {
+    nav.current?.querySelector("[aria-current=page]")?.scrollIntoView({ block: "nearest" });
+  }, [pathname]);
 
   return (
     <div className="flex h-full flex-col">
@@ -67,48 +85,55 @@ export function Sidebar({ version, onClose }: { version: string; onClose?: () =>
         )}
       </div>
 
-      <nav aria-label={lib.title} className="mt-3 min-h-0 flex-1 overflow-y-auto px-3 pb-6">
+      <nav ref={nav} aria-label={lib.title} className="mt-3 min-h-0 flex-1 overflow-y-auto px-3 pb-6">
         <Link
           href={lib.href}
           aria-current={pathname === lib.href ? "page" : undefined}
           className="flex h-8 items-center gap-2 rounded-md px-2 text-[13px] text-muted-foreground transition-colors hover:bg-accent/60 hover:text-foreground aria-[current=page]:bg-accent aria-[current=page]:font-medium aria-[current=page]:text-foreground"
         >
-          <Icon name="grid" />
           All {lib.title.toLowerCase()}
           <span className="ml-auto text-[11px] text-muted-foreground tabular-nums">
             {lib.items.length}
           </span>
         </Link>
 
-        {lib.groups.map((category) => {
-          const items = lib.in(category);
-          const open = !closed.includes(category);
-          const id = `nav-${category}`;
+        {lib.groups.map((group) => {
+          const open = !closed.includes(group.slug);
+          const id = `${uid}-${group.slug}`;
           return (
-            <div key={category} className="mt-4">
-              <button
-                type="button"
-                aria-expanded={open}
-                aria-controls={id}
-                onClick={() =>
-                  setClosed(open ? [...closed, category] : closed.filter((c) => c !== category))
-                }
-                className="group flex h-7 w-full items-center gap-1.5 rounded-md px-2 text-[11px] font-medium tracking-wide text-muted-foreground uppercase transition-colors hover:text-foreground"
-              >
-                {category}
-                <span className="font-normal tabular-nums opacity-60">{items.length}</span>
-                <Icon
-                  name="chevronDown"
-                  className={`ml-auto size-3 opacity-0 transition-[rotate,opacity] duration-200 group-hover:opacity-100 group-focus-visible:opacity-100 ${open ? "" : "-rotate-90 opacity-100"}`}
-                />
-              </button>
+            <div key={group.slug} className="mt-3 border-t border-border pt-3">
+              <div className="flex items-center gap-0.5">
+                <Link
+                  href={group.href}
+                  aria-current={pathname === group.href ? "page" : isCurrent(group) ? "true" : undefined}
+                  className="flex h-7 min-w-0 flex-1 items-center gap-1.5 rounded-md px-2 text-[11px] font-medium tracking-wide text-muted-foreground uppercase transition-colors hover:bg-accent/60 hover:text-foreground aria-[current]:text-foreground aria-[current=page]:bg-accent"
+                >
+                  <span className="truncate">{group.name}</span>
+                  <span className="font-normal tabular-nums opacity-60">{group.items.length}</span>
+                </Link>
+                <button
+                  type="button"
+                  aria-label={`${open ? "Collapse" : "Expand"} ${group.name}`}
+                  aria-expanded={open}
+                  aria-controls={id}
+                  onClick={() =>
+                    setClosed(open ? [...closed, group.slug] : closed.filter((slug) => slug !== group.slug))
+                  }
+                  className="flex size-7 shrink-0 items-center justify-center rounded-md text-muted-foreground/60 transition-colors hover:bg-accent/60 hover:text-foreground"
+                >
+                  <Icon
+                    name="chevronDown"
+                    className={`size-3 transition-[rotate] duration-200 ${open ? "" : "-rotate-90"}`}
+                  />
+                </button>
+              </div>
               <div
                 id={id}
                 inert={!open}
                 className={`grid transition-[grid-template-rows,opacity] duration-200 ease-snappy ${open ? "grid-rows-[1fr]" : "grid-rows-[0fr] opacity-0"}`}
               >
-                <ul className="ml-3 overflow-hidden border-l border-border">
-                  {items.map((doc) => {
+                <ul className="mt-1 ml-3 overflow-hidden border-l border-border">
+                  {group.items.map((doc) => {
                     const href = componentHref(doc);
                     return (
                       <li key={doc.slug}>
@@ -166,34 +191,15 @@ function useRailTip(label: string) {
 }
 
 const railItem =
-  "relative flex size-9 items-center justify-center rounded-lg text-muted-foreground transition-colors duration-150 hover:bg-accent/60 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-foreground/40 aria-[current=page]:bg-accent aria-[current=page]:text-foreground before:absolute before:top-1/2 before:-left-2.5 before:h-4 before:w-0.5 before:-translate-y-1/2 before:scale-y-0 before:rounded-full before:bg-foreground before:transition-transform before:duration-200 aria-[current=page]:before:scale-y-100";
+  "flex size-9 items-center justify-center rounded-lg text-muted-foreground transition-colors duration-150 hover:bg-accent/60 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-foreground/40";
 
-function RailLink({ href, icon, label, current }: { href: string; icon: IconName; label: string; current: boolean }) {
-  const { handlers, tip } = useRailTip(label);
-  return (
-    <Link href={href} aria-label={label} aria-current={current ? "page" : undefined} className={railItem} {...handlers}>
-      <Icon name={icon} className="size-4" />
-      {tip}
-    </Link>
-  );
-}
-
-function RailButton({ icon, label, onClick, shortcut }: { icon: IconName; label: string; onClick: () => void; shortcut?: string }) {
-  const { handlers, tip } = useRailTip(label);
-  return (
-    <button type="button" aria-label={label} aria-keyshortcuts={shortcut} onClick={onClick} className={railItem} {...handlers}>
-      <Icon name={icon} className="size-4" />
-      {tip}
-    </button>
-  );
-}
-
+// Only the controls, never an entry per component: a closed sidebar looks the
+// same however large the library gets.
 export function CollapsedRail() {
-  const pathname = usePathname();
-  const lib = library(libraryOf(pathname));
   const { setSearchOpen, setNavCollapsed } = useWorkspace();
   const isMac = useIsMac();
   const mod = isMac ? "⌘" : "Ctrl ";
+  const home = useRailTip("Home");
 
   return (
     <div className="flex h-full flex-col items-center">
@@ -206,28 +212,22 @@ export function CollapsedRail() {
         />
       </div>
       <RailButton icon="search" label={`Search · ${mod}K`} onClick={() => setSearchOpen(true)} />
-
-      <nav aria-label={lib.title} className="mt-3 flex min-h-0 flex-1 flex-col items-center gap-1 overflow-y-auto [scrollbar-width:none]">
-        <RailLink href={lib.href} icon="grid" label={`All ${lib.title.toLowerCase()}`} current={pathname === lib.href} />
-        {lib.groups.map((category) => (
-          <div key={category} role="group" aria-label={category} className="flex flex-col items-center gap-1">
-            <span aria-hidden className="my-1.5 h-px w-4 bg-border" />
-            {lib.in(category).map((doc) => (
-              <RailLink
-                key={doc.slug}
-                href={componentHref(doc)}
-                icon={doc.icon}
-                label={doc.name}
-                current={pathname === componentHref(doc)}
-              />
-            ))}
-          </div>
-        ))}
-      </nav>
-
-      <div className="flex shrink-0 flex-col items-center gap-1 border-t border-border py-2">
-        <RailLink href="/" icon="home" label="Home" current={false} />
+      <div className="mt-auto flex h-12 shrink-0 items-center border-t border-border">
+        <Link href="/" aria-label="Home" className={railItem} {...home.handlers}>
+          <Icon name="home" className="size-4" />
+          {home.tip}
+        </Link>
       </div>
     </div>
+  );
+}
+
+function RailButton({ icon, label, onClick, shortcut }: { icon: IconName; label: string; onClick: () => void; shortcut?: string }) {
+  const { handlers, tip } = useRailTip(label);
+  return (
+    <button type="button" aria-label={label} aria-keyshortcuts={shortcut} onClick={onClick} className={railItem} {...handlers}>
+      <Icon name={icon} className="size-4" />
+      {tip}
+    </button>
   );
 }

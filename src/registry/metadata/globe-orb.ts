@@ -2,7 +2,6 @@ import type { ComponentDoc } from "@/registry/types";
 
 export const globeOrb: ComponentDoc = {
   slug: "globe-orb",
-  icon: "globe",
   name: "Globe Orb",
   component: "GlobeOrb",
   category: "Elements",

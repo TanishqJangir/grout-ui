@@ -3,7 +3,6 @@ import type { ComponentDoc } from "@/registry/types";
 
 export const projectStack: ComponentDoc = {
   slug: "project-stack",
-  icon: "layers",
   name: "Project Stack",
   component: "ProjectStack",
   category: "Sections",

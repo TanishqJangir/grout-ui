@@ -3,7 +3,6 @@ import type { ComponentDoc } from "@/registry/types";
 
 export const clutch: ComponentDoc = {
   slug: "clutch",
-  icon: "deck",
   name: "Clutch",
   component: "Clutch",
   category: "Cards",

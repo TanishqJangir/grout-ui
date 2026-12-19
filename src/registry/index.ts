@@ -1,4 +1,4 @@
-import { categories, sectionGroups, type Category } from "./categories";
+import { categoryDescriptions, sectionGroupDescriptions, type Category } from "./categories";
 import { unfoldingRing } from "./metadata/unfolding-ring";
 import { processLineAbout } from "./metadata/process-line-about";
 import { asciiBanner } from "./metadata/ascii-banner";
@@ -14,11 +14,13 @@ import { globeOrb } from "./metadata/globe-orb";
 import { clutch } from "./metadata/clutch";
 import type { ComponentDoc } from "./types";
 
-export { categories, categoryDescriptions, sectionGroups, type Category } from "./categories";
+export { categories, categoryDescriptions, type Category } from "./categories";
 export type { ComponentDoc, Prop } from "./types";
 
 // The components. The library, search, the homepage and the preview route read
 // from this list. Its order is the order of previous/next and of the tiles.
+// To add one: its metadata file, a line here, and its demo in previews.tsx. Then
+// `npm run thumbnails` photographs it for the grids; until then they show its name.
 export const registry: ComponentDoc[] = [
   asciiBanner,
   asciiClouds,
@@ -55,14 +57,45 @@ export type LibraryKind = "component" | "section";
 export const libraryOf = (pathname: string): LibraryKind =>
   pathname.startsWith("/section") ? "section" : "component";
 
-export function library(kind: LibraryKind) {
-  const section = kind === "section";
-  const items = section ? sections : registry;
-  return {
-    href: section ? "/section" : "/component",
-    title: section ? "Sections" : "Components",
-    groups: section ? (sectionGroups as readonly string[]) : (categories as readonly string[]),
-    items,
-    in: (group: string) => items.filter((doc) => doc.category === group),
-  };
+export type LibraryGroup = {
+  name: string;
+  slug: string;
+  description: string;
+  href: string;
+  items: ComponentDoc[];
+};
+
+function buildLibrary(
+  href: string,
+  title: string,
+  items: ComponentDoc[],
+  descriptions: Record<string, string>,
+) {
+  const groups: LibraryGroup[] = Object.entries(descriptions)
+    .map(([name, description]) => {
+      const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+      return {
+        name,
+        slug,
+        description,
+        // Under its own segment, so a category can never take a component's URL.
+        href: `${href}/category/${slug}`,
+        items: items.filter((doc) => doc.category === name),
+      };
+    })
+    // A category gets its pages and links with its first component.
+    .filter((group) => group.items.length > 0);
+  return { href, title, items, groups };
 }
+
+const libraries = {
+  component: buildLibrary("/component", "Components", registry, categoryDescriptions),
+  section: buildLibrary("/section", "Sections", sections, sectionGroupDescriptions),
+};
+
+export const library = (kind: LibraryKind) => libraries[kind];
+
+export const allGroups = [...libraries.component.groups, ...libraries.section.groups];
+
+export const groupOf = (doc: ComponentDoc) =>
+  allGroups.find((group) => group.items.includes(doc))!;

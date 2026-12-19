@@ -8,7 +8,7 @@ export function LibrarySection() {
   const libraryCategories = categories
     .map((name) => {
       const members = componentsIn(name);
-      return { name, about: categoryDescriptions[name], count: members.length, icons: members.map((d) => d.icon) };
+      return { name, about: categoryDescriptions[name], count: members.length };
     })
     .filter((c) => c.count > 0);
 
@@ -42,7 +42,6 @@ export function LibrarySection() {
           category: doc.category,
           description: doc.description,
           hint: doc.hint,
-          icon: doc.icon,
           href: componentHref(doc),
         }))}
       />

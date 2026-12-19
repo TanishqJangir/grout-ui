@@ -7,10 +7,9 @@ import { IconButton } from "@/components/ui/icon-button";
 import { Icon } from "@/components/ui/icons";
 import { library, libraryOf } from "@/registry";
 import { useWorkspace, type Tab } from "@/features/component-library/workspace-context";
+import { Breadcrumb, type PageLink } from "./breadcrumb";
 import { ComponentPreview } from "./component-preview";
 import { DocsPanel, docTabs } from "./docs-panel";
-
-type PageLink = { name: string; href: string };
 
 export function Workspace({
   doc,
@@ -21,7 +20,7 @@ export function Workspace({
   doc: {
     slug: string;
     name: string;
-    category: string;
+    category: PageLink;
     description: string;
     hint: string;
     isNew: boolean;
@@ -48,17 +47,7 @@ export function Workspace({
       <div className="relative flex min-w-0 flex-1 overflow-hidden">
         <main className="flex min-w-0 flex-1 flex-col overflow-y-auto">
           <header className="px-4 pt-5 sm:px-8 sm:pt-7">
-            <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs text-muted-foreground">
-              <Link href={lib.href} className="transition-colors hover:text-foreground">
-                {lib.title}
-              </Link>
-              <Icon name="chevronRight" className="size-3 opacity-50" />
-              <span>{doc.category}</span>
-              <Icon name="chevronRight" className="size-3 opacity-50" />
-              <span aria-current="page" className="text-foreground">
-                {doc.name}
-              </span>
-            </nav>
+            <Breadcrumb trail={[{ name: lib.title, href: lib.href }, doc.category]} current={doc.name} />
 
             <div className="mt-3 flex items-center gap-3">
               <h1 className="text-2xl font-semibold tracking-tight">{doc.name}</h1>
