@@ -35,8 +35,8 @@ export function Hero() {
   notes: [
     "The counter shows real loading: how many of the images are in. With cached images it runs to 100% in about a second.",
     "The cards start once half the images are in, and the camera waits for all of them, but never longer than 8 seconds. One that fails to load counts as done.",
-    "It plays once, each time it is mounted. After that the ring turns once every 20 seconds and leans with the mouse.",
-    "Hovering the ring, gaps included, eases the ring down to a quarter of its speed. It never stops, and picks up again when the mouse leaves.",
+    "It plays once, each time it is mounted. After that the ring turns once every 20 seconds and leans with the mouse. It rests while it is off screen.",
+    "With the mouse on a portrait, the ring eases down to a quarter of its speed. It never stops, and the gaps between portraits do not slow it.",
     "Sizes come from its own box and not the window, so it also works in a smaller frame. Tall boxes get a larger ring.",
     "The ring and the counter are decoration and hidden from screen readers. The name is read as one piece.",
     "With reduced motion it opens on the finished ring and stays still.",

@@ -61,7 +61,7 @@ function Scramble({ text }: { text: string }) {
   return shown || "\u00a0";
 }
 
-// How fast the ring turns under the mouse, next to its usual speed.
+// How fast the ring turns while the mouse is on a portrait, next to its usual speed.
 const SLOW = 0.25;
 
 // An opening for a page: portraits are dealt one by one into a small tilted ring while a counter
@@ -79,8 +79,7 @@ export function RingIntro({
 }) {
   const rootRef = useRef<HTMLDivElement>(null);
   const ringRef = useRef<HTMLDivElement>(null);
-  // It turns at half speed until the camera moves.
-  const paceRef = useRef({ now: 0.5, goal: 0.5, frame: 0 });
+  const mouseRef = useRef<{ x: number; y: number } | null>(null);
   const [loaded, setLoaded] = useState(0);
   const [late, setLate] = useState(false);
   const [dealt, setDealt] = useState(false);
@@ -89,24 +88,6 @@ export function RingIntro({
   // The cards start once half the pictures are in, and the camera waits for all of them.
   const ready = done || loaded * 2 >= images.length;
   const open = dealt && done;
-
-  // Eases the ring to a new speed, so it never jerks or stops.
-  const turnAt = (goal: number) => {
-    const pace = paceRef.current;
-    const spin = ringRef.current
-      ?.getAnimations()
-      .find((a) => (a as CSSAnimation).animationName === "ring-intro-spin");
-    if (!spin || goal === pace.goal) return;
-    pace.goal = goal;
-    cancelAnimationFrame(pace.frame);
-    const step = () => {
-      pace.now += (goal - pace.now) * 0.08;
-      if (Math.abs(goal - pace.now) < 0.01) pace.now = goal;
-      spin.updatePlaybackRate(pace.now);
-      if (pace.now !== goal) pace.frame = requestAnimationFrame(step);
-    };
-    pace.frame = requestAnimationFrame(step);
-  };
 
   useEffect(() => {
     let alive = true;
@@ -124,16 +105,42 @@ export function RingIntro({
     };
   }, []);
 
+  // The ring turns at half speed while the cards are dealt, and picks up during the dive.
+  // After that it slows down under the mouse, on the portraits but not between them.
   useEffect(() => {
-    const pace = paceRef.current;
     const spin = ringRef.current?.getAnimations()[0];
-    spin?.updatePlaybackRate(pace.now);
-    return () => cancelAnimationFrame(pace.frame);
-  }, []);
-
-  useEffect(() => {
-    if (open) turnAt(1);
+    if (!open) return spin?.updatePlaybackRate(0.5);
+    let pace = 0.5;
+    let goal = 1;
+    let frame = 0;
+    const step = () => {
+      pace += (goal - pace) * 0.08;
+      if (Math.abs(goal - pace) < 0.01) pace = goal;
+      spin?.updatePlaybackRate(pace);
+      frame = pace === goal ? 0 : requestAnimationFrame(step);
+    };
+    step();
+    // On a timer and not on mouse events, as portraits also pass under a mouse that holds still.
+    const watch = setInterval(() => {
+      const mouse = mouseRef.current;
+      const card = mouse && document.elementFromPoint(mouse.x, mouse.y)?.closest(".ring-intro-card");
+      goal = card && ringRef.current?.contains(card) ? SLOW : 1;
+      if (pace !== goal && !frame) frame = requestAnimationFrame(step);
+    }, 100);
+    return () => {
+      cancelAnimationFrame(frame);
+      clearInterval(watch);
+    };
   }, [open]);
+
+  // Rest the scene while it is off screen.
+  useEffect(() => {
+    const observer = new IntersectionObserver(([entry]) =>
+      rootRef.current?.toggleAttribute("data-away", !entry.isIntersecting),
+    );
+    observer.observe(rootRef.current!);
+    return () => observer.disconnect();
+  }, []);
 
   return (
     <div
@@ -145,47 +152,51 @@ export function RingIntro({
         if (e.pointerType !== "mouse") return;
         // A CSS transition does the smoothing, so nothing runs while the mouse is still.
         const { currentTarget: root, clientX, clientY } = e;
+        mouseRef.current = { x: clientX, y: clientY };
         const box = root.getBoundingClientRect();
         root.style.setProperty("--mx", (((clientX - box.left) / box.width) * 2 - 1).toFixed(3));
         root.style.setProperty("--my", (((clientY - box.top) / box.height) * 2 - 1).toFixed(3));
-        if (open) turnAt((e.target as Element).closest(".ring-intro-card") ? SLOW : 1);
       }}
-      onPointerLeave={() => open && turnAt(1)}
+      onPointerLeave={() => {
+        mouseRef.current = null;
+      }}
     >
       <style>{CSS}</style>
-      <div className="ring-intro-scene" style={{ "--count": images.length, "--letters": name.length } as CSSProperties}>
-        <div aria-hidden className="ring-intro-stage">
-          <div className="ring-intro-dive">
-            <div className="ring-intro-tilt">
-              <div
-                ref={ringRef}
-                className="ring-intro-ring"
-                onAnimationEnd={(e) => {
-                  const last = e.target === e.currentTarget.lastElementChild;
-                  if (last && e.animationName === "ring-intro-deal") setDealt(true);
-                }}
-              >
-                {images.map((src, i) => (
-                  <div
-                    key={i}
-                    className="ring-intro-card"
-                    style={
-                      {
-                        // From the front (-180deg) round by the right.
-                        "--angle": `${(i * 360) / images.length - 180}deg`,
-                        "--i": i,
-                      } as CSSProperties
-                    }
-                  >
-                    {/* The second face is for the start, which sees the ring from outside. */}
-                    {["ring-intro-face", "ring-intro-face ring-intro-back"].map((face, side) => (
-                      <div key={face} className={face}>
-                        {/* eslint-disable-next-line @next/next/no-img-element -- plain img keeps it framework-free */}
-                        <img src={src} alt="" data-count={side === 0 || undefined} />
-                      </div>
-                    ))}
-                  </div>
-                ))}
+      <div className="ring-intro-scene" style={{ "--letters": name.length } as CSSProperties}>
+        <div aria-hidden className="ring-intro-view">
+          <div className="ring-intro-stage">
+            <div className="ring-intro-dive">
+              <div className="ring-intro-tilt">
+                <div
+                  ref={ringRef}
+                  className="ring-intro-ring"
+                  onAnimationEnd={(e) => {
+                    const last = e.target === e.currentTarget.lastElementChild;
+                    if (last && e.animationName === "ring-intro-deal") setDealt(true);
+                  }}
+                >
+                  {images.map((src, i) => (
+                    <div
+                      key={i}
+                      className="ring-intro-card"
+                      style={
+                        {
+                          // From the front (-180deg) round by the right.
+                          "--angle": `${(i * 360) / images.length - 180}deg`,
+                          "--i": i,
+                        } as CSSProperties
+                      }
+                    >
+                      {/* The second face is for the start, which sees the ring from outside. */}
+                      {["ring-intro-face", "ring-intro-face ring-intro-back"].map((face, side) => (
+                        <div key={face} className={face}>
+                          {/* eslint-disable-next-line @next/next/no-img-element -- plain img keeps it framework-free */}
+                          <img src={src} alt="" data-count={side === 0 || undefined} />
+                        </div>
+                      ))}
+                    </div>
+                  ))}
+                </div>
               </div>
             </div>
           </div>
@@ -229,15 +240,25 @@ const CSS = `
   --start: 0.32;
   /* Every length in the ring comes from this. */
   --u: clamp(12rem, 29cqw, 62cqh);
-  --radius: calc(var(--u) * 2);
+  --radius: calc(var(--u) * 2.1);
   position: absolute;
   inset: 0;
 }
 @container (orientation: portrait) {
   .ring-intro-scene {
-    --u: max(16rem, 46cqw);
-    --start: 0.28;
+    --u: max(24rem, 46cqw);
+    /* Smaller still in a narrow box, so the whole ring fits across it. */
+    --start: min(0.22, tan(atan2(100cqw, 2300px)));
   }
+  /* Portraits fade out at the sides, where a narrow box would cut them off. */
+  .ring-intro-view {
+    mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+  }
+}
+
+.ring-intro-view {
+  position: absolute;
+  inset: 0;
 }
 
 /* Cards are dealt into a small tilted ring, then the ring grows past the camera.
@@ -279,13 +300,6 @@ const CSS = `
   /* Exactly a cubic ease-out. */
   animation: ring-intro-deal 0.82s var(--delay) cubic-bezier(0.333, 1, 0.667, 1) both;
 }
-/* Reaches halfway to the cards on either side, so the gaps slow the ring too.
-   6.5 is a full turn, 2 * pi, and a little over, as these are flat and the ring is round. */
-.ring-intro-card::before {
-  content: "";
-  position: absolute;
-  inset: 0 calc((var(--w) - var(--radius) * 6.5 / var(--count)) / 2);
-}
 .ring-intro-face {
   position: absolute;
   inset: 0;
@@ -309,11 +323,14 @@ const CSS = `
 /* Big at first, then it shrinks into its corner as the camera moves. */
 .ring-intro-name {
   --left: clamp(1rem, 4cqw, 3.5rem);
+  /* Long names get smaller letters, so they fit on one line. */
+  --size: min(clamp(4rem, 9cqw, 9.375rem), (100cqw - 2 * var(--left)) / (var(--letters) * 0.42));
+  /* tan(atan2()) divides one length by another: the size in the corner by the big one. */
+  --shrunk: tan(atan2(1.5rem, var(--size)));
   position: absolute;
   top: 3.2cqh;
   left: var(--left);
-  /* Long names get smaller letters, so they fit on one line. */
-  font: 400 min(clamp(4rem, 9cqw, 9.375rem), (100cqw - 2 * var(--left)) / (var(--letters) * 0.42)) / 1.1 "Instrument Serif", Georgia, serif;
+  font: 400 var(--size) / 1.2 "Instrument Serif", Georgia, serif;
   letter-spacing: -0.03em;
   white-space: pre;
   transform-origin: 0 0;
@@ -321,21 +338,12 @@ const CSS = `
   pointer-events: none;
 }
 .ring-intro[data-open] .ring-intro-name {
-  scale: 0.34;
+  scale: var(--shrunk);
 }
-@container (orientation: portrait) {
-  .ring-intro[data-open] .ring-intro-name {
-    scale: 0.55;
-  }
-}
-/* Each letter swings up out of its own slot. */
+/* Each letter swings up out of its own slot. Only the top and bottom clip, as the letters sit tight. */
 .ring-intro-slot {
   display: inline-block;
-  overflow: hidden;
-  vertical-align: bottom;
-  /* Room for letters that lean out of their box. */
-  padding: 0 0.05em;
-  margin: 0 -0.05em;
+  clip-path: inset(0 -0.2em);
 }
 .ring-intro-slot > span {
   display: inline-block;
@@ -346,10 +354,11 @@ const CSS = `
 .ring-intro-counter {
   position: absolute;
   right: 5cqw;
-  bottom: 4cqh;
+  bottom: clamp(1.25rem, 4cqw, 3rem);
   display: flex;
   flex-direction: column;
   align-items: flex-end;
+  font-weight: 500;
   pointer-events: none;
   transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -454,7 +463,8 @@ const CSS = `
 
 /* The name and the counter start at once; the cards wait for their pictures. */
 .ring-intro:not([data-ready]) :is(.ring-intro-ring, .ring-intro-card),
-.ring-intro:not([data-open]) :is(.ring-intro-stage, .ring-intro-dive) {
+.ring-intro:not([data-open]) :is(.ring-intro-stage, .ring-intro-dive),
+.ring-intro[data-away] * {
   animation-play-state: paused;
 }
 .ring-intro:not([data-open]) .ring-intro-face {
@@ -473,7 +483,7 @@ const CSS = `
     display: none;
   }
   .ring-intro .ring-intro-name {
-    scale: 0.34;
+    scale: var(--shrunk);
   }
   .ring-intro-tilt {
     transform: none;
