@@ -349,6 +349,7 @@ const blends: [string, string][] = ["Normal", "Add", "Screen", "Multiply", "Diff
 
 const center = "flex min-h-dvh w-full items-center justify-center p-6 sm:p-12";
 
+// Only components get a Playground: sections and landing pages show no props bar.
 export const previews: Record<string, ReactNode> = {
   "/component/banners/ascii-banner": (
     <div className={center}>
@@ -577,24 +578,15 @@ export const previews: Record<string, ReactNode> = {
     />
   ),
   "/section/process/process-line-about": (
-    <Playground
-      of={ProcessLineAbout}
-      props={{
-        name: "Luffy",
-        words: aboutWords,
-        role: "AI Engineer",
-        bio: "I design and build thoughtful digital products for startups and brands, working directly with clients from the first call to launch day, with clean code and careful attention to every detail.",
-        photo: "/sample/portrait/red/luffy-honcok2.png",
-        mark: "/demo/about/logo-white.svg",
-        socials: aboutSocials,
-        tools: TOOLS,
-      }}
-      controls={{
-        name: { type: "text" },
-        words: { type: "words" },
-        role: { type: "text" },
-        bio: { type: "text", wide: true },
-      }}
+    <ProcessLineAbout
+      name="Luffy"
+      words={aboutWords}
+      role="AI Engineer"
+      bio="I design and build thoughtful digital products for startups and brands, working directly with clients from the first call to launch day, with clean code and careful attention to every detail."
+      photo="/sample/portrait/red/luffy-honcok2.png"
+      mark="/demo/about/logo-white.svg"
+      socials={aboutSocials}
+      tools={TOOLS}
     />
   ),
   "/component/sections/project-showcase": (
