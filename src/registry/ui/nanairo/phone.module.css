@@ -1,0 +1,56 @@
+/* Every length is a share of the phone's width, so it can be any size. */
+.phone {
+  position: relative;
+  display: block;
+  container-type: inline-size;
+  aspect-ratio: 9 / 18.6;
+}
+.screen {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border: 3.2cqw solid #120d2b;
+  border-radius: 15cqw;
+  background: #120d2b;
+  box-shadow:
+    0 0 0 0.6cqw #4b4370,
+    0 14cqw 24cqw -8cqw rgb(29 21 71 / 0.55);
+}
+.clock {
+  position: absolute;
+  inset: 11cqw 0 auto;
+  z-index: 0;
+  display: grid;
+  justify-items: center;
+  color: #fff;
+  text-shadow: 0 0 6cqw rgb(18 13 43 / 0.35);
+  transition: color 0.5s;
+}
+/* A little shade behind a white clock, for busy or bright pictures. */
+.clock::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -11cqw 0 auto;
+  height: 75cqw;
+  background: linear-gradient(rgb(18 13 43 / 0.55), transparent);
+  transition: opacity 0.5s;
+}
+.dark::before {
+  opacity: 0;
+}
+.dark {
+  color: #1d1547;
+  text-shadow: none;
+}
+.day {
+  font-size: 5.6cqw;
+  font-weight: 600;
+}
+.time {
+  font-size: 25cqw;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}

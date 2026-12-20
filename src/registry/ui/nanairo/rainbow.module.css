@@ -1,0 +1,70 @@
+.rainbow {
+  --w: clamp(4.75rem, 13vw, 12.5rem);
+  --radius: clamp(9.5rem, 35vw, 34rem);
+  position: relative;
+  display: grid;
+  justify-items: center;
+  view-timeline: --rainbow;
+}
+.arc {
+  position: relative;
+  width: var(--w);
+  height: calc(var(--radius) + var(--w) * 1.1);
+}
+/* The cards stand on the rim of a circle whose centre is the foot of the arc. */
+.card {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  overflow: hidden;
+  width: var(--w);
+  aspect-ratio: 9 / 14;
+  border-radius: calc(var(--w) * 0.11);
+  box-shadow: 0 1.25rem 2.5rem -1rem rgb(29 21 71 / 0.5);
+  cursor: pointer;
+  transform-origin: 50% 100%;
+  transform: rotate(calc(var(--i) * 25deg))
+    translateY(calc(var(--w) * 0.7 - var(--radius) - var(--out) * var(--w) * 0.22));
+  transition: scale 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.card:hover {
+  scale: 1.04;
+}
+/* Positioned, so the cards never cover the button. */
+.words {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 1.75rem;
+  margin-top: calc(var(--radius) * -0.52);
+  text-align: center;
+}
+.words h2 {
+  max-width: 7em;
+}
+
+/* The fan opens as it scrolls in. Without scroll timelines it is simply open. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .card {
+      animation: fan linear both;
+      animation-timeline: --rainbow;
+      animation-range: entry 20% cover 48%;
+    }
+  }
+}
+@keyframes fan {
+  from {
+    transform: rotate(calc(var(--i) * 3deg)) translateY(0);
+  }
+}
+
+@media (max-width: 767px) {
+  .rainbow {
+    --w: 17vw;
+    --radius: 35vw;
+  }
+  .words {
+    margin-top: 1rem;
+  }
+}

@@ -1,0 +1,205 @@
+.week {
+  --step: 85svh;
+  --phone: min(21rem, 38svh);
+  position: relative;
+  height: calc(6 * var(--step) + 100svh);
+}
+.mark {
+  position: absolute;
+  top: calc(var(--i) * var(--step));
+  width: 1px;
+  height: 1px;
+}
+.stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.day {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--phone) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(2rem, 5vw, 6rem);
+  padding: 0 clamp(1.25rem, 5vw, 5rem) 3rem;
+  background: var(--color);
+  color: var(--ink);
+  clip-path: circle(0 at 50% 48%);
+  transition: clip-path 1.1s cubic-bezier(0.6, 0, 0.2, 1);
+}
+.day[data-shown] {
+  clip-path: circle(75vmax at 50% 48%);
+}
+
+.words {
+  display: grid;
+  gap: 1rem;
+  max-width: 26rem;
+  font-size: 1.125rem;
+  line-height: 1.55;
+}
+.words h3 {
+  font: 400 clamp(2.25rem, 4.1vw, 4.5rem) / 1 var(--font-display);
+  letter-spacing: -0.03em;
+}
+.sign {
+  font-weight: 600;
+}
+.words > * {
+  opacity: 0;
+  transform: translateY(3rem);
+  transition:
+    transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1),
+    opacity 0.5s;
+}
+.day[data-active] .words > * {
+  opacity: 1;
+  transform: none;
+  transition-delay: 0.15s;
+}
+.day[data-active] .words > :nth-child(2) {
+  transition-delay: 0.22s;
+}
+.day[data-active] .words > :nth-child(3) {
+  transition-delay: 0.29s;
+}
+
+.side {
+  grid-column: 3;
+  display: grid;
+  justify-items: end;
+  gap: 1.5rem;
+}
+/* Swings out from behind the phone. */
+.kanji {
+  font: 400 min(27vw, 62svh) / 1 var(--font-display);
+  transform: translateX(-40%) rotate(-24deg);
+  transition: transform 1.3s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.day[data-active] .kanji {
+  transform: none;
+}
+.thumbs {
+  display: flex;
+  gap: 0.75rem;
+}
+.thumb {
+  position: relative;
+  overflow: hidden;
+  width: clamp(3rem, 4.6vw, 4.5rem);
+  aspect-ratio: 9 / 16;
+  border-radius: 0.75rem;
+  cursor: pointer;
+  transition: translate 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.thumb:hover {
+  translate: 0 -0.5rem;
+}
+
+.holder {
+  position: absolute;
+  inset: 0 0 3rem;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+.phone {
+  width: var(--phone);
+}
+.reel {
+  position: absolute;
+  inset: 0;
+  transform: translateY(calc(var(--active) * -100%));
+  transition: transform 1.1s cubic-bezier(0.6, 0, 0.2, 1);
+}
+.frame {
+  position: relative;
+  display: block;
+  height: 100%;
+}
+
+.rail {
+  position: absolute;
+  bottom: 1.25rem;
+  left: 50%;
+  display: flex;
+  color: var(--ink);
+  translate: -50%;
+  transition: color 0.6s 0.2s;
+}
+.rail a {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  font: 400 1.375rem/1 var(--font-display);
+  transition:
+    background-color 0.4s,
+    color 0.4s,
+    scale 0.4s;
+}
+.rail a:hover {
+  scale: 1.25;
+}
+.rail a[aria-current] {
+  background: var(--ink);
+  color: var(--color);
+}
+.stage :focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+@media (max-width: 767px), (orientation: portrait) {
+  .week {
+    --phone: min(62vw, 25svh);
+  }
+  .day {
+    display: flex;
+    flex-direction: column;
+    align-items: start;
+    justify-content: end;
+    gap: 0.75rem;
+    padding-bottom: 5rem;
+  }
+  .words {
+    gap: 0.4rem;
+    max-width: none;
+    font-size: 1rem;
+    line-height: 1.4;
+  }
+  .words h3 {
+    font-size: min(11vw, 5rem);
+  }
+  .side {
+    display: contents;
+  }
+  .kanji {
+    order: -1;
+    font-size: min(27vw, 12svh);
+  }
+  .thumbs {
+    position: absolute;
+    top: 6svh;
+    right: 1.25rem;
+    flex-direction: column;
+  }
+  .thumb {
+    /* Five of them fit beside the phone. */
+    width: min(2.75rem, 5svh);
+  }
+  .holder {
+    inset: 5svh 0 auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .week * {
+    transition: none;
+  }
+}

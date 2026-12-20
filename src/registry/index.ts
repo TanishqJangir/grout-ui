@@ -21,7 +21,7 @@ import { clutch } from "./metadata/component/cards/clutch";
 import { arcWave } from "./metadata/component/3d/arc-wave";
 import { reelSlider } from "./metadata/component/3d/reel-slider";
 import { ringIntro } from "./metadata/component/3d/ring-intro";
-import { sky } from "./metadata/landing-page/immersive/sky";
+import { nanairo } from "./metadata/landing-page/immersive/nanairo";
 import type { ComponentDoc } from "./types";
 
 export { categories, categoryDescriptions, type Category } from "./categories";
@@ -55,7 +55,7 @@ export const registry: ComponentDoc[] = [
 export const sections: ComponentDoc[] = [processLineAbout];
 
 // Full landing pages, shown under /landing-page in the same order.
-export const landingPages: ComponentDoc[] = [sky];
+export const landingPages: ComponentDoc[] = [nanairo];
 
 export const allDocs = [...registry, ...sections, ...landingPages];
 

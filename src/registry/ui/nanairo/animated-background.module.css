@@ -1,0 +1,326 @@
+.root {
+  /* Size of the ring while the cards are dealt. */
+  --start: 0.32;
+  --mx: 0;
+  --my: 0;
+  /* Every length in the ring comes from this. */
+  --u: clamp(20rem, 29vw, 62vh);
+  --radius: calc(var(--u) * 2.1);
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: #a9b9ec;
+}
+
+.layer {
+  position: absolute;
+  inset: -4%;
+}
+
+.sky,
+.petalsBack,
+.petalsFront,
+.tilt,
+.clouds {
+  transition: transform 1.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+/* The nearer the layer, the further it moves against the pointer. */
+.sky {
+  transform: translate(calc(var(--mx) * -8px), calc(var(--my) * -5px));
+}
+.petalsBack {
+  transform: translate(calc(var(--mx) * -16px), calc(var(--my) * -10px));
+}
+.petalsFront {
+  transform: translate(calc(var(--mx) * -34px), calc(var(--my) * -20px));
+  animation: fade-in 0.8s both;
+}
+
+/* The intro: cards are dealt into a small tilted ring on a blank page, the sky shows through,
+   and the ring grows past the camera. Base styles are the end state, keyframes only say "from".
+   Everything from the dive on waits for data-open. */
+.veil {
+  position: absolute;
+  inset: 0;
+  background: #f3f3f1;
+  opacity: 0;
+  animation: fade-out 0.5s ease-in-out both;
+}
+
+/* The camera sits inside the ring, so cards swell as they come round to the edges. */
+.stage {
+  position: absolute;
+  top: 42%;
+  left: 50%;
+  animation: dip 1.75s both;
+}
+.dive,
+.tilt,
+.ring,
+.card {
+  transform-style: preserve-3d;
+}
+.dive {
+  /* perspective() here, not the property, so the whole dive runs on the compositor. */
+  transform: perspective(calc(var(--u) * 0.5));
+  animation: dive 1.75s cubic-bezier(0.5, 0, 0.1, 1) both;
+}
+.tilt {
+  transform: rotateX(calc(var(--my) * -1.5deg)) rotateY(calc(var(--mx) * 4deg));
+}
+.ring {
+  animation: spin 20s linear infinite;
+}
+.card {
+  --delay: calc(0.5s + var(--i) * 0.12s);
+  --w: calc(var(--u) * 0.7);
+  --h: calc(var(--u) * 1.24);
+  position: absolute;
+  width: var(--w);
+  height: var(--h);
+  margin: calc(var(--h) / -2) 0 0 calc(var(--w) / -2);
+  transform: rotateY(var(--angle)) translateZ(calc(var(--radius) * -1));
+  /* Exactly a cubic ease-out. */
+  animation: deal 0.82s var(--delay) cubic-bezier(0.333, 1, 0.667, 1) both;
+}
+.face {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: calc(var(--u) * 0.05);
+  backface-visibility: hidden;
+  /* The scene lets the mouse through, apart from the portraits. */
+  pointer-events: auto;
+  /* On the faces: opacity on the card would flatten its 3D. */
+  animation:
+    fade-in 0.33s var(--delay) linear both,
+    grow 1.75s cubic-bezier(0.5, 0, 0.1, 1) both;
+}
+.back {
+  transform: rotateY(180deg);
+}
+
+.counter {
+  position: absolute;
+  right: 5vw;
+  bottom: clamp(1.25rem, 4vw, 3rem);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  color: #111;
+  font-family: var(--font-geist-mono), monospace;
+  font-weight: 500;
+  transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.root[data-open] .counter {
+  opacity: 0;
+}
+.label {
+  margin-bottom: 0.25rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: pre;
+  opacity: 0.6;
+}
+.count {
+  display: flex;
+  align-items: flex-end;
+  font-size: clamp(4.5rem, 12vw, 11.25rem);
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+.mask {
+  overflow: hidden;
+}
+/* Comes up from below, and leaves through the top. */
+.odometer {
+  display: flex;
+  animation: count-up 0.9s 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+  transition: translate 0.5s cubic-bezier(0.6, 0, 0.8, 0.4);
+}
+.root[data-open] .odometer {
+  translate: 0 -100%;
+}
+.column {
+  height: 1.1em;
+  margin-right: -0.09em;
+  overflow: hidden;
+}
+.column:last-child {
+  margin-right: 0;
+}
+.column > span {
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.percent {
+  margin: 0 0 0.75em 0.6em;
+  font-size: 0.22em;
+}
+
+.clouds {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: max(116vw, 60rem);
+  transform: translate(calc(-50% + var(--mx) * -26px), calc(30% + var(--my) * -12px));
+}
+.cloudsSway {
+  animation:
+    rise 1.8s cubic-bezier(0.2, 0.7, 0.2, 1) both,
+    sway 26s ease-in-out infinite alternate;
+}
+
+@media (orientation: portrait) {
+  .root {
+    --u: max(24rem, 46vw);
+    --start: 0.22;
+  }
+  .clouds {
+    width: max(150vw, 84rem);
+  }
+}
+/* Small phones: up a little, clear of the headline. */
+@media (orientation: portrait) and (max-height: 640px) {
+  .stage {
+    top: 36%;
+  }
+}
+/* Phones on their side: a smaller ring, in the upper half. */
+@media (orientation: landscape) and (max-height: 560px) {
+  .root {
+    --u: 62vh;
+  }
+  .stage {
+    top: 34%;
+  }
+}
+
+.petal {
+  position: absolute;
+  top: 0;
+  aspect-ratio: 3 / 2;
+  border-radius: 80% 0;
+  background: #ef3b2d;
+  animation: drift linear infinite;
+}
+.petal:nth-child(even) {
+  background: #ffc81a;
+}
+
+@keyframes spin {
+  to {
+    transform: rotateY(360deg);
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes fade-out {
+  from {
+    opacity: 1;
+  }
+}
+@keyframes count-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes deal {
+  from {
+    /* A hair inside the card before it, so it comes out from behind. */
+    transform: rotateY(-180deg) translateZ(calc(var(--radius) * (var(--i) * 0.0033 - 1)));
+  }
+}
+@keyframes grow {
+  from {
+    scale: 0.885;
+  }
+}
+/* The ring sinks a little as the camera flies in. */
+@keyframes dip {
+  from {
+    transform: none;
+    animation-timing-function: cubic-bezier(0.5, 0, 0.5, 1);
+  }
+  35% {
+    transform: translateY(5vh);
+    animation-timing-function: cubic-bezier(0.4, 0, 0.1, 1);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes dive {
+  from {
+    transform: perspective(calc(var(--u) * 4.35 * var(--start))) rotateZ(-20deg) rotateX(-22deg)
+      scale3d(var(--start), var(--start), var(--start));
+  }
+  to {
+    transform: perspective(calc(var(--u) * 0.5)) rotateZ(0deg) rotateX(0deg) scale3d(1, 1, 1);
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(60%);
+  }
+}
+/* `translate`, so it adds to the entrance's `transform`. */
+@keyframes sway {
+  from {
+    translate: -1.2% 0;
+  }
+  to {
+    translate: 1.2% 1.5%;
+  }
+}
+@keyframes drift {
+  from {
+    transform: translate(-12vw, -10vh) rotate(0deg) rotateX(0deg);
+  }
+  50% {
+    transform: translate(6vw, 50vh) rotate(200deg) rotateX(260deg);
+  }
+  to {
+    transform: translate(16vw, 112vh) rotate(420deg) rotateX(540deg);
+  }
+}
+
+/* The counter starts at once; the cards wait for their pictures, and the rest for the dive. */
+.root:not([data-ready]) :is(.ring, .card),
+.root:not([data-open]) :is(.veil, .stage, .dive, .petalsFront, .cloudsSway),
+.root[data-away] * {
+  animation-play-state: paused;
+}
+.root:not([data-open]) .face {
+  animation-play-state: running, paused;
+}
+.root:not([data-ready]) .face {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root * {
+    animation: none;
+    transition: none;
+  }
+  .sky,
+  .tilt {
+    transform: none;
+  }
+  .clouds {
+    transform: translate(-50%, 30%);
+  }
+  .counter,
+  .petalsBack,
+  .petalsFront {
+    display: none;
+  }
+}

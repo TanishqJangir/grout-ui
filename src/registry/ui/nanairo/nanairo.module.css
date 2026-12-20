@@ -1,0 +1,500 @@
+.page {
+  --font-display: "Dela Gothic One";
+  --ink: #1d1547;
+  --cream: #fff4ea;
+  --haze: #f6dfe0;
+  --high: #679adc;
+  --gutter: clamp(1.25rem, 5vw, 5rem);
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  /* The cloud picture is 2200 by 820. */
+  --bank: max(116vw, 60rem);
+  --bank-height: calc(var(--bank) * 0.3727);
+  /* How much of the bank hides below the fold at first. */
+  --wait: 0.6;
+  overflow-x: clip;
+  background: var(--haze);
+  color: var(--ink);
+}
+/* :where() lets the sections set their own heading styles. */
+:where(.page) h2 {
+  font: 400 clamp(2.25rem, 5.4vw, 5rem) / 1.05 var(--font-display);
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+:where(.page) :focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.button {
+  padding: 1.1rem 2rem;
+  border-radius: 99rem;
+  background: var(--ink);
+  color: var(--cream);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: scale 0.25s var(--ease);
+}
+.button:hover {
+  scale: 1.05;
+}
+.button:active {
+  scale: 0.97;
+}
+
+/* Hero */
+.opening {
+  position: relative;
+}
+.hero {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+}
+.scene {
+  position: absolute;
+  inset: 0;
+}
+.bar {
+  position: absolute;
+  inset: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.5rem var(--gutter);
+  font-weight: 600;
+}
+/* Stands huge in the corner while the cards are dealt, then shrinks into the menu as the camera dives. */
+.brand {
+  --size: 1.5rem;
+  font: 400 var(--size) / 1.2 var(--font-display);
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+  transform-origin: 0 0;
+  animation: settle 1.3s cubic-bezier(0.65, 0, 0.35, 1) both;
+}
+/* Each letter swings up out of its own slot. Only the top and bottom clip, as the letters sit tight. */
+.brand > span {
+  display: inline-block;
+  clip-path: inset(0 -0.2em);
+}
+.brand > span > span {
+  display: inline-block;
+  transform-origin: 0 100%;
+  animation: swing 1s calc(0.1s + var(--i) * 0.08s) cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes settle {
+  from {
+    /* tan(atan2()) divides one length by another: the big size by the menu size. */
+    transform: translate(calc(4vw - var(--gutter)), calc(3.2svh - 1.85rem))
+      scale(tan(atan2(clamp(4rem, 9vw, 9.375rem), var(--size))));
+  }
+}
+@keyframes swing {
+  from {
+    transform: translateY(105%) rotate(8deg);
+  }
+}
+.bar nav {
+  display: flex;
+  gap: clamp(1rem, 2.5vw, 2.25rem);
+}
+.bar nav a,
+.ending footer a {
+  padding-block: 0.5rem;
+  text-underline-offset: 0.35em;
+}
+.bar nav a:hover,
+.ending footer a:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+}
+.pitch {
+  position: absolute;
+  /* The second value keeps the button on screen when the window is short. */
+  inset: min(57svh, 100svh - 19.5rem) var(--gutter) auto;
+  display: grid;
+  justify-items: center;
+  gap: 1.1rem;
+  text-align: center;
+}
+.pitch h1 {
+  max-width: 10em;
+  font: 400 clamp(2.5rem, min(5.6vw, 10svh), 5.75rem) / 1 var(--font-display);
+  letter-spacing: -0.035em;
+}
+.pitch p {
+  max-width: 27rem;
+  font-size: 1.125rem;
+  font-weight: 500;
+  line-height: 1.45;
+  text-wrap: balance;
+}
+/* Arrives as the camera lands. */
+.enter {
+  animation: enter 0.9s 1.2s var(--ease) both;
+}
+.pitch .enter:nth-child(2) {
+  animation-delay: 1.3s;
+}
+.pitch .enter:nth-child(3) {
+  animation-delay: 1.4s;
+}
+/* All of it waits for the dive. */
+.opening:not(:has([data-open])) :is(.enter, .brand, .front) {
+  animation-play-state: paused;
+}
+@keyframes enter {
+  from {
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(1rem);
+  }
+}
+
+/* Statement. Its clouds wait just below the fold, then roll up over the hero. */
+.statement {
+  position: relative;
+  margin-top: calc(var(--bank-height) * var(--wait));
+  padding: 12svh var(--gutter) 34svh;
+  /* Ends on Monday's grey. */
+  background: linear-gradient(var(--haze) 55%, #dcdce4);
+  view-timeline: --statement;
+}
+.front {
+  position: absolute;
+  bottom: calc(100% - var(--bank-height) * 0.22);
+  left: 50%;
+  width: var(--bank);
+  max-width: none;
+  height: auto;
+  translate: -50%;
+  mask-image: linear-gradient(#000 80%, transparent);
+  pointer-events: none;
+  /* Its tops show above the fold, so they rise with the hero's own clouds. */
+  animation: rise 1.8s var(--ease) both;
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(60%);
+  }
+}
+.statement p {
+  position: relative;
+  max-width: 19em;
+  margin-inline: auto;
+  font: 400 clamp(1.75rem, 4.3vw, 4.25rem) / 1.22 var(--font-display);
+  letter-spacing: -0.025em;
+}
+
+/* Wall. Opens on Sunday's pink, where the week left off. */
+.wall {
+  --shift: 0rem;
+  padding: 16svh var(--gutter) 18svh;
+  background: linear-gradient(#f3b6c1, var(--haze) 30%);
+  text-align: center;
+  view-timeline: --wall;
+}
+.wall > p {
+  margin-top: 1rem;
+  font-size: 1.125rem;
+}
+.wall ul {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: clamp(0.75rem, 1.6vw, 1.5rem);
+  max-width: 88rem;
+  margin: clamp(5rem, 9vw, 9rem) auto 0;
+}
+.wall li {
+  display: grid;
+  gap: 0.6rem;
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+.tile {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  aspect-ratio: 9 / 16;
+  border-radius: clamp(0.75rem, 1.4vw, 1.25rem);
+  cursor: pointer;
+}
+.tile img {
+  transition: scale 0.7s var(--ease);
+}
+.tile:hover img {
+  scale: 1.07;
+}
+
+/* Set up. Climbs to the blue at the top of the last sky. */
+.setup {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: clamp(2rem, 8vw, 9rem);
+  padding: 10svh max(var(--gutter), (100% - 80rem) / 2) 24svh;
+  background: linear-gradient(var(--haze), #cbc6e6 55%, var(--high));
+}
+.guides {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(1.5rem, 4vw, 4rem);
+  margin-top: clamp(2rem, 4vw, 3.5rem);
+}
+.guides h3 {
+  margin-bottom: 1rem;
+  font: 400 1.5rem/1.2 var(--font-display);
+}
+.guides ol {
+  display: grid;
+  gap: 0.9rem;
+  padding-left: 1.4em;
+  font-size: 1.0625rem;
+  line-height: 1.5;
+  list-style: decimal;
+}
+.guides li::marker {
+  font-weight: 700;
+}
+.phone {
+  width: clamp(14rem, 22vw, 19rem);
+  rotate: 7deg;
+}
+.reel {
+  position: absolute;
+  inset: 0;
+  animation: week 17.5s cubic-bezier(0.7, 0, 0.2, 1) infinite;
+}
+.reel > span {
+  position: relative;
+  display: block;
+  height: 100%;
+}
+/* Each picture rests, then the next one slides up. */
+@keyframes week {
+  0%,
+  10% {
+    transform: none;
+  }
+  14.28%,
+  24.28% {
+    transform: translateY(-100%);
+  }
+  28.57%,
+  38.57% {
+    transform: translateY(-200%);
+  }
+  42.85%,
+  52.85% {
+    transform: translateY(-300%);
+  }
+  57.14%,
+  67.14% {
+    transform: translateY(-400%);
+  }
+  71.42%,
+  81.42% {
+    transform: translateY(-500%);
+  }
+  85.71%,
+  95.71% {
+    transform: translateY(-600%);
+  }
+  100% {
+    transform: translateY(-700%);
+  }
+}
+
+/* Ending */
+.ending {
+  position: relative;
+  isolation: isolate;
+  padding-top: 8svh;
+  background: var(--high);
+}
+.dusk {
+  z-index: -2;
+  object-fit: cover;
+  mask-image: linear-gradient(transparent, #000 30%);
+}
+.bank {
+  position: relative;
+  z-index: -1;
+  left: 50%;
+  width: var(--bank);
+  max-width: none;
+  height: auto;
+  margin-top: calc(var(--bank-height) * -0.5);
+  translate: -50%;
+}
+.ending footer {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem 2rem;
+  padding: 1.75rem var(--gutter);
+  font-weight: 600;
+}
+
+@media (max-width: 767px) {
+  .page {
+    --bank: 84rem;
+    --wait: 0.38;
+  }
+  .pitch {
+    top: 52svh;
+  }
+  .pitch h1 {
+    font-size: 12vw;
+  }
+  .bar nav {
+    gap: 0.75rem;
+    font-size: 0.8125rem;
+  }
+  .brand {
+    --size: 1.25rem;
+  }
+  .wall ul {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .wall li {
+    font-size: 0.8125rem;
+  }
+  .setup {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    padding-bottom: 12svh;
+  }
+  .guides {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 359px) {
+  .bar nav {
+    gap: 0.5rem;
+    font-size: 0.75rem;
+  }
+}
+
+/* Phones on their side: the headline on one line, below the ring. */
+@media (orientation: landscape) and (max-height: 560px) {
+  /* The portraits reach up to the menu here, so some sky stands between them. */
+  .bar {
+    isolation: isolate;
+  }
+  .bar::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0 0 -1.5rem;
+    background: linear-gradient(var(--high) 45%, transparent);
+    animation: enter 0.9s 1.2s var(--ease) both;
+  }
+  .opening:not(:has([data-open])) .bar::before {
+    animation-play-state: paused;
+  }
+  .pitch {
+    top: 54svh;
+    gap: 0.7rem;
+  }
+  .pitch h1 {
+    max-width: none;
+    font-size: clamp(2rem, 10svh, 2.75rem);
+  }
+  .pitch p {
+    max-width: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :global(html):has(.page) {
+    scroll-behavior: smooth;
+    /* Keeps the page from shifting when the scrollbar comes back. */
+    scrollbar-gutter: stable;
+  }
+  /* No scrolling until the intro has played. */
+  :global(html):has(.page):not(:has([data-landed])) {
+    overflow: hidden;
+  }
+
+  @supports (animation-timeline: view()) {
+    /* The camera flies on into the ring as the clouds close over it. */
+    .scene {
+      animation: fly linear both;
+      animation-timeline: scroll();
+      animation-range: 0 130svh;
+    }
+    /* Words light up one after the other. */
+    .statement p span {
+      --from: calc(28% + var(--i) / var(--count) * 34%);
+      animation: light linear both;
+      animation-timeline: --statement;
+      animation-range: cover var(--from) cover calc(var(--from) + 5%);
+    }
+    /* Neighbouring columns pass each other. */
+    .wall li {
+      animation: pass linear both;
+      animation-timeline: --wall;
+    }
+    .wall li:nth-child(5n + 1),
+    .wall li:nth-child(5n) {
+      --shift: 7rem;
+    }
+    .wall li:nth-child(5n + 2),
+    .wall li:nth-child(5n + 4) {
+      --shift: -4rem;
+    }
+    .wall li:nth-child(5n + 3) {
+      --shift: 2rem;
+    }
+    @media (max-width: 767px) {
+      .wall li:nth-child(n) {
+        --shift: 2.5rem;
+      }
+      .wall li:nth-child(3n + 2) {
+        --shift: -2.5rem;
+      }
+    }
+  }
+}
+@keyframes fly {
+  to {
+    transform: scale(1.35);
+  }
+}
+@keyframes light {
+  from {
+    opacity: 0.16;
+  }
+}
+@keyframes pass {
+  from {
+    transform: translateY(var(--shift));
+  }
+  to {
+    transform: translateY(calc(var(--shift) * -1));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .enter,
+  .front,
+  .brand,
+  .brand > span > span,
+  .reel,
+  .bar::before {
+    animation: none;
+  }
+  .button,
+  .tile img {
+    transition: none;
+  }
+}
