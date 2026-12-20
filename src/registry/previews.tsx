@@ -17,6 +17,7 @@ import { ArcWave } from "./ui/arc-wave";
 import { ReelSlider, type Reel } from "./ui/reel-slider";
 import { RingIntro } from "./ui/ring-intro";
 import { SkyLanding, type SkyPicture, type SkyRoom } from "./ui/sky-landing";
+import { PetalsDemo } from "./petals-demo";
 import { arcWaveTeam } from "./arc-wave-team";
 import { allDocs } from "@/registry";
 
@@ -396,6 +397,7 @@ export const previews: Record<string, ReactNode> = {
       <ReelSlider reels={reels} label="Ten anime portraits" />
     </div>
   ),
+  petals: <PetalsDemo />,
   "ring-intro": (
     <div className="h-dvh">
       <RingIntro images={introImages} name="Tanishq Jangir" />

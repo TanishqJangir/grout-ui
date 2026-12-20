@@ -16,6 +16,7 @@ import { stretchableIdCard } from "./metadata/stretchable-id-card";
 import { projectStack } from "./metadata/project-stack";
 import { pricingCards } from "./metadata/pricing-cards";
 import { globeOrb } from "./metadata/globe-orb";
+import { petals } from "./metadata/petals";
 import { clutch } from "./metadata/clutch";
 import { arcWave } from "./metadata/arc-wave";
 import { reelSlider } from "./metadata/reel-slider";
@@ -36,6 +37,7 @@ export const registry: ComponentDoc[] = [
   asciiFlowTrail,
   asciiCard,
   globeOrb,
+  petals,
   clutch,
   cardOrbit,
   stretchableIdCard,

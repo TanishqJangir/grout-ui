@@ -104,9 +104,9 @@ try {
       await send("Page.navigate", { url });
       while (!(await evaluate(`location.href === ${JSON.stringify(url)} && document.readyState === "complete"`)))
         await sleep(100);
-      // The preview's own theme button and the dev overlay are not the component.
+      // The preview's own buttons and the dev overlay are not the component.
       await evaluate(
-        `document.head.insertAdjacentHTML("beforeend", "<style>nextjs-portal,button[aria-label^='Switch to']{display:none!important}</style>")`,
+        `document.head.insertAdjacentHTML("beforeend", "<style>nextjs-portal,button[aria-label^='Switch to'],[data-preview-controls]{display:none!important}</style>")`,
       );
       if (scroll) await evaluate(`scrollTo(0, ${scroll})`);
       await sleep(settle);

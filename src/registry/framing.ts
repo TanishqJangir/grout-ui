@@ -24,6 +24,7 @@ const framing: Record<string, Framing> = {
   "ascii-clouds": { page: 640 },
   clutch: { zoom: 1.15, x: 60 },
   "globe-orb": { zoom: 5.5 },
+  petals: { page: 480 },
   "card-orbit": { zoom: 3 },
   "stretchable-id-card": { zoom: 1.25, y: 60 },
   "pricing-cards": { page: 1040 },
