@@ -8,7 +8,7 @@ import { GitHubLink, SiteNav } from "@/components/ui/site-nav";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { useWorkspaceState, WorkspaceContext } from "@/features/component-library/workspace-context";
 import { Search } from "./search";
-import { CollapsedRail, Sidebar } from "./sidebar";
+import { Sidebar } from "./sidebar";
 
 export function Shell({
   version,
@@ -62,21 +62,23 @@ export function Shell({
             type="button"
             onClick={() => state.setSearchOpen(true)}
             aria-label="Search components"
-            className="ml-auto flex size-9 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground lg:hidden"
+            // The sidebar has its own search while it is open.
+            className={`ml-auto flex size-9 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground ${
+              state.navCollapsed ? "" : "lg:hidden"
+            }`}
           >
             <Icon name="search" className="size-4" />
           </button>
-          <div className="flex items-center gap-1 lg:ml-auto">
+          <div className={`flex items-center gap-1 ${state.navCollapsed ? "" : "lg:ml-auto"}`}>
             <GitHubLink />
             <ThemeToggle />
           </div>
         </header>
         <div className="flex min-h-0 flex-1">
-          {/* Both layers stay mounted: the full sidebar keeps its width and is
-              clipped, so its text never reflows while the rail fades in over it. */}
+          {/* The sidebar keeps its width and is clipped, so its text never reflows while it closes. */}
           <aside
-            className={`relative hidden shrink-0 overflow-hidden border-r border-border bg-surface transition-[width] duration-300 ease-snappy lg:block ${
-              state.navCollapsed ? "w-14" : "w-[248px]"
+            className={`relative hidden shrink-0 overflow-hidden border-border bg-surface transition-[width] duration-300 ease-snappy lg:block ${
+              state.navCollapsed ? "w-0" : "w-[248px] border-r"
             }`}
           >
             <div
@@ -86,14 +88,6 @@ export function Shell({
               }`}
             >
               <Sidebar version={version} />
-            </div>
-            <div
-              inert={!state.navCollapsed}
-              className={`absolute inset-y-0 left-0 w-14 transition-opacity duration-200 ${
-                state.navCollapsed ? "opacity-100 delay-100" : "pointer-events-none opacity-0"
-              }`}
-            >
-              <CollapsedRail />
             </div>
           </aside>
 

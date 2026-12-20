@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { siteConfig } from "@/lib/site";
 
 const links = [
+  { href: "/", label: "Home" },
   { href: "/component", label: "Components" },
   { href: "/section", label: "Sections" },
   { href: "/landing-page", label: "Landing pages" },

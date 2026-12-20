@@ -20,7 +20,7 @@ export function Header({ version }: { version: string }) {
           v{version}
         </span>
 
-        <SiteNav className="ml-4 hidden md:flex" />
+        <SiteNav className="ml-4 hidden md:flex md:max-lg:ml-0" />
 
         <div className="ml-auto flex items-center gap-1">
           <GitHubLink />

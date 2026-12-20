@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { IconButton } from "@/components/ui/icon-button";
-import { Icon, Logo, type IconName } from "@/components/ui/icons";
+import { Icon, Logo } from "@/components/ui/icons";
 import { SiteNav } from "@/components/ui/site-nav";
 import { componentHref, library, libraryOf, type LibraryGroup } from "@/registry";
 import { useIsMac, useWorkspace } from "@/features/component-library/workspace-context";
@@ -153,81 +153,6 @@ export function Sidebar({ version, onClose }: { version: string; onClose?: () =>
           );
         })}
       </nav>
-
-      <div className="flex h-12 shrink-0 items-center gap-1 border-t border-border px-3">
-        <Link
-          href="/"
-          className="flex h-8 items-center gap-2 rounded-md px-2 text-[13px] text-muted-foreground transition-colors hover:bg-accent/60 hover:text-foreground"
-        >
-          <Icon name="home" />
-          Home
-        </Link>
-      </div>
     </div>
-  );
-}
-
-// Tooltips here are fixed to the viewport: the rail clips its overflow while it
-// animates, and a fixed box is the one thing that escapes that clip.
-function useRailTip(label: string) {
-  const [at, setAt] = useState<{ x: number; y: number } | null>(null);
-  const show = (event: { currentTarget: HTMLElement }) => {
-    const box = event.currentTarget.getBoundingClientRect();
-    setAt({ x: box.right + 10, y: box.top + box.height / 2 });
-  };
-  const hide = () => setAt(null);
-  return {
-    handlers: { onMouseEnter: show, onFocus: show, onMouseLeave: hide, onBlur: hide },
-    tip: at && (
-      <span
-        aria-hidden
-        style={{ left: at.x, top: at.y }}
-        className="pointer-events-none fixed z-50 -translate-y-1/2 rounded-md bg-primary px-2 py-1 text-[11px] font-medium whitespace-nowrap text-primary-foreground shadow-sm transition-[opacity,translate] delay-150 duration-150 starting:-translate-x-1 starting:opacity-0"
-      >
-        {label}
-      </span>
-    ),
-  };
-}
-
-const railItem =
-  "flex size-9 items-center justify-center rounded-lg text-muted-foreground transition-colors duration-150 hover:bg-accent/60 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-foreground/40";
-
-// Only the controls, never an entry per component: a closed sidebar looks the
-// same however large the library gets.
-export function CollapsedRail() {
-  const { setSearchOpen, setNavCollapsed } = useWorkspace();
-  const isMac = useIsMac();
-  const mod = isMac ? "⌘" : "Ctrl ";
-  const home = useRailTip("Home");
-
-  return (
-    <div className="flex h-full flex-col items-center">
-      <div className="flex h-14 shrink-0 items-center">
-        <RailButton
-          icon="panelLeftOpen"
-          label={`Expand sidebar · ${mod}B`}
-          shortcut={isMac ? "Meta+B" : "Control+B"}
-          onClick={() => setNavCollapsed(false)}
-        />
-      </div>
-      <RailButton icon="search" label={`Search · ${mod}K`} onClick={() => setSearchOpen(true)} />
-      <div className="mt-auto flex h-12 shrink-0 items-center border-t border-border">
-        <Link href="/" aria-label="Home" className={railItem} {...home.handlers}>
-          <Icon name="home" className="size-4" />
-          {home.tip}
-        </Link>
-      </div>
-    </div>
-  );
-}
-
-function RailButton({ icon, label, onClick, shortcut }: { icon: IconName; label: string; onClick: () => void; shortcut?: string }) {
-  const { handlers, tip } = useRailTip(label);
-  return (
-    <button type="button" aria-label={label} aria-keyshortcuts={shortcut} onClick={onClick} className={railItem} {...handlers}>
-      <Icon name={icon} className="size-4" />
-      {tip}
-    </button>
   );
 }
