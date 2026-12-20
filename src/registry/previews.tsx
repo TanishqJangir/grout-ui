@@ -20,10 +20,10 @@ import { SkyLanding, type SkyPicture, type SkyRoom } from "./ui/sky-landing";
 import { Playground, type Control } from "./playground";
 import { PetalsDemo } from "./petals-demo";
 import { arcWaveTeam } from "./arc-wave-team";
-import { allDocs } from "@/registry";
+import { allDocs, componentHref } from "@/registry";
 
-// The live demo of each component, rendered alone by /preview/[slug] inside the
-// docs iframe and the homepage tiles. Kept apart from the metadata so only the
+// The live demo of each component, by its URL, rendered alone under /preview
+// inside the docs iframe and the homepage tiles. Kept apart from the metadata so only the
 // preview route imports the components themselves.
 
 // Made-up projects with real-sounding details, for the preview only. The
@@ -350,7 +350,7 @@ const blends: [string, string][] = ["Normal", "Add", "Screen", "Multiply", "Diff
 const center = "flex min-h-dvh w-full items-center justify-center p-6 sm:p-12";
 
 export const previews: Record<string, ReactNode> = {
-  "ascii-banner": (
+  "/component/banners/ascii-banner": (
     <div className={center}>
       <div className="w-full max-w-3xl">
         <Playground
@@ -361,12 +361,12 @@ export const previews: Record<string, ReactNode> = {
       </div>
     </div>
   ),
-  "ascii-clouds": (
+  "/component/backgrounds/ascii-clouds": (
     <div className={center}>
       <AsciiClouds className="h-56 max-w-4xl rounded-xl sm:h-72" />
     </div>
   ),
-  "ascii-flow-trail": (
+  "/component/effects/ascii-flow-trail": (
     <Playground
       of={AsciiFlowTrail}
       props={{ className: "h-dvh! cursor-crosshair" }}
@@ -395,7 +395,7 @@ export const previews: Record<string, ReactNode> = {
       }}
     />
   ),
-  "ascii-card": (
+  "/component/cards/ascii-card": (
     <div className={center}>
       <Playground
         of={AsciiCard}
@@ -426,12 +426,12 @@ export const previews: Record<string, ReactNode> = {
   // href="#" keeps a click inside the preview.
   // The orb pins itself bottom-left at 9 units wide; the wrapper makes it 14 and moves it to
   // the middle without touching its code (it measures itself, so the shader follows).
-  "globe-orb": (
+  "/component/elements/globe-orb": (
     <div className="min-h-dvh w-full [&>button]:bottom-[calc(50%-7*var(--r))] [&>button]:left-[calc(50%-7*var(--r))] [&>button]:w-[calc(14*var(--r))]">
       <GlobeOrb href="#" />
     </div>
   ),
-  clutch: (
+  "/component/cards/clutch": (
     <div className="h-dvh">
       <Playground
         of={Clutch}
@@ -440,7 +440,7 @@ export const previews: Record<string, ReactNode> = {
       />
     </div>
   ),
-  "arc-wave": (
+  "/component/3d/arc-wave": (
     <div className="h-dvh">
       <Playground
         of={ArcWave}
@@ -449,7 +449,7 @@ export const previews: Record<string, ReactNode> = {
       />
     </div>
   ),
-  "reel-slider": (
+  "/component/3d/reel-slider": (
     <div className="h-dvh">
       <Playground
         of={ReelSlider}
@@ -458,8 +458,8 @@ export const previews: Record<string, ReactNode> = {
       />
     </div>
   ),
-  petals: <PetalsDemo />,
-  "ring-intro": (
+  "/component/elements/petals": <PetalsDemo />,
+  "/component/3d/ring-intro": (
     <div className="h-dvh">
       <Playground
         of={RingIntro}
@@ -468,7 +468,7 @@ export const previews: Record<string, ReactNode> = {
       />
     </div>
   ),
-  sky: (
+  "/landing-page/immersive/sky": (
     <SkyLanding
       portraits={skyPortraits}
       rooms={skyRooms}
@@ -477,7 +477,7 @@ export const previews: Record<string, ReactNode> = {
       clouds="/demo/sky/clouds.webp"
     />
   ),
-  "card-orbit": (
+  "/component/elements/card-orbit": (
     <div className={center}>
       <Playground
         of={CardOrbit}
@@ -486,7 +486,7 @@ export const previews: Record<string, ReactNode> = {
       />
     </div>
   ),
-  "stretchable-id-card": (
+  "/component/cards/stretchable-id-card": (
     <div className="flex min-h-dvh w-full justify-center px-6">
       <Playground
         of={StretchableIdCard}
@@ -508,7 +508,7 @@ export const previews: Record<string, ReactNode> = {
   ),
   // No bottom padding: the deck ends in its own spacer, and padding below it
   // would stop the last card short of its place in a short frame.
-  "project-stack": (
+  "/component/sections/project-stack": (
     <div className="mx-auto w-full max-w-4xl px-4 pt-8 sm:px-8 sm:pt-12">
       <Playground
         of={ProjectStack}
@@ -521,7 +521,7 @@ export const previews: Record<string, ReactNode> = {
       />
     </div>
   ),
-  "unfolding-ring": (
+  "/component/sections/unfolding-ring": (
     <Playground
       of={UnfoldingRing}
       props={{
@@ -563,7 +563,7 @@ export const previews: Record<string, ReactNode> = {
       }}
     />
   ),
-  "process-line-about": (
+  "/section/process/process-line-about": (
     <Playground
       of={ProcessLineAbout}
       props={{
@@ -584,7 +584,7 @@ export const previews: Record<string, ReactNode> = {
       }}
     />
   ),
-  "project-showcase": (
+  "/component/sections/project-showcase": (
     <div className="mx-auto w-full max-w-4xl px-4 py-8 sm:px-8 sm:py-16">
       <Playground
         of={ProjectShowcase}
@@ -596,15 +596,20 @@ export const previews: Record<string, ReactNode> = {
       />
     </div>
   ),
-  "pricing-cards": (
+  "/component/cards/pricing-cards": (
     <div className="mx-auto w-full max-w-7xl px-5 py-16 sm:px-8 sm:py-24">
       <PricingCards plans={pricingPlans} />
     </div>
   ),
 };
 
-// A component without a demo, or a demo without a component, fails the build.
-const missing = allDocs.filter((doc) => !(doc.slug in previews)).map((doc) => doc.slug);
-const stale = Object.keys(previews).filter((slug) => !allDocs.some((doc) => doc.slug === slug));
-if (missing.length || stale.length)
-  throw new Error(`Previews out of sync. Missing: ${missing.join(", ") || "none"}. Not in registry: ${stale.join(", ") || "none"}.`);
+// A component without a demo, a demo without a component, or a name used twice in
+// one category fails the build.
+const hrefs = allDocs.map(componentHref);
+const missing = hrefs.filter((href) => !(href in previews));
+const stale = Object.keys(previews).filter((href) => !hrefs.includes(href));
+const repeated = hrefs.filter((href, index) => hrefs.indexOf(href) !== index);
+if (missing.length || stale.length || repeated.length)
+  throw new Error(
+    `Previews out of sync. Missing: ${missing.join(", ") || "none"}. Not in registry: ${stale.join(", ") || "none"}. Used twice: ${repeated.join(", ") || "none"}.`,
+  );

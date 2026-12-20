@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { componentHref, getComponentDoc, groupOf, kindOf, library, type ComponentDoc, type LibraryKind } from "@/registry";
+import { componentHref, getComponentDoc, groupOf, library, type ComponentDoc, type LibraryKind } from "@/registry";
 import { documentedProps, readComponentSources } from "@/features/component-library/lib/component-source";
 import { Installation } from "./documentation/installation";
 import { Overview } from "./documentation/overview";
@@ -11,23 +11,23 @@ export async function ComponentDocView({
   params,
   kind = "component",
 }: {
-  params: Promise<{ slug: string }>;
+  params: Promise<{ category: string; slug: string }>;
   kind?: LibraryKind;
 }) {
-  const { slug } = await params;
-  const doc = getComponentDoc(slug);
-  // Each doc is only served under its own library: a section under /section, and so on.
-  if (!doc || kindOf(doc) !== kind) notFound();
+  const { category, slug } = await params;
+  const lib = library(kind);
+  const doc = getComponentDoc(`${lib.href}/${category}/${slug}`);
+  if (!doc) notFound();
 
   const sources = readComponentSources(doc);
-  const list = library(kind).items;
+  const list = lib.items;
   const index = list.indexOf(doc);
   const link = (other?: ComponentDoc) => other && { name: other.name, href: componentHref(other) };
 
   return (
     <Workspace
       doc={{
-        slug: doc.slug,
+        href: componentHref(doc),
         name: doc.name,
         category: { name: doc.category, href: groupOf(doc).href },
         description: doc.description,

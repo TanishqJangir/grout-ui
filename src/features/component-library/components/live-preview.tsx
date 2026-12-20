@@ -12,12 +12,10 @@ import { useNight } from "@/registry/ui/ascii-clouds";
 // the card, so a gallery of any size runs one at a time. Touch keeps the still:
 // a swipe should scroll the page, not drag the component.
 export function LivePreview({
-  slug,
   name,
   href,
   children,
 }: {
-  slug: string;
   name: string;
   href: string;
   children: ReactNode;
@@ -45,16 +43,16 @@ export function LivePreview({
       {children}
       {/* This box covers the card's own link, so it carries one for the mouse and touch. */}
       <Link href={href} tabIndex={-1} aria-hidden className="absolute inset-0" />
-      {live && <Frame slug={slug} name={name} href={href} />}
+      {live && <Frame name={name} href={href} />}
     </div>
   );
 }
 
-function Frame({ slug, name, href }: { slug: string; name: string; href: string }) {
+function Frame({ name, href }: { name: string; href: string }) {
   const { setSearchOpen } = useWorkspace();
   const router = useRouter();
-  const src = `/preview/${slug}`;
-  const { width, height, zoom, x, y, scroll } = framingOf(slug);
+  const src = `/preview${href}`;
+  const { width, height, zoom, x, y, scroll } = framingOf(href);
   const { ref, loaded, onLoad } = usePreviewFrame(src, { theme: useNight() ? "dark" : "light" }, (win) => {
     forwardSearchKey(win, () => setSearchOpen(true));
     win.scrollTo(0, scroll);

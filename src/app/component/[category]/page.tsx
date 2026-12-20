@@ -11,7 +11,7 @@ export function generateStaticParams() {
 
 export async function generateMetadata({
   params,
-}: PageProps<"/component/category/[category]">): Promise<Metadata> {
+}: PageProps<"/component/[category]">): Promise<Metadata> {
   const { category } = await params;
   const group = groups.find(({ slug }) => slug === category);
   if (!group) return {};
@@ -20,7 +20,7 @@ export async function generateMetadata({
 
 export default function ComponentCategoryPage({
   params,
-}: PageProps<"/component/category/[category]">) {
+}: PageProps<"/component/[category]">) {
   // The param is read inside Suspense so every category shares one prefetched shell.
   return (
     <Suspense fallback={<CategoryIndexSkeleton />}>

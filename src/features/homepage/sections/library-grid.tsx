@@ -8,7 +8,6 @@ import { usePreviewFrame } from "@/hooks/use-preview-frame";
 import { useNight } from "@/registry/ui/ascii-clouds";
 
 export type LibraryItem = {
-  slug: string;
   name: string;
   category: string;
   description: string;
@@ -66,7 +65,7 @@ export function LibraryGrid({ items, categories }: { items: LibraryItem[]; categ
 
       <ul className="grid grid-cols-1 gap-px bg-border lg:grid-cols-12">
         {shown.map((item, index) => (
-          <li key={item.slug} className={`bg-background ${span(index, shown.length)}`}>
+          <li key={item.href} className={`bg-background ${span(index, shown.length)}`}>
             <Tile item={item} index={items.indexOf(item)} />
           </li>
         ))}
@@ -81,11 +80,11 @@ function Tile({ item, index }: { item: LibraryItem; index: number }) {
   const night = useNight();
   const [themeOverride, setThemeOverride] = useState<"light" | "dark" | null>(null);
   const theme = themeOverride ?? (night ? "dark" : "light");
-  const src = `/preview/${item.slug}`;
+  const src = `/preview${item.href}`;
   const { ref: frame, run, loaded, onLoad, reload } = usePreviewFrame(src, { theme });
 
   return (
-    <article aria-labelledby={`tile-${item.slug}`} className="group/tile flex h-full flex-col">
+    <article aria-labelledby={`tile-${item.href}`} className="group/tile flex h-full flex-col">
       <div className="relative h-[360px] overflow-hidden bg-canvas sm:h-[440px]">
         <iframe
           key={run}
@@ -125,7 +124,7 @@ function Tile({ item, index }: { item: LibraryItem; index: number }) {
             <span className="mx-2 opacity-40">/</span>
             {item.category}
           </p>
-          <h3 id={`tile-${item.slug}`} className="mt-2 text-lg font-semibold tracking-tight">
+          <h3 id={`tile-${item.href}`} className="mt-2 text-lg font-semibold tracking-tight">
             <Link
               href={item.href}
               className="after:absolute after:inset-0 focus-visible:outline-none after:focus-visible:outline-2 after:focus-visible:-outline-offset-2 after:focus-visible:outline-foreground/40"

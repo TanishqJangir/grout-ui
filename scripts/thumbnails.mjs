@@ -2,14 +2,14 @@
 // themes, into public/thumbnails. Needs the site running, Chrome installed
 // and Node 22.18 or later. How each one is framed lives in src/registry/framing.ts.
 //
-//   npm run thumbnails              every component without a thumbnail
-//   npm run thumbnails -- clutch    just these, replacing what is there
+//   npm run thumbnails                              every component without a thumbnail
+//   npm run thumbnails -- component/cards/clutch    just these, replacing what is there
 //
 // SITE_URL (default http://localhost:3000) and CHROME_PATH override the defaults.
 import { spawn } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { framingOf } from "../src/registry/framing.ts";
 
@@ -27,15 +27,17 @@ const chrome = [
 ].find((path) => path && existsSync(path));
 if (!chrome) throw new Error("Chrome not found. Set CHROME_PATH to its executable.");
 
-// Metadata files are named after the component's slug.
-const all = readdirSync("src/registry/metadata").map((file) => file.replace(/\.ts$/, ""));
+// Metadata files sit at the component's URL path: component/cards/clutch.ts.
+const all = readdirSync("src/registry/metadata", { recursive: true })
+  .filter((file) => file.endsWith(".ts"))
+  .map((file) => file.replaceAll("\\", "/").replace(/\.ts$/, ""));
 const asked = process.argv.slice(2);
-const unknown = asked.filter((slug) => !all.includes(slug));
+const unknown = asked.filter((path) => !all.includes(path));
 if (unknown.length) throw new Error(`Not in src/registry/metadata: ${unknown.join(", ")}`);
-const file = (slug, theme) => join(out, `${slug}-${theme}.webp`);
-const slugs = asked.length
+const file = (path, theme) => join(out, `${path}-${theme}.webp`);
+const paths = asked.length
   ? asked
-  : all.filter((slug) => !existsSync(file(slug, "light")) || !existsSync(file(slug, "dark")));
+  : all.filter((path) => !existsSync(file(path, "light")) || !existsSync(file(path, "dark")));
 
 const profile = mkdtempSync(join(tmpdir(), "grout-thumbnails-"));
 const browser = spawn(chrome, [
@@ -84,13 +86,11 @@ try {
   const evaluate = async (expression) =>
     (await send("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true })).result.value;
 
-  mkdirSync(out, { recursive: true });
-
-  for (const slug of slugs) {
-    const url = `${site}/preview/${slug}`;
+  for (const path of paths) {
+    const url = `${site}/preview/${path}`;
     const response = await fetch(url);
     if (!response.ok) throw new Error(`${url} answered ${response.status}`);
-    const { width, height, zoom, x, y, scroll, settle, stroke } = framingOf(slug);
+    const { width, height, zoom, x, y, scroll, settle, stroke } = framingOf(`/${path}`);
     await send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: false });
     const clip = {
       x: (width - width / zoom) / 2 + x,
@@ -120,14 +120,15 @@ try {
         await sleep(8);
       }
       const { data } = await send("Page.captureScreenshot", { format: "webp", quality: 82, clip });
-      writeFileSync(file(slug, theme), Buffer.from(data, "base64"));
+      mkdirSync(dirname(file(path, theme)), { recursive: true });
+      writeFileSync(file(path, theme), Buffer.from(data, "base64"));
     }
-    console.log(`${slug} done`);
+    console.log(`${path} done`);
   }
   // Closed, not killed, so Chrome lets go of its profile folder.
   await send("Browser.close");
   await exited;
-  if (!slugs.length) console.log("Every component has a thumbnail.");
+  if (!paths.length) console.log("Every component has a thumbnail.");
 } finally {
   browser.kill();
   await exited;

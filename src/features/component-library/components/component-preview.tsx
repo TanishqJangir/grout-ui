@@ -21,12 +21,12 @@ const canvases: { id: Canvas; label: string; icon: IconName }[] = [
 ];
 
 export function ComponentPreview({
-  slug,
+  href,
   name,
   hint,
   ownColours = false,
 }: {
-  slug: string;
+  href: string;
   name: string;
   hint: string;
   ownColours?: boolean;
@@ -40,7 +40,7 @@ export function ComponentPreview({
   // A page colour to try the component on; empty is the theme's own background.
   const [bg, setBg] = useState("");
   const width = viewports.find((v) => v.id === viewport)?.width;
-  const src = `/preview/${slug}`;
+  const src = `/preview${href}`;
   const { ref: frame, run, loaded, onLoad, reload } = usePreviewFrame(src, { theme, canvas, bg }, (win) =>
     forwardSearchKey(win, () => setSearchOpen(true)),
   );

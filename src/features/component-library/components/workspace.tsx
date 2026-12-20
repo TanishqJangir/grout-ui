@@ -18,7 +18,7 @@ export function Workspace({
   sections,
 }: {
   doc: {
-    slug: string;
+    href: string;
     name: string;
     category: PageLink;
     description: string;
@@ -93,7 +93,7 @@ export function Workspace({
             </p>
           </header>
 
-          <ComponentPreview slug={doc.slug} name={doc.name} hint={doc.hint} ownColours={doc.ownColours} />
+          <ComponentPreview href={doc.href} name={doc.name} hint={doc.hint} ownColours={doc.ownColours} />
         </main>
 
         {panel && (

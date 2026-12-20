@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { allDocs, getComponentDoc } from "@/registry";
+import { allDocs, componentHref, getComponentDoc } from "@/registry";
 import { previews } from "@/registry/previews";
 import { PreviewThemeToggle } from "@/components/ui/preview-theme-toggle";
 
-// Rendered alone inside the docs iframe, so breakpoints, scrolling and the
+// A component's URL with /preview in front. Rendered alone inside the docs iframe, so breakpoints, scrolling and the
 // theme all belong to the preview and not to the docs around it.
 
 // Only ever loaded as a whole document inside the docs iframe, never by a
@@ -12,25 +12,26 @@ import { PreviewThemeToggle } from "@/components/ui/preview-theme-toggle";
 export const instant = false;
 
 export function generateStaticParams() {
-  return allDocs.map((doc) => ({ slug: doc.slug }));
+  return allDocs.map((doc) => ({ path: componentHref(doc).slice(1).split("/") }));
 }
 
 export async function generateMetadata({
   params,
-}: PageProps<"/preview/[slug]">): Promise<Metadata> {
-  const doc = getComponentDoc((await params).slug);
+}: PageProps<"/preview/[...path]">): Promise<Metadata> {
+  const doc = getComponentDoc(`/${(await params).path.join("/")}`);
   return { title: doc ? `${doc.name} preview - Grout UI` : "Preview - Grout UI" };
 }
 
 export default async function PreviewPage({
   params,
-}: PageProps<"/preview/[slug]">) {
-  const { slug } = await params;
-  if (!previews[slug]) notFound();
+}: PageProps<"/preview/[...path]">) {
+  const href = `/${(await params).path.join("/")}`;
+  const doc = getComponentDoc(href);
+  if (!doc) notFound();
   return (
     <main className="flex min-h-dvh flex-col">
-      {previews[slug]}
-      {!getComponentDoc(slug)?.ownColours && <PreviewThemeToggle />}
+      {previews[href]}
+      {!doc.ownColours && <PreviewThemeToggle />}
     </main>
   );
 }

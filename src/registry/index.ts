@@ -4,24 +4,24 @@ import {
   sectionGroupDescriptions,
   type Category,
 } from "./categories";
-import { unfoldingRing } from "./metadata/unfolding-ring";
-import { processLineAbout } from "./metadata/process-line-about";
-import { asciiBanner } from "./metadata/ascii-banner";
-import { asciiCard } from "./metadata/ascii-card";
-import { asciiClouds } from "./metadata/ascii-clouds";
-import { asciiFlowTrail } from "./metadata/ascii-flow-trail";
-import { projectShowcase } from "./metadata/project-showcase";
-import { cardOrbit } from "./metadata/card-orbit";
-import { stretchableIdCard } from "./metadata/stretchable-id-card";
-import { projectStack } from "./metadata/project-stack";
-import { pricingCards } from "./metadata/pricing-cards";
-import { globeOrb } from "./metadata/globe-orb";
-import { petals } from "./metadata/petals";
-import { clutch } from "./metadata/clutch";
-import { arcWave } from "./metadata/arc-wave";
-import { reelSlider } from "./metadata/reel-slider";
-import { ringIntro } from "./metadata/ring-intro";
-import { sky } from "./metadata/sky";
+import { unfoldingRing } from "./metadata/component/sections/unfolding-ring";
+import { processLineAbout } from "./metadata/section/process/process-line-about";
+import { asciiBanner } from "./metadata/component/banners/ascii-banner";
+import { asciiCard } from "./metadata/component/cards/ascii-card";
+import { asciiClouds } from "./metadata/component/backgrounds/ascii-clouds";
+import { asciiFlowTrail } from "./metadata/component/effects/ascii-flow-trail";
+import { projectShowcase } from "./metadata/component/sections/project-showcase";
+import { cardOrbit } from "./metadata/component/elements/card-orbit";
+import { stretchableIdCard } from "./metadata/component/cards/stretchable-id-card";
+import { projectStack } from "./metadata/component/sections/project-stack";
+import { pricingCards } from "./metadata/component/cards/pricing-cards";
+import { globeOrb } from "./metadata/component/elements/globe-orb";
+import { petals } from "./metadata/component/elements/petals";
+import { clutch } from "./metadata/component/cards/clutch";
+import { arcWave } from "./metadata/component/3d/arc-wave";
+import { reelSlider } from "./metadata/component/3d/reel-slider";
+import { ringIntro } from "./metadata/component/3d/ring-intro";
+import { sky } from "./metadata/landing-page/immersive/sky";
 import type { ComponentDoc } from "./types";
 
 export { categories, categoryDescriptions, type Category } from "./categories";
@@ -29,7 +29,8 @@ export type { ComponentDoc, Prop } from "./types";
 
 // The components. The library, search, the homepage and the preview route read
 // from this list. Its order is the order of previous/next and of the tiles.
-// To add one: its metadata file, a line here, and its demo in previews.tsx. Then
+// To add one: its metadata file at metadata/<library>/<category>/<slug>.ts, a line
+// here, and its demo in previews.tsx. Then
 // `npm run thumbnails` photographs it for the grids; until then they show its name.
 export const registry: ComponentDoc[] = [
   asciiBanner,
@@ -58,16 +59,14 @@ export const landingPages: ComponentDoc[] = [sky];
 
 export const allDocs = [...registry, ...sections, ...landingPages];
 
-export const getComponentDoc = (slug: string) => allDocs.find((doc) => doc.slug === slug);
-
-export const kindOf = (doc: ComponentDoc): LibraryKind =>
-  landingPages.includes(doc) ? "landing page" : sections.includes(doc) ? "section" : "component";
+export const getComponentDoc = (href: string) => allDocs.find((doc) => componentHref(doc) === href);
 
 export const componentsIn = (category: Category) =>
   registry.filter((doc) => doc.category === category);
 
-export const componentHref = (doc: ComponentDoc) =>
-  `${library(kindOf(doc)).href}/${doc.slug}`;
+// A doc's identity everywhere: its demo, framing, stills and preview are all found by it.
+// A slug alone is only unique within its category.
+export const componentHref = (doc: ComponentDoc) => `${groupOf(doc).href}/${doc.slug}`;
 
 // The components, sections and landing pages share one library UI; this is what differs.
 export type LibraryKind = "component" | "section" | "landing page";
@@ -100,8 +99,7 @@ function buildLibrary(
         name,
         slug,
         description,
-        // Under its own segment, so a category can never take a component's URL.
-        href: `${href}/category/${slug}`,
+        href: `${href}/${slug}`,
         items: items.filter((doc) => doc.category === name),
       };
     })

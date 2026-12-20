@@ -37,7 +37,6 @@ export function LibrarySection() {
       <LibraryGrid
         categories={libraryCategories}
         items={registry.map((doc) => ({
-          slug: doc.slug,
           name: doc.name,
           category: doc.category,
           description: doc.description,

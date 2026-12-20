@@ -8,6 +8,7 @@ export type Prop = {
 };
 
 export type ComponentDoc = {
+  // Unique within its category; another category may reuse it.
   slug: string;
   name: string;
   // The exported component function, read for its props.

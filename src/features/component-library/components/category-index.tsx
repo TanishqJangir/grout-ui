@@ -37,7 +37,7 @@ export async function CategoryIndex({
                 {doc.imageOnly ? (
                   still
                 ) : (
-                  <LivePreview slug={doc.slug} name={doc.name} href={componentHref(doc)}>
+                  <LivePreview name={doc.name} href={componentHref(doc)}>
                     {still}
                   </LivePreview>
                 )}

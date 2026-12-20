@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { switchTheme } from "@/lib/theme-transition";
 
-// Drives an iframe showing /preview/[slug]. Same origin, so the frame's <html>
+// Drives an iframe showing a /preview page. Same origin, so the frame's <html>
 // takes data attributes (theme, canvas) directly, and its <body> the optional bg colour. `run` is the frame's key:
 // reload() bumps it to remount the frame and restart every animation.
 export function usePreviewFrame(

@@ -3,7 +3,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { Icon } from "@/components/ui/icons";
 import { thumbnailOf } from "@/features/component-library/lib/thumbnail";
-import type { ComponentDoc } from "@/registry";
+import { componentHref, type ComponentDoc } from "@/registry";
 
 // Columns follow the room the sidebar leaves, not the window: LibraryPage is the
 // container. With the sidebar open that is 2 from about 900px, 3 from 1200 and
@@ -56,7 +56,7 @@ export function LibraryCard({
 // already card-sized webp, and the optimizer would keep showing a retaken still's
 // old version from its cache.
 export function Thumbnail({ doc }: { doc: ComponentDoc }) {
-  const still = thumbnailOf(doc.slug);
+  const still = thumbnailOf(componentHref(doc));
   if (!still)
     return (
       <span className="absolute inset-0 grid place-items-center bg-[radial-gradient(var(--border)_1px,transparent_1px)] [background-size:16px_16px] p-4 text-center font-mono text-xs text-muted-foreground">

@@ -17,26 +17,27 @@ export type Framing = {
   stroke?: boolean;
 };
 
+// By the component's URL.
 const framing: Record<string, Framing> = {
-  "ascii-banner": { zoom: 1.12 },
-  "ascii-card": { zoom: 1.5 },
-  "ascii-flow-trail": { stroke: true },
-  "ascii-clouds": { page: 640 },
-  clutch: { zoom: 1.15, x: 60 },
-  "globe-orb": { zoom: 5.5 },
-  petals: { page: 480 },
-  "card-orbit": { zoom: 3 },
-  "stretchable-id-card": { zoom: 1.25, y: 60 },
-  "pricing-cards": { page: 1040 },
-  "project-stack": { page: 768 },
-  "project-showcase": { page: 640 },
-  "process-line-about": { page: 1440, scroll: 900 },
-  "ring-intro": { page: 1440, settle: 7000 },
-  sky: { page: 1440, settle: 8000 },
+  "/component/banners/ascii-banner": { zoom: 1.12 },
+  "/component/cards/ascii-card": { zoom: 1.5 },
+  "/component/effects/ascii-flow-trail": { stroke: true },
+  "/component/backgrounds/ascii-clouds": { page: 640 },
+  "/component/cards/clutch": { zoom: 1.15, x: 60 },
+  "/component/elements/globe-orb": { zoom: 5.5 },
+  "/component/elements/petals": { page: 480 },
+  "/component/elements/card-orbit": { zoom: 3 },
+  "/component/cards/stretchable-id-card": { zoom: 1.25, y: 60 },
+  "/component/cards/pricing-cards": { page: 1040 },
+  "/component/sections/project-stack": { page: 768 },
+  "/component/sections/project-showcase": { page: 640 },
+  "/section/process/process-line-about": { page: 1440, scroll: 900 },
+  "/component/3d/ring-intro": { page: 1440, settle: 7000 },
+  "/landing-page/immersive/sky": { page: 1440, settle: 8000 },
 };
 
 // Cards are 16:10.
-export function framingOf(slug: string) {
-  const { page = 960, zoom = 1, x = 0, y = 0, scroll = 0, settle = 4000, stroke = false } = framing[slug] ?? {};
+export function framingOf(href: string) {
+  const { page = 960, zoom = 1, x = 0, y = 0, scroll = 0, settle = 4000, stroke = false } = framing[href] ?? {};
   return { width: page, height: page * 0.625, zoom, x, y, scroll, settle, stroke };
 }
