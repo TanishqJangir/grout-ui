@@ -17,6 +17,7 @@ import { ArcWave } from "./ui/arc-wave";
 import { ReelSlider, type Reel } from "./ui/reel-slider";
 import { RingIntro } from "./ui/ring-intro";
 import { SkyLanding, type SkyPicture, type SkyRoom } from "./ui/sky-landing";
+import { Playground, type Control } from "./playground";
 import { PetalsDemo } from "./petals-demo";
 import { arcWaveTeam } from "./arc-wave-team";
 import { allDocs } from "@/registry";
@@ -343,13 +344,20 @@ const pricingPlans: PricingPlan[] = [
 ]
 
 
+const percent: Control = { type: "range", min: 0, max: 100 };
+const blends: [string, string][] = ["Normal", "Add", "Screen", "Multiply", "Difference"].map((name) => [name, name]);
+
 const center = "flex min-h-dvh w-full items-center justify-center p-6 sm:p-12";
 
 export const previews: Record<string, ReactNode> = {
   "ascii-banner": (
     <div className={center}>
       <div className="w-full max-w-3xl">
-        <AsciiBanner word="GROUT" />
+        <Playground
+          of={AsciiBanner}
+          props={{ word: "GROUT" }}
+          controls={{ word: { type: "text" }, accentColor: { type: "color", label: "Accent", value: "#ff6b35" } }}
+        />
       </div>
     </div>
   ),
@@ -358,20 +366,61 @@ export const previews: Record<string, ReactNode> = {
       <AsciiClouds className="h-56 max-w-4xl rounded-xl sm:h-72" />
     </div>
   ),
-  "ascii-flow-trail": <AsciiFlowTrail className="h-dvh! cursor-crosshair" />,
+  "ascii-flow-trail": (
+    <Playground
+      of={AsciiFlowTrail}
+      props={{ className: "h-dvh! cursor-crosshair" }}
+      controls={{
+        glyphSet: {
+          type: "select",
+          label: "Glyphs",
+          value: 3,
+          options: [[0, "Dots"], [1, "Squares"], [2, "Bayer"], [3, "Floyd-Steinberg"], [4, "Atkinson"]],
+        },
+        scale: { ...percent, value: 24 },
+        radius: { ...percent, value: 20 },
+        strength: { ...percent, value: 82 },
+        turbulence: { ...percent, value: 100 },
+        tail: { ...percent, value: 100 },
+        momentum: { ...percent, value: 42 },
+        trackMouse: { ...percent, label: "Track mouse", value: 100 },
+        opacity: { ...percent, value: 100 },
+        gamma: { type: "range", min: -1, max: 1, step: 0.05, value: 0 },
+        tint: { type: "color" },
+        monochrome: { type: "toggle", value: true },
+        colorMix: { ...percent, label: "Colour mix", value: 100 },
+        invertOrder: { type: "toggle", label: "Invert", value: true },
+        blendMode: { type: "select", label: "Blend", value: "Normal", options: blends },
+        trailBlend: { type: "select", label: "Trail blend", value: "Screen", options: blends },
+      }}
+    />
+  ),
   "ascii-card": (
     <div className={center}>
-      <AsciiCard
-        className="w-full max-w-xl"
-        topLeft="To · Grout UI"
-        topRight="9:41 IST"
-        bottomLeft="Say hello"
-        bottomRight="Straight to my inbox"
-      >
-        <p className="py-4 text-sm text-muted-foreground">
-          Anything you put here sits below the tear line.
-        </p>
-      </AsciiCard>
+      <Playground
+        of={AsciiCard}
+        props={{
+          words: ["HELLO", "NAMASTE", "HOLA", "BONJOUR", "CIAO"],
+          className: "w-full max-w-xl",
+          topLeft: "To · Grout UI",
+          topRight: "9:41 IST",
+          bottomLeft: "Say hello",
+          bottomRight: "Straight to my inbox",
+          children: (
+            <p className="py-4 text-sm text-muted-foreground">
+              Anything you put here sits below the tear line.
+            </p>
+          ),
+        }}
+        controls={{
+          words: { type: "words" },
+          hold: { type: "text", optional: true },
+          topLeft: { type: "text", label: "Top left" },
+          topRight: { type: "text", label: "Top right" },
+          bottomLeft: { type: "text", label: "Bottom left" },
+          bottomRight: { type: "text", label: "Bottom right" },
+        }}
+      />
     </div>
   ),
   // href="#" keeps a click inside the preview.
@@ -384,23 +433,39 @@ export const previews: Record<string, ReactNode> = {
   ),
   clutch: (
     <div className="h-dvh">
-      <Clutch items={clutchItems} label="Seven anime heroes" />
+      <Playground
+        of={Clutch}
+        props={{ items: clutchItems, label: "Seven anime heroes" }}
+        controls={{ items: { type: "items", label: "Cards", min: 1 } }}
+      />
     </div>
   ),
   "arc-wave": (
     <div className="h-dvh">
-      <ArcWave people={arcWaveTeam} label="Twenty anime portraits" />
+      <Playground
+        of={ArcWave}
+        props={{ people: arcWaveTeam, label: "Twenty anime portraits" }}
+        controls={{ people: { type: "items", min: 1 } }}
+      />
     </div>
   ),
   "reel-slider": (
     <div className="h-dvh">
-      <ReelSlider reels={reels} label="Ten anime portraits" />
+      <Playground
+        of={ReelSlider}
+        props={{ reels, label: "Ten anime portraits" }}
+        controls={{ reels: { type: "items", min: 1 } }}
+      />
     </div>
   ),
   petals: <PetalsDemo />,
   "ring-intro": (
     <div className="h-dvh">
-      <RingIntro images={introImages} name="Tanishq Jangir" />
+      <Playground
+        of={RingIntro}
+        props={{ images: introImages, name: "Tanishq Jangir" }}
+        controls={{ name: { type: "text" }, images: { type: "items", min: 8, replay: true } }}
+      />
     </div>
   ),
   sky: (
@@ -414,18 +479,30 @@ export const previews: Record<string, ReactNode> = {
   ),
   "card-orbit": (
     <div className={center}>
-      <CardOrbit images={orbitImages}>
-        <TMonogram />
-      </CardOrbit>
+      <Playground
+        of={CardOrbit}
+        props={{ images: orbitImages, label: "All work", children: <TMonogram /> }}
+        controls={{ label: { type: "text" } }}
+      />
     </div>
   ),
   "stretchable-id-card": (
     <div className="flex min-h-dvh w-full justify-center px-6">
-      <StretchableIdCard
-        className="max-w-2xl"
-        photo="/sample/portrait/red/luffy-honcok2.png"
-        mark="/demo/about/logo-white.svg"
-        alt="Luffy's ID badge"
+      <Playground
+        of={StretchableIdCard}
+        props={{
+          className: "max-w-2xl",
+          photo: "/sample/portrait/red/luffy-honcok2.png",
+          mark: "/demo/about/logo-white.svg",
+          alt: "Luffy's ID badge",
+        }}
+        controls={{
+          gravity: {
+            type: "select",
+            value: "snappy",
+            options: [["floaty", "Floaty"], ["natural", "Natural"], ["snappy", "Snappy"], ["heavy", "Heavy"]],
+          },
+        }}
       />
     </div>
   ),
@@ -433,52 +510,90 @@ export const previews: Record<string, ReactNode> = {
   // would stop the last card short of its place in a short frame.
   "project-stack": (
     <div className="mx-auto w-full max-w-4xl px-4 pt-8 sm:px-8 sm:pt-12">
-      <ProjectStack projects={projects} top={24} />
+      <Playground
+        of={ProjectStack}
+        props={{ projects, top: 24 }}
+        controls={{
+          projects: { type: "items", min: 1 },
+          top: { type: "range", min: 0, max: 120 },
+          accentColor: { type: "color", label: "Accent", value: "#3b82f6" },
+        }}
+      />
     </div>
   ),
   "unfolding-ring": (
-    <UnfoldingRing items={ringItems} hint="Twenty legends, one wheel.">
-      <h1 className="text-[clamp(2rem,4.2vw,3rem)] leading-none font-semibold tracking-[-0.025em] text-balance text-foreground">
-        Every colour has a{" "}
-        <span className="bg-[linear-gradient(100deg,#fcd34d,#f97316_55%,#dc2626)] bg-clip-text text-transparent">
-          legend.
-        </span>
-      </h1>
-      <p className="mt-3 max-w-[32rem] text-base leading-[1.625] font-medium text-pretty text-muted-foreground">
-        Twenty heroes, from Ace&apos;s red flames to Kokushibo&apos;s midnight black, set
-        along one turning arc.
-      </p>
-      <div className="mt-5 flex flex-wrap justify-center gap-2">
-        <a
-          href="#"
-          className="inline-flex h-10 items-center rounded-xl bg-foreground px-5 text-[13px] font-semibold text-background transition-opacity hover:opacity-85"
-        >
-          Explore the wheel
-        </a>
-        <a
-          href="#"
-          className="inline-flex h-10 items-center rounded-xl border border-border px-5 text-[13px] font-semibold text-foreground transition-colors hover:bg-surface"
-        >
-          Suggest a hero
-        </a>
-      </div>
-    </UnfoldingRing>
+    <Playground
+      of={UnfoldingRing}
+      props={{
+        items: ringItems,
+        hint: "Twenty legends, one wheel.",
+        children: (
+          <>
+            <h1 className="text-[clamp(2rem,4.2vw,3rem)] leading-none font-semibold tracking-[-0.025em] text-balance text-foreground">
+              Every colour has a{" "}
+              <span className="bg-[linear-gradient(100deg,#fcd34d,#f97316_55%,#dc2626)] bg-clip-text text-transparent">
+                legend.
+              </span>
+            </h1>
+            <p className="mt-3 max-w-[32rem] text-base leading-[1.625] font-medium text-pretty text-muted-foreground">
+              Twenty heroes, from Ace&apos;s red flames to Kokushibo&apos;s midnight black, set
+              along one turning arc.
+            </p>
+            <div className="mt-5 flex flex-wrap justify-center gap-2">
+              <a
+                href="#"
+                className="inline-flex h-10 items-center rounded-xl bg-foreground px-5 text-[13px] font-semibold text-background transition-opacity hover:opacity-85"
+              >
+                Explore the wheel
+              </a>
+              <a
+                href="#"
+                className="inline-flex h-10 items-center rounded-xl border border-border px-5 text-[13px] font-semibold text-foreground transition-colors hover:bg-surface"
+              >
+                Suggest a hero
+              </a>
+            </div>
+          </>
+        ),
+      }}
+      controls={{
+        hint: { type: "text", wide: true },
+        items: { type: "items", min: 1 },
+        zoomOnClick: { type: "toggle", label: "Zoom on click", value: true },
+      }}
+    />
   ),
   "process-line-about": (
-    <ProcessLineAbout
-      name="Luffy"
-      words={aboutWords}
-      role="AI Engineer"
-      bio="I design and build thoughtful digital products for startups and brands, working directly with clients from the first call to launch day, with clean code and careful attention to every detail."
-      photo="/sample/portrait/red/luffy-honcok2.png"
-      mark="/demo/about/logo-white.svg"
-      socials={aboutSocials}
-      tools={TOOLS}
+    <Playground
+      of={ProcessLineAbout}
+      props={{
+        name: "Luffy",
+        words: aboutWords,
+        role: "AI Engineer",
+        bio: "I design and build thoughtful digital products for startups and brands, working directly with clients from the first call to launch day, with clean code and careful attention to every detail.",
+        photo: "/sample/portrait/red/luffy-honcok2.png",
+        mark: "/demo/about/logo-white.svg",
+        socials: aboutSocials,
+        tools: TOOLS,
+      }}
+      controls={{
+        name: { type: "text" },
+        words: { type: "words" },
+        role: { type: "text" },
+        bio: { type: "text", wide: true },
+      }}
     />
   ),
   "project-showcase": (
     <div className="mx-auto w-full max-w-4xl px-4 py-8 sm:px-8 sm:py-16">
-      <ProjectShowcase projects={projects} />
+      <Playground
+        of={ProjectShowcase}
+        props={{ projects }}
+        controls={{
+          projects: { type: "items", min: 1 },
+          accentColor: { type: "color", label: "Accent", value: "#3b82f6" },
+        }}
+      />
     </div>
   ),
   "pricing-cards": (
