@@ -49,6 +49,10 @@
   animation: fade-out 0.5s ease-in-out both;
 }
 
+.view {
+  position: absolute;
+  inset: 0;
+}
 /* The camera sits inside the ring, so cards swell as they come round to the edges. */
 .stage {
   position: absolute;
@@ -178,7 +182,12 @@
 @media (orientation: portrait) {
   .root {
     --u: max(24rem, 46vw);
-    --start: 0.22;
+    /* Smaller still on a phone, so the whole ring fits across it. */
+    --start: min(0.22, tan(atan2(100vw, 2300px)));
+  }
+  /* Portraits fade out at the sides, where a narrow window would cut them off. */
+  .view {
+    mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
   }
   .clouds {
     width: max(150vw, 84rem);

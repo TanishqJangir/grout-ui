@@ -226,45 +226,47 @@ export function AnimatedBackground() {
       </div>
       <Petals />
       <div className={styles.veil} />
-      <div className={styles.stage}>
-        <div className={styles.dive}>
-          <div className={styles.tilt}>
-            <div
-              ref={ringRef}
-              className={styles.ring}
-              onAnimationEnd={(e) => {
-                // The last card itself, not the faces inside it.
-                if (e.target === e.currentTarget.lastElementChild) setDealt(true);
-              }}
-            >
-              {PORTRAITS.map((name, i) => (
-                <div
-                  key={name}
-                  className={styles.card}
-                  style={
-                    {
-                      // From the front (-180deg) round by the right.
-                      "--angle": `${(i * 360) / PORTRAITS.length - 180}deg`,
-                      "--i": i,
-                    } as CSSProperties
-                  }
-                >
-                  {/* The second face is for the intro, which sees the ring from outside. */}
-                  {[styles.face, cn(styles.face, styles.back)].map((face, side) => (
-                    <div key={face} className={face}>
-                      <Image
-                        src={`/demo/nanairo/${name}.webp`}
-                        alt=""
-                        fill
-                        loading="eager"
-                        data-count={side === 0 || undefined}
-                        sizes="(min-width: 768px) 30vw, 15rem"
-                        className="object-cover"
-                      />
-                    </div>
-                  ))}
-                </div>
-              ))}
+      <div className={styles.view}>
+        <div className={styles.stage}>
+          <div className={styles.dive}>
+            <div className={styles.tilt}>
+              <div
+                ref={ringRef}
+                className={styles.ring}
+                onAnimationEnd={(e) => {
+                  // The last card itself, not the faces inside it.
+                  if (e.target === e.currentTarget.lastElementChild) setDealt(true);
+                }}
+              >
+                {PORTRAITS.map((name, i) => (
+                  <div
+                    key={name}
+                    className={styles.card}
+                    style={
+                      {
+                        // From the front (-180deg) round by the right.
+                        "--angle": `${(i * 360) / PORTRAITS.length - 180}deg`,
+                        "--i": i,
+                      } as CSSProperties
+                    }
+                  >
+                    {/* The second face is for the intro, which sees the ring from outside. */}
+                    {[styles.face, cn(styles.face, styles.back)].map((face, side) => (
+                      <div key={face} className={face}>
+                        <Image
+                          src={`/demo/nanairo/${name}.webp`}
+                          alt=""
+                          fill
+                          loading="eager"
+                          data-count={side === 0 || undefined}
+                          sizes="(min-width: 768px) 30vw, 15rem"
+                          className="object-cover"
+                        />
+                      </div>
+                    ))}
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
         </div>
