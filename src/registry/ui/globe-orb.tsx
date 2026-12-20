@@ -7,10 +7,9 @@ import { FRAG, LETTER_SIZE, LOGO_ACCENT, LOGO_INK, LOGO_VIEWBOX, VERT, bakeLette
 
 // Every number below is read from labs.griflan.com's orb component (see docs/research/griflan).
 const TAU = Math.PI * 2;
-const IDLE_PERIOD = 24; // seconds per idle turn of the lattice
-const HOVER_SPEED = 8 * TAU; // rad/s the coin spins up to under the pointer
+const RPM = TAU / 60; // rad/s in one turn a minute
 const FLAT_HOVER_SPEED = 2 * TAU; // the CSS fallback has no motion blur, so a faster coin would only flicker
-const SPIN_UP = 4; // exp(-4 dt) approach to HOVER_SPEED
+const SPIN_UP = 4; // exp(-4 dt) approach to the hover speed
 const SHUTTER_PER_RAD_S = 1 / 15; // motion-blur arc per unit of angular speed, capped at PI
 const SPRING = { response: 1.5, dampingRatio: 1 };
 const FADE = 0.35; // power1.out, presence and dim
@@ -148,7 +147,17 @@ type Controls = { hover: (on: boolean) => void; press: (on: boolean) => void; sh
  * The glass globe button from labs.griflan.com: fixed bottom-left, a refracting glass
  * ball with an etched lattice and a "T" monogram that coin-spins under the pointer.
  */
-export function GlobeOrb({ href = "/" }: { href?: string }) {
+export function GlobeOrb({
+  href = "/",
+  speed = 2.5,
+  hoverSpeed = 480,
+  spinLogo = true,
+}: {
+  href?: string;
+  speed?: number;
+  hoverSpeed?: number;
+  spinLogo?: boolean;
+}) {
   const router = useRouter();
   const btnRef = useRef<HTMLButtonElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -158,6 +167,12 @@ export function GlobeOrb({ href = "/" }: { href?: string }) {
   const [small, setSmall] = useState(true);
   const [live, setLive] = useState(false);
   const [cssFallback, setCssFallback] = useState(false);
+
+  // Read by the loop, so that changing one does not rebuild the WebGL scene.
+  const motion = useRef({ speed, hoverSpeed, spinLogo });
+  useEffect(() => {
+    motion.current = { speed, hoverSpeed, spinLogo };
+  }, [speed, hoverSpeed, spinLogo]);
 
   useEffect(() => {
     const el = btnRef.current;
@@ -344,15 +359,17 @@ export function GlobeOrb({ href = "/" }: { href?: string }) {
     schemeMq.addEventListener("change", repaint);
 
     const drawFlat = (ink: number[]) => {
+      const { spinLogo } = motion.current;
+      const turn = spinLogo ? g : g + p;
       el.style.opacity = String(X.presence);
       const globe = flatRef.current;
       if (!globe) return;
       globe.style.color = `rgb(${ink.map((v) => Math.round(v * 255)).join(" ")})`;
       globe.style.transform = `scale(${1 - 0.06 * X.press})`;
       globe.querySelectorAll("ellipse").forEach((ring, i) => {
-        ring.setAttribute("rx", String(Math.abs(Math.sin(g + (i * Math.PI) / MERIDIANS)) * 0.96));
+        ring.setAttribute("rx", String(Math.abs(Math.sin(turn + (i * Math.PI) / MERIDIANS)) * 0.96));
       });
-      globe.querySelector<SVGElement>("[data-letter]")!.style.transform = `rotateY(${p}rad)`;
+      globe.querySelector<SVGElement>("[data-letter]")!.style.transform = `rotateY(${spinLogo ? p : 0}rad)`;
     };
 
     let cleared = false;
@@ -364,9 +381,11 @@ export function GlobeOrb({ href = "/" }: { href?: string }) {
         return;
       }
       cleared = false;
-      if (!reduced) g = (g + (dt / IDLE_PERIOD) * TAU) % TAU;
+      const { speed, hoverSpeed, spinLogo } = motion.current;
+      if (!reduced) g = (g + speed * RPM * dt) % TAU;
       if (spinning) {
-        const top = flat ? FLAT_HOVER_SPEED : HOVER_SPEED;
+        const full = hoverSpeed * RPM;
+        const top = flat ? Math.max(-FLAT_HOVER_SPEED, Math.min(FLAT_HOVER_SPEED, full)) : full;
         T = top + (T - top) * Math.exp(-SPIN_UP * dt);
         p += T * dt;
       } else if (settling) {
@@ -392,7 +411,7 @@ export function GlobeOrb({ href = "/" }: { href?: string }) {
       gl.uniform3f(loc.ink, ink[0], ink[1], ink[2]);
       gl.uniform4f(loc.a, cx, cy, R, dpr);
       gl.uniform4f(loc.b, on, X.press, g + p, X.dim);
-      gl.uniform2f(loc.c, p, shutter);
+      gl.uniform3f(loc.c, spinLogo ? p : 0, shutter, spinLogo ? shutter : 0);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     };
 

@@ -427,8 +427,16 @@ export const previews: Record<string, ReactNode> = {
   // The orb pins itself bottom-left at 9 units wide; the wrapper makes it 14 and moves it to
   // the middle without touching its code (it measures itself, so the shader follows).
   "/component/elements/globe-orb": (
-    <div className="min-h-dvh w-full [&>button]:bottom-[calc(50%-7*var(--r))] [&>button]:left-[calc(50%-7*var(--r))] [&>button]:w-[calc(14*var(--r))]">
-      <GlobeOrb href="#" />
+    <div className="min-h-dvh w-full [&>button:first-child]:bottom-[calc(50%-7*var(--r))] [&>button:first-child]:left-[calc(50%-7*var(--r))] [&>button:first-child]:w-[calc(14*var(--r))]">
+      <Playground
+        of={GlobeOrb}
+        props={{ href: "#" }}
+        controls={{
+          speed: { type: "range", min: -60, max: 60, step: 0.5, value: 2.5 },
+          hoverSpeed: { type: "range", label: "Hover speed", min: -600, max: 600, step: 10, value: 480 },
+          spinLogo: { type: "toggle", label: "Spin logo", value: true },
+        }}
+      />
     </div>
   ),
   "/component/cards/clutch": (

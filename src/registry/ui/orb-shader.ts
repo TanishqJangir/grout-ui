@@ -126,7 +126,7 @@ precision highp float;
 uniform vec3 uPage;      // the page colour under the ball
 uniform vec4 uA;         // centre xy (css px, y up, canvas space), resting radius, dpr
 uniform vec4 uB;         // on, press, spin, dim
-uniform vec2 uC;         // coin, shutter
+uniform vec3 uC;         // coin, shutter, the letter's own shutter
 uniform sampler2D uLetter;
 
 out vec4 outColor;
@@ -235,8 +235,8 @@ void main() {
   float spin = uB.z;
   float coin = uC.x;
   float shutter = uC.y;
-  int taps = shutter > 0.001 ? TAPS : 1;
-  float span = shutter / float(max(taps - 1, 1));
+  int taps = uC.z > 0.001 ? TAPS : 1;
+  float span = uC.z / float(max(taps - 1, 1));
   float haze = smoothstep(0.0, STEP, shutter);
 
   float reff = max(R0 - (1.0 - on) * max(J0, R0), 0.0);
@@ -273,7 +273,7 @@ void main() {
   float letter = 0.0;
   float accent = 0.0;
   float lit = 0.0;
-  float fuzz = qfw + BLUR * gh * haze;
+  float fuzz = qfw + BLUR * gh * smoothstep(0.0, STEP, uC.z);
 
   if (all(lessThan(abs(t.q), vec2(0.53, 0.5) * gh + vec2(2.0) + fuzz))) {
     for (int i = 0; i < taps; i++) {
