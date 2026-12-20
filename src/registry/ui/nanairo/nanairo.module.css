@@ -384,9 +384,8 @@
   }
 }
 
-/* Phones on their side: the headline on one line, below the ring. */
-@media (orientation: landscape) and (max-height: 560px) {
-  /* The portraits reach up to the menu here, so some sky stands between them. */
+/* In a low, wide window the portraits reach up to the menu, so some sky stands between them. */
+@media (orientation: landscape) and (max-height: 560px), (min-aspect-ratio: 21 / 10) {
   .bar {
     isolation: isolate;
   }
@@ -401,6 +400,10 @@
   .opening:not(:has([data-open])) .bar::before {
     animation-play-state: paused;
   }
+}
+
+/* Phones on their side: the headline on one line, below the ring. */
+@media (orientation: landscape) and (max-height: 560px) {
   .pitch {
     top: 54svh;
     gap: 0.7rem;

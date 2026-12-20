@@ -42,13 +42,17 @@ export function ComponentPreview({
   const [bg, setBg] = useState("");
   const { width, height } = viewports.find((v) => v.id === viewport)!;
   // A landing page is made for a whole window. In a shorter box it is laid out 720px tall and
-  // scaled down to fit, no wider than a laptop's window, so its parts keep the room they need.
+  // scaled down to fit, so its parts keep the room they need. On desktop the box is half as
+  // tall as it is wide, but never taller than fits on the screen with the bar above it.
   const wholePage = libraryOf(href) === "landing page";
-  const framed = wholePage || width;
+  const tall = wholePage && !width && !fullscreen;
+  const room = width ? "(100cqh - 1.5rem)" : "100cqh";
   const src = `/preview${href}`;
-  const { ref: frame, run, loaded, onLoad, reload } = usePreviewFrame(src, { theme, canvas, bg }, (win) =>
-    forwardSearchKey(win, () => setSearchOpen(true)),
-  );
+  const { ref: frame, run, loaded, onLoad, reload } = usePreviewFrame(src, { theme, canvas, bg }, (win) => {
+    forwardSearchKey(win, () => setSearchOpen(true));
+    // Its scrollbar would be a dark strip beside a page with its own colours.
+    if (wholePage) win.document.documentElement.style.scrollbarWidth = "none";
+  });
 
   useEffect(() => {
     const onChange = () => setFullscreen(document.fullscreenElement === stage.current);
@@ -60,7 +64,7 @@ export function ComponentPreview({
     <section
       ref={stage}
       aria-label={`${name} preview`}
-      className="flex min-h-[440px] flex-1 flex-col px-4 pt-5 pb-4 sm:px-8 sm:pb-8 [&:fullscreen]:bg-background [&:fullscreen]:p-3"
+      className={`flex min-h-[440px] flex-col ${tall ? "flex-[1_0_auto]" : "flex-1"} px-4 pt-5 pb-4 sm:px-8 sm:pb-8 [&:fullscreen]:bg-background [&:fullscreen]:p-3`}
     >
       <div className="flex h-9 items-center gap-2">
         <LiveStatus hint={hint} />
@@ -146,7 +150,11 @@ export function ComponentPreview({
         </div>
       </div>
 
-      <div className="relative mt-2 flex flex-1 justify-center overflow-hidden rounded-xl border border-border bg-canvas [container-type:size]">
+      <div
+        className={`relative mt-2 flex justify-center overflow-hidden rounded-xl border border-border bg-canvas [container-type:size] ${
+          tall ? "aspect-2/1 max-h-[calc(100dvh-10rem)] flex-[1_0_auto]" : "flex-1"
+        }`}
+      >
         <iframe
           key={run}
           ref={frame}
@@ -156,17 +164,16 @@ export function ComponentPreview({
           style={
             wholePage
               ? ({
-                  "--scale": "min(1, tan(atan2(100cqh - 1.5rem, 720px)))",
-                  "--height": "calc((100cqh - 1.5rem) / var(--scale))",
-                  width: width ?? "calc(var(--height) * 2)",
+                  "--scale": `min(1, tan(atan2(${room}, 720px)))`,
+                  width: width ?? "calc(100cqw / var(--scale))",
                   maxWidth: "calc(100cqw / var(--scale))",
-                  height: "var(--height)",
+                  height: `calc(${room} / var(--scale))`,
                   scale: "var(--scale)",
                 } as CSSProperties)
               : { width: width ?? "100%" }
           }
           className={`max-w-full shrink-0 origin-top bg-background transition-[width,opacity] duration-500 ease-snappy ${
-            framed ? "my-3 h-[calc(100%-1.5rem)] rounded-lg ring-1 ring-border" : "h-full"
+            width ? "my-3 h-[calc(100%-1.5rem)] rounded-lg ring-1 ring-border" : "h-full"
           } ${loaded ? "opacity-100" : "opacity-0"}`}
         />
         {!loaded && (
