@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { componentHref, getComponentDoc, groupOf, library, type ComponentDoc, type LibraryKind } from "@/registry";
-import { documentedProps, readComponentSources } from "@/features/component-library/lib/component-source";
+import { documentedProps, readAssets, readComponentSources } from "@/features/component-library/lib/component-source";
 import { Installation } from "./documentation/installation";
 import { Overview } from "./documentation/overview";
 import { PropsTable } from "./documentation/props-table";
@@ -39,7 +39,7 @@ export async function ComponentDocView({
       next={link(list[index + 1])}
       sections={{
         overview: <Overview doc={doc} />,
-        install: <Installation doc={doc} sources={sources} />,
+        install: <Installation doc={doc} sources={sources} assets={readAssets(doc)} />,
         usage: <Usage doc={doc} />,
         props: <PropsTable name={doc.name} props={documentedProps(doc, sources)} />,
       }}

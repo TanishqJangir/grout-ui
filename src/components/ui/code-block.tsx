@@ -20,7 +20,7 @@ export function CodeBlock({
   return (
     <figure className="group/code relative overflow-hidden rounded-lg border border-border bg-surface text-[12.5px]">
       <figcaption className="flex h-9 items-center gap-2 border-b border-border pr-1 pl-3 font-mono text-xs text-muted-foreground">
-          <TypeScriptIcon />
+          {title.endsWith(".css") ? <CssIcon /> : <TypeScriptIcon />}
           {/* Truncates from the start, so a long path still shows its file name. */}
           <span className="min-w-0 flex-1 truncate text-left [direction:rtl]" title={title}>
             <bdi dir="ltr">{title}</bdi>
@@ -69,6 +69,15 @@ export function CodeBlock({
         </label>
       )}
     </figure>
+  );
+}
+
+function CssIcon() {
+  return (
+    <svg viewBox="0 0 16 16" aria-label="CSS" role="img" className="size-3.5 shrink-0">
+      <rect width="16" height="16" rx="3" fill="#663399" />
+      <path d="M6.2 4 5 12M11 4 9.8 12M4 6.5h8M3.6 9.5h8" stroke="#fff" strokeWidth="1.2" />
+    </svg>
   );
 }
 

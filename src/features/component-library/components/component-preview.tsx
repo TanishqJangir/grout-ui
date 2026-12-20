@@ -1,17 +1,18 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { IconButton } from "@/components/ui/icon-button";
 import { Icon, type IconName } from "@/components/ui/icons";
 import { LiveStatus } from "@/components/ui/live-status";
 import { usePreviewFrame } from "@/hooks/use-preview-frame";
+import { libraryOf } from "@/registry";
 import { useNight } from "@/registry/ui/ascii-clouds";
 import { forwardSearchKey, useWorkspace, type Canvas, type Viewport } from "@/features/component-library/workspace-context";
 
-const viewports: { id: Viewport; label: string; icon: IconName; width?: number }[] = [
+const viewports: { id: Viewport; label: string; icon: IconName; width?: number; height?: number }[] = [
   { id: "desktop", label: "Desktop · full width", icon: "monitor" },
-  { id: "tablet", label: "Tablet · 768px", icon: "tablet", width: 768 },
-  { id: "mobile", label: "Mobile · 390px", icon: "phone", width: 390 },
+  { id: "tablet", label: "Tablet · 768px", icon: "tablet", width: 768, height: 1024 },
+  { id: "mobile", label: "Mobile · 390px", icon: "phone", width: 390, height: 844 },
 ];
 
 const canvases: { id: Canvas; label: string; icon: IconName }[] = [
@@ -39,7 +40,11 @@ export function ComponentPreview({
   const [fullscreen, setFullscreen] = useState(false);
   // A page colour to try the component on; empty is the theme's own background.
   const [bg, setBg] = useState("");
-  const width = viewports.find((v) => v.id === viewport)?.width;
+  const { width, height } = viewports.find((v) => v.id === viewport)!;
+  // A landing page is made for a whole window. In a shorter box it is laid out 720px tall and
+  // scaled down to fit, no wider than a laptop's window, so its parts keep the room they need.
+  const wholePage = libraryOf(href) === "landing page";
+  const framed = wholePage || width;
   const src = `/preview${href}`;
   const { ref: frame, run, loaded, onLoad, reload } = usePreviewFrame(src, { theme, canvas, bg }, (win) =>
     forwardSearchKey(win, () => setSearchOpen(true)),
@@ -119,8 +124,14 @@ export function ComponentPreview({
             href={src}
             target="_blank"
             rel="noreferrer"
-            aria-label="Open preview in a new tab"
-            title="Open in a new tab"
+            // Tablet and mobile open in a window of their own size; a tab would be as wide as the browser.
+            onClick={(event) => {
+              if (!width || event.ctrlKey || event.metaKey || event.shiftKey) return;
+              event.preventDefault();
+              window.open(src, "_blank", `popup,noreferrer,width=${width},height=${height}`);
+            }}
+            aria-label={width ? `Open preview in a ${width}px wide window` : "Open preview in a new tab"}
+            title={width ? `Open in a ${width}px wide window` : "Open in a new tab"}
             className="hidden size-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground sm:flex"
           >
             <Icon name="external" className="size-4" />
@@ -135,16 +146,27 @@ export function ComponentPreview({
         </div>
       </div>
 
-      <div className="relative mt-2 flex flex-1 justify-center overflow-hidden rounded-xl border border-border bg-canvas">
+      <div className="relative mt-2 flex flex-1 justify-center overflow-hidden rounded-xl border border-border bg-canvas [container-type:size]">
         <iframe
           key={run}
           ref={frame}
           src={src}
           title={`${name} live preview`}
           onLoad={onLoad}
-          style={{ width: width ?? "100%" }}
-          className={`max-w-full bg-background transition-[width,opacity] duration-500 ease-snappy ${
-            width ? "my-3 h-[calc(100%-1.5rem)] rounded-lg ring-1 ring-border" : "h-full"
+          style={
+            wholePage
+              ? ({
+                  "--scale": "min(1, tan(atan2(100cqh - 1.5rem, 720px)))",
+                  "--height": "calc((100cqh - 1.5rem) / var(--scale))",
+                  width: width ?? "calc(var(--height) * 2)",
+                  maxWidth: "calc(100cqw / var(--scale))",
+                  height: "var(--height)",
+                  scale: "var(--scale)",
+                } as CSSProperties)
+              : { width: width ?? "100%" }
+          }
+          className={`max-w-full shrink-0 origin-top bg-background transition-[width,opacity] duration-500 ease-snappy ${
+            framed ? "my-3 h-[calc(100%-1.5rem)] rounded-lg ring-1 ring-border" : "h-full"
           } ${loaded ? "opacity-100" : "opacity-0"}`}
         />
         {!loaded && (

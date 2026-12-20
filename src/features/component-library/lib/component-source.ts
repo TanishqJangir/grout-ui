@@ -1,5 +1,5 @@
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import { readdirSync, readFileSync } from "node:fs";
+import { join, relative } from "node:path";
 import type { ComponentDoc } from "@/registry";
 import { readProps, type PropInfo } from "./read-props";
 
@@ -11,6 +11,15 @@ export function readComponentSources(doc: ComponentDoc): ComponentSource[] {
     file,
     code: readFileSync(join(process.cwd(), "src/registry/ui", file), "utf8"),
   }));
+}
+
+// The files in the doc's assets folder, as paths under public.
+export function readAssets(doc: ComponentDoc): string[] {
+  if (!doc.assets) return [];
+  return readdirSync(join(process.cwd(), "public", doc.assets), { recursive: true, withFileTypes: true })
+    .filter((entry) => entry.isFile())
+    .map((entry) => relative(join(process.cwd(), "public"), join(entry.parentPath, entry.name)).replaceAll("\\", "/"))
+    .sort();
 }
 
 export type DocProp = PropInfo & { about: string };

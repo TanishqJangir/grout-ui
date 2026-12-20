@@ -24,6 +24,8 @@ export type ComponentDoc = {
   hint: string;
   // Files under src/registry/ui, in install order.
   files: string[];
+  // A folder under public with the pictures the files load, when they are not passed as props.
+  assets?: string;
   // npm packages the files import, beyond React and Tailwind. Drives the
   // install command; leave empty when there are none.
   dependencies: string[];

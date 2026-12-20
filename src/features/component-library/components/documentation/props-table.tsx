@@ -2,6 +2,13 @@ import type { DocProp } from "@/features/component-library/lib/component-source"
 import { Heading } from "./heading";
 
 export function PropsTable({ name, props }: { name: string; props: DocProp[] }) {
+  if (!props.length)
+    return (
+      <div>
+        <Heading>Props</Heading>
+        <p className="text-[13px] text-muted-foreground">{name} takes no props.</p>
+      </div>
+    );
   return (
     <div>
       <Heading>Props</Heading>
