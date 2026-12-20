@@ -30,6 +30,7 @@ const framing: Record<string, Framing> = {
   "project-stack": { page: 768 },
   "project-showcase": { page: 640 },
   "process-line-about": { page: 1440, scroll: 900 },
+  "ring-intro": { page: 1440, settle: 7000 },
   sky: { page: 1440, settle: 8000 },
 };
 
