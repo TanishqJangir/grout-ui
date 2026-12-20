@@ -31,15 +31,19 @@ export function Team() {
 }`,
   },
   usageNote:
-    "The drum fills its parent and sizes the cards to fit, so the parent needs a height. It holds at least 20 cards: shorter lists repeat until they reach it. Portraits around 7:10 crop the least.",
+    "The drum fills its parent and sizes the cards to fit, so the parent needs a height. Pass as many people as you like: the drum shows 20 places, shorter lists repeat to fill them, and longer ones take turns. Portraits around 7:10 crop the least.",
   props: [
-    { name: "people", about: "One card each: a unique id, name, role and image." },
+    { name: "people", about: "One card each: a unique id, name, role and image. There is no upper limit." },
+    { name: "speed", about: "How fast it turns on its own, in degrees a second. 0 keeps it still, and a negative number turns it the other way." },
+    { name: "glide", about: "How long a throw keeps spinning, in seconds. Higher goes further: the distance is the speed you let go at times this. 0 stops it where you let go." },
+    { name: "maxSpeed", about: "The fastest a throw can start, in degrees a second. Raise it together with glide for a hard pull that goes round several times." },
     { name: "label", about: "The gallery's accessible name." },
     { name: "className", about: "Extra classes for the stage." },
   ],
   notes: [
     "Real CSS 3D: the cards sit on one cylinder and the camera looks out from just behind its axis, so the lean at the edges comes from perspective.",
-    "Left alone it turns once in a little over two minutes. Hovering a card eases it to a stop; pressing stops it at once. A drag moves it with the pointer, and letting go throws it.",
+    "Left alone it turns slowly, at the speed you set. Hovering a card eases it to a stop; pressing stops it at once. A drag moves it with the pointer, and letting go throws it.",
+    "The curve stays the same however many people there are. Images beyond the first 20 load as their turn comes near.",
     "An up or down wheel turns the drum and still scrolls the page, so it never traps the reader. A sideways one only turns the drum.",
     "On touch, swipe sideways to turn it and tap a card to stop it and read the name. Up and down swipes scroll the page.",
     "Focus it and use the left and right arrow keys to bring each person to the middle.",

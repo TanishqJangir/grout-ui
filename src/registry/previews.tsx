@@ -445,7 +445,12 @@ export const previews: Record<string, ReactNode> = {
       <Playground
         of={ArcWave}
         props={{ people: arcWaveTeam, label: "Twenty anime portraits" }}
-        controls={{ people: { type: "items", min: 1 } }}
+        controls={{
+          people: { type: "items", min: 1 },
+          speed: { type: "range", min: -30, max: 30, step: 0.1, value: 2.7 },
+          glide: { type: "range", min: 0, max: 4, step: 0.01, value: 0.41 },
+          maxSpeed: { type: "range", label: "Max speed", min: 20, max: 600, step: 10, value: 140 },
+        }}
       />
     </div>
   ),

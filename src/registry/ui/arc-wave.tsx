@@ -10,30 +10,36 @@ export type ArcWavePerson = {
   image: string;
 };
 
-// Fewer cards than this leave the drum so tight that each one reads as a facet; the
-// people repeat to reach it.
-const LEAST_CARDS = 20;
+// Places round the drum. Fewer people repeat to fill it; more of them wait behind the
+// camera for their turn, so the drum keeps its curve however many there are.
+const PLACES = 20;
+const STEP = 360 / PLACES;
 // Centre to centre along the drum, in card widths.
 const PITCH = 1.0414;
+// The drum's radius, in card widths.
+const RADIUS = (PITCH * PLACES) / (2 * Math.PI);
 const DEG = 180 / Math.PI;
 
 // Degrees and seconds. Positive turns the drum to the right.
-const DRIFT = -2.7;
 const DRIFT_EASE = 0.22;
 const TOP_SPEED = 140;
-// Time constant of a throw: it travels speed × GLIDE before it stops.
+// Time constant of the wheel and the keys: they travel speed × GLIDE before they stop.
 const GLIDE = 0.41;
+// A throw this slow is over: the card under the mouse lights up.
+const CATCH = 8;
 const SHADE_EASE = 0.15;
 // Movement, in pixels, that turns a press into a drag.
 const SLOP = 4;
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
-// The same angle, between -180 and 180.
-const wrap = (deg: number) => ((((deg + 180) % 360) + 360) % 360) - 180;
+// The same place on a loop `around` degrees long, measured from its middle.
+const wrap = (deg: number, around: number) => ((((deg + around / 2) % around) + around) % around) - around / 2;
 // Cards dim as they turn away from the middle.
-const shadeAt = (deg: number) => 1 - 0.0085 * Math.abs(deg);
+const shadeAt = (deg: number) => Math.max(0, 1 - 0.0085 * Math.abs(deg));
 // Beyond this a card is beside or behind the camera.
 const inView = (deg: number) => Math.abs(deg) < 75;
+// Cards further off than this are waiting for a place, and their images are not loaded yet.
+const onDrum = (deg: number) => Math.abs(deg) <= 180;
 // Out from the drum's axis to its inner wall, `deg` round from the far side, facing in.
 // Posed card by card: a turning parent would sit behind a close camera, and Chrome then
 // ignores the pointer on everything inside it.
@@ -44,10 +50,16 @@ const pose = (deg: number) =>
 // the cards grow and lean in towards the edges. It fills its parent, which needs a height.
 export function ArcWave({
   people,
+  speed: idleSpeed = 2.7,
+  glide = 0.41,
+  maxSpeed = 140,
   label = "Our team",
   className = "",
 }: {
   people: ArcWavePerson[];
+  speed?: number;
+  glide?: number;
+  maxSpeed?: number;
   label?: string;
   className?: string;
 }) {
@@ -56,11 +68,18 @@ export function ArcWave({
   const cards = useMemo(
     () =>
       people.length
-        ? Array.from({ length: Math.ceil(LEAST_CARDS / people.length) }, () => people).flat()
+        ? Array.from({ length: Math.ceil(PLACES / people.length) }, () => people).flat()
         : [],
     [people],
   );
   const count = cards.length;
+  const around = count * STEP;
+
+  // Read by the loop, so that changing one does not send the drum back to its start.
+  const motion = useRef({ idleSpeed, glide, maxSpeed });
+  useEffect(() => {
+    motion.current = { idleSpeed, glide, maxSpeed };
+  }, [idleSpeed, glide, maxSpeed]);
 
   // Motion runs outside React: the loop writes styles directly.
   useEffect(() => {
@@ -68,12 +87,14 @@ export function ArcWave({
     const drum = drumRef.current;
     if (!root || !drum || !count) return;
     const items = [...drum.children] as HTMLElement[];
-    const step = 360 / count;
+    const images = items.map((item) => item.querySelector("img")!);
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
 
     let turn = 0;
     let speed = 0;
-    let drift = reduced.matches ? 0 : DRIFT;
+    // Let go of and still spinning, which lasts as long as `glide` says.
+    let thrown = false;
+    let drift = reduced.matches ? 0 : -motion.current.idleSpeed;
     let hovered: HTMLElement | null = null;
     let focused = false;
     let shown: HTMLElement | null = null;
@@ -88,7 +109,7 @@ export function ArcWave({
       // Recent [time, turn] samples, for the release speed.
       trail: [number, number][];
     } | null = null;
-    const shades = items.map((_, i) => shadeAt(wrap(i * step)));
+    const shades = items.map((_, i) => shadeAt(wrap(i * STEP, around)));
     let degPerPx = 0;
     let frame = 0;
     let before = 0;
@@ -105,18 +126,23 @@ export function ArcWave({
 
       if (!drag) {
         const stopped = hovered || focused || reduced.matches;
-        drift += ((stopped ? 0 : DRIFT) - drift) * (1 - Math.exp(-dt / DRIFT_EASE));
-        const fade = Math.exp(-dt / GLIDE);
-        turn += speed * GLIDE * (1 - fade) + drift * dt;
+        drift += ((stopped ? 0 : -motion.current.idleSpeed) - drift) * (1 - Math.exp(-dt / DRIFT_EASE));
+        const coast = thrown ? motion.current.glide : GLIDE;
+        const fade = Math.exp(-dt / coast);
+        turn += speed * coast * (1 - fade) + drift * dt;
         speed *= fade;
+        if (thrown && Math.abs(speed) < CATCH) {
+          thrown = false;
+          if (mouse) hovered = cardAt(mouse.x, mouse.y);
+        }
         if (speed && Math.abs(speed) < 1) {
           speed = 0;
           if (mouse) hovered = cardAt(mouse.x, mouse.y);
         }
       }
 
-      const middle = items[((Math.round(-turn / step) % count) + count) % count];
-      const active = drag ? null : (hovered ?? (focused ? middle : null));
+      const middle = items[((Math.round(-turn / STEP) % count) + count) % count];
+      const active = drag || thrown ? null : (hovered ?? (focused ? middle : null));
       if (active !== shown) {
         shown?.removeAttribute("data-active");
         active?.setAttribute("data-active", "");
@@ -124,8 +150,11 @@ export function ArcWave({
       }
       const ease = reduced.matches ? 1 : 1 - Math.exp(-dt / SHADE_EASE);
       items.forEach((item, i) => {
-        const angle = wrap(i * step + turn);
+        const angle = wrap(i * STEP + turn, around);
         shades[i] += ((item === active ? 1 : shadeAt(angle)) - shades[i]) * ease;
+        item.style.display = onDrum(angle) ? "" : "none";
+        if (!onDrum(angle)) return;
+        if (images[i].loading === "lazy") images[i].loading = "eager";
         item.style.transform = pose(angle);
         item.style.visibility = inView(angle) ? "visible" : "hidden";
         item.style.opacity = shades[i].toFixed(3);
@@ -136,6 +165,7 @@ export function ArcWave({
       if (e.button !== 0 || drag) return;
       // Pressing catches the drum at once, mid-throw included.
       speed = drift = 0;
+      thrown = false;
       const card = cardOf(e.target as Element);
       drag = { id: e.pointerId, x: e.clientX, from: turn, moved: false, card: card === hovered ? null : card, trail: [[e.timeStamp, turn]] };
     };
@@ -168,7 +198,10 @@ export function ArcWave({
       if (reduced.matches) return;
       // Where it was 90ms ago; holding still before letting go leaves it where it is.
       const [time, then] = trail.findLast(([t]) => e.timeStamp - t >= 90) ?? trail[0];
-      speed = clamp(((turn - then) / Math.max(e.timeStamp - time, 8)) * 1000, -TOP_SPEED, TOP_SPEED);
+      const { glide, maxSpeed } = motion.current;
+      if (glide <= 0) return;
+      speed = clamp(((turn - then) / Math.max(e.timeStamp - time, 8)) * 1000, -maxSpeed, maxSpeed);
+      thrown = Math.abs(speed) >= CATCH;
     };
 
     const onLeave = (e: PointerEvent) => {
@@ -185,7 +218,11 @@ export function ArcWave({
       if (sideways) e.preventDefault();
       const px = (sideways ? e.deltaX : e.deltaY) * (e.deltaMode === WheelEvent.DOM_DELTA_LINE ? 16 : 1);
       if (reduced.matches) turn -= px * degPerPx;
-      else speed = clamp(speed - (px * degPerPx) / GLIDE, -TOP_SPEED, TOP_SPEED);
+      else {
+        // A fast throw is not braked by the wheel's own limit.
+        const limit = Math.max(TOP_SPEED, Math.abs(speed));
+        speed = clamp(speed - (px * degPerPx) / (thrown ? motion.current.glide : GLIDE), -limit, limit);
+      }
     };
 
     const onFocus = () => (focused = root.matches(":focus-visible"));
@@ -197,17 +234,20 @@ export function ArcWave({
       focused = true;
       hovered = mouse = null;
       drift = 0;
+      // A key catches a throw, as a press does.
+      if (thrown) speed = 0;
+      thrown = false;
       // Just the speed that glides to a stop with the next card in the middle.
-      const goal = (Math.round((turn + speed * GLIDE) / step) + by) * step;
+      const goal = (Math.round((turn + speed * GLIDE) / STEP) + by) * STEP;
       if (reduced.matches) turn = goal;
       else speed = (goal - turn) / GLIDE;
     };
 
     const sized = new ResizeObserver(() => {
-      const radius = (items[0].offsetWidth * PITCH * count) / (2 * Math.PI);
+      const radius = drum.offsetWidth * RADIUS;
       degPerPx = radius ? DEG / radius : 0;
     });
-    sized.observe(items[0]);
+    sized.observe(drum);
 
     // Runs only while on screen.
     const seen = new IntersectionObserver(([entry]) => {
@@ -242,7 +282,7 @@ export function ArcWave({
       root.removeEventListener("blur", onBlur);
       root.removeEventListener("keydown", onKey);
     };
-  }, [count]);
+  }, [count, around]);
 
   return (
     <section
@@ -260,14 +300,14 @@ export function ArcWave({
           front card, in radii; narrow boxes bring it closer, so the few cards in sight still bow. */}
       <div
         className="absolute inset-0 grid place-items-center [--lens:1.1245] [--r:calc(var(--w)*var(--radius))] [--w:min(48.26cqh,max(30.16cqw,min(60cqw,300px)))] @max-2xl:[--lens:0.76]"
-        style={{ "--radius": (PITCH * count) / (2 * Math.PI) } as CSSProperties}
+        style={{ "--radius": RADIUS } as CSSProperties}
       >
         <ul
           ref={drumRef}
           className="relative aspect-[0.7033] w-(--w) [perspective:calc(var(--r)*var(--lens))]"
         >
           {cards.map((person, i) => {
-            const angle = wrap((i * 360) / count);
+            const angle = wrap(i * STEP, around);
             return (
               <li
                 key={i}
@@ -279,12 +319,14 @@ export function ArcWave({
                   transform: pose(angle),
                   opacity: shadeAt(angle).toFixed(3),
                   visibility: inView(angle) ? "visible" : "hidden",
+                  display: onDrum(angle) ? undefined : "none",
                 }}
               >
                 {/* eslint-disable-next-line @next/next/no-img-element -- plain img keeps it framework-free */}
                 <img
                   src={person.image}
                   alt=""
+                  loading={onDrum(angle) ? "eager" : "lazy"}
                   draggable={false}
                   decoding="async"
                   className="size-full bg-muted object-cover"
