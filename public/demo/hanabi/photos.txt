@@ -1,0 +1,36 @@
+Photos in cards/, all free to use under the Unsplash licence (https://unsplash.com/license).
+
+lanterns-stage  https://unsplash.com/photos/7sWbzy_-5Uw
+lanterns-white  https://unsplash.com/photos/2vU0lw1esrg
+lanterns-torii  https://unsplash.com/photos/f1Sb9dK4mpQ
+lanterns-gold  https://unsplash.com/photos/BagsIC-ulOw
+lanterns-dusk  https://unsplash.com/photos/ST5DRUB9qx0
+lanterns-striped  https://unsplash.com/photos/68Of_7N6k7M
+lanterns-round  https://unsplash.com/photos/VEPx6yfIzaA
+drums-row  https://unsplash.com/photos/DSFO0Fv5R7U
+drums-team  https://unsplash.com/photos/K5FkBUKTDNI
+drums-tower  https://unsplash.com/photos/QZovAEKWCTk
+drums-shrine  https://unsplash.com/photos/56o2iEsqqC8
+mikoshi-gold  https://unsplash.com/photos/SUFmd7YcwQc
+mikoshi-forest  https://unsplash.com/photos/Z6gBoUKCDO0
+dance-yukata  https://unsplash.com/photos/rf6wA6_d808
+dance-hats  https://unsplash.com/photos/JsqP9JDRLBU
+dance-hands  https://unsplash.com/photos/ImM56uRUTDU
+dance-circle  https://unsplash.com/photos/Yqx1m_sXT5I
+dance-stage  https://unsplash.com/photos/sK8igfzK3IY
+yukata-dusk  https://unsplash.com/photos/bnufXeJJRlg
+yukata-friends  https://unsplash.com/photos/g5dX7WZ6f4A
+food-ice  https://unsplash.com/photos/S9V8cZXrtnk
+food-takoyaki  https://unsplash.com/photos/O9keRareNeY
+food-griddle  https://unsplash.com/photos/NOsBuaIru7Q
+food-scoop  https://unsplash.com/photos/Em1Ym4E1rv8
+food-alley  https://unsplash.com/photos/Qau4-Ln2PZ0
+food-stall  https://unsplash.com/photos/rv7HCXIqqkY
+food-lanterns  https://unsplash.com/photos/bKX96buoEH8
+fireworks-yukata  https://unsplash.com/photos/lRny0x40Ckg
+fireworks-pink  https://unsplash.com/photos/oeKKVuPpZjE
+fireworks-gold  https://unsplash.com/photos/Wm7Di7tikRk
+fireworks-crowd  https://unsplash.com/photos/8ydcorUiLY8
+fireworks-flower  https://unsplash.com/photos/T8ecZtmSKv4
+river-lanterns  https://unsplash.com/photos/PpYRtDK8l0g
+river-stream  https://unsplash.com/photos/kME0oITwsgI

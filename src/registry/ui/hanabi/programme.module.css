@@ -1,0 +1,243 @@
+.root {
+  position: relative;
+  padding: clamp(3.5rem, 5vw, 5.5rem) var(--gutter) clamp(4.5rem, 8vw, 8rem);
+  color: #fff;
+  background:
+    radial-gradient(60rem 34rem at 72% 78%, color-mix(in oklab, var(--colour) 34%, transparent), transparent 70%),
+    linear-gradient(#17163b, #241a55);
+  overflow: hidden;
+}
+.heading {
+  text-align: center;
+}
+
+/* The rope sags like the curve in the SVG, and each lantern hangs from its own point on it. */
+.rope {
+  --sag: clamp(2rem, 6vw, 5.5rem);
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  justify-items: center;
+  margin: clamp(1.75rem, 2.6vw, 3rem) calc(var(--gutter) * -1) 0;
+}
+.rope svg {
+  position: absolute;
+  inset: 0 0 auto;
+  width: 100%;
+  height: var(--sag);
+  overflow: visible;
+  pointer-events: none;
+}
+.rope path {
+  fill: none;
+  stroke: #8a80c4;
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+.lantern {
+  position: relative;
+  width: clamp(3.7rem, 10vw, 9.5rem);
+  aspect-ratio: 0.86;
+  margin-top: calc(var(--sag) * var(--drop));
+  padding-top: 1.1rem;
+  color: #d8d2f5;
+  cursor: pointer;
+  transform-origin: 50% 0;
+  animation: sway 5s calc(var(--i) * -1.3s) ease-in-out infinite alternate;
+}
+/* The hook, then the cap and the base. */
+.lantern::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: calc(50% - 1px);
+  width: 2px;
+  height: 1.1rem;
+  background: #8a80c4;
+}
+.lantern span {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  border-radius: 46% / 44%;
+  background:
+    repeating-linear-gradient(transparent 0 10%, rgb(10 6 40 / 0.22) 10% 11.4%),
+    radial-gradient(circle at 50% 60%, #4a4186, #2c2563 75%);
+  transition:
+    color 0.3s,
+    box-shadow 0.4s;
+}
+.lantern span::before,
+.lantern span::after {
+  content: "";
+  position: absolute;
+  left: 30%;
+  width: 40%;
+  height: 7%;
+  border-radius: 4px;
+  background: #0d0a28;
+}
+.lantern span::before {
+  top: -3%;
+}
+.lantern span::after {
+  bottom: -3%;
+}
+.lantern b {
+  font-family: var(--display);
+  font-size: clamp(1.15rem, 3.1vw, 2.75rem);
+  line-height: 1.05;
+  font-weight: 400;
+}
+.lantern small {
+  font-size: clamp(0.75rem, 1.25vw, 1.0625rem);
+  font-weight: 700;
+}
+.lantern:hover span {
+  color: #fff;
+  box-shadow: 0 0 2.5rem color-mix(in oklab, var(--glow) 45%, transparent);
+}
+.lantern[aria-selected="true"] span {
+  color: #17163b;
+  background:
+    repeating-linear-gradient(transparent 0 10%, rgb(90 20 30 / 0.16) 10% 11.4%),
+    radial-gradient(circle at 50% 58%, #fffbe6, color-mix(in oklab, var(--glow) 55%, #ffe9b0) 48%, var(--glow) 82%);
+  box-shadow:
+    0 0 2rem var(--glow),
+    0 0 7rem color-mix(in oklab, var(--glow) 60%, transparent);
+}
+.root .lantern:focus-visible {
+  outline: none;
+}
+.lantern:focus-visible span {
+  outline: 3px solid #fff;
+  outline-offset: 5px;
+}
+@keyframes sway {
+  from {
+    rotate: -2.2deg;
+  }
+  to {
+    rotate: 2.2deg;
+  }
+}
+
+.night {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(2rem, 6vw, 6rem);
+  max-width: 82rem;
+  margin: clamp(2.5rem, 3.5vw, 4rem) auto 0;
+}
+.text {
+  animation: rise 0.6s var(--out) both;
+}
+.text h3 {
+  font-size: clamp(2.6rem, 4.9vw, 5rem);
+  color: var(--colour);
+}
+.text > p {
+  max-width: 34rem;
+  margin-top: 1.1rem;
+  font-size: clamp(1.0625rem, 1.4vw, 1.25rem);
+  line-height: 1.55;
+  color: #dcd7f6;
+}
+.text ol {
+  margin-top: 2.25rem;
+}
+.text li {
+  display: grid;
+  grid-template-columns: 5.25rem 1fr auto;
+  gap: 1rem;
+  align-items: baseline;
+  padding-block: 1rem;
+  border-top: 1px solid rgb(200 190 255 / 0.22);
+}
+.text time {
+  font-family: var(--display);
+  font-size: 1.375rem;
+  color: var(--colour);
+}
+.text li b {
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+.text li span {
+  font-size: 0.9375rem;
+  color: #b9b1e4;
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 1.5rem;
+  }
+}
+
+/* A hand of four photos, fanned from the bottom. */
+.photos {
+  position: relative;
+  height: clamp(20rem, 38vw, 34rem);
+}
+.photos img {
+  --turn: calc((var(--i) - 1.5) * 12deg);
+  position: absolute;
+  bottom: 6%;
+  left: calc(50% + (var(--i) - 1.5) * clamp(1.4rem, 3.4vw, 3.25rem));
+  width: auto;
+  max-width: none;
+  height: 74%;
+  translate: -50% 0;
+  border-radius: 1rem;
+  transform-origin: 50% 135%;
+  rotate: var(--turn);
+  box-shadow: 0 1.5rem 2.5rem -1.5rem rgb(5 2 30 / 0.8);
+  animation: fan 0.8s calc(var(--i) * 60ms) var(--out) both;
+  transition: translate 0.4s var(--out);
+}
+.photos img:hover {
+  translate: -50% -1.25rem;
+}
+@keyframes fan {
+  from {
+    opacity: 0;
+    rotate: 0deg;
+    translate: -50% 4rem;
+  }
+}
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+@media (max-width: 860px) {
+  .night {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .photos {
+    order: -1;
+    height: min(21rem, 74vw);
+  }
+  .text li {
+    grid-template-columns: 4.25rem 1fr;
+  }
+  .text li span {
+    grid-column: 2;
+    margin-top: -0.75rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lantern,
+  .text,
+  .photos img {
+    animation: none;
+  }
+}

@@ -1,0 +1,208 @@
+/* Paper by day, indigo by night, and the colours of the lanterns in between. */
+.page {
+  --ink: #17163b;
+  --soft: #56537c;
+  --paper: #f1f1f8;
+  --line: #d6d5e8;
+  --display: "Reggae One", var(--font-geist-sans), sans-serif;
+  --gutter: clamp(1.25rem, 3.4vw, 3.5rem);
+  --out: cubic-bezier(0.22, 1, 0.36, 1);
+  color-scheme: light;
+  color: var(--ink);
+  background: var(--paper);
+  font-family: "Zen Maru Gothic", var(--font-geist-sans), sans-serif;
+  font-weight: 500;
+  overflow-x: clip;
+}
+.page :is(h1, h2, h3) {
+  font-family: var(--display);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+  text-wrap: balance;
+}
+.page h2 {
+  font-size: clamp(2.4rem, 5vw, 4.75rem);
+}
+.page :is(a, button):focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+/* The name starts big, and shrinks to its place as the wheel lifts. */
+.header {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 5rem;
+  padding-inline: 1.75rem;
+}
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+  font-family: var(--display);
+  font-size: 1.625rem;
+  line-height: 1;
+}
+.logo svg {
+  width: 1.35em;
+  color: #e23325;
+}
+.header .logo {
+  transform-origin: 0 0;
+  transition: scale 1.1s 0.25s var(--out);
+}
+.page section:not([data-open]) > .header .logo {
+  scale: 1.9;
+}
+.header nav,
+.footer nav {
+  display: flex;
+  gap: clamp(1rem, 2.4vw, 2.25rem);
+  font-weight: 700;
+}
+.header nav {
+  transition: opacity 0.6s 0.5s;
+}
+.page section:not([data-open]) > .header nav {
+  opacity: 0;
+}
+.header nav a:hover,
+.footer nav a:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.35em;
+}
+
+.pitch {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1.5rem 4rem;
+  padding: 1.75rem 1.75rem 2rem;
+}
+.pitch h1 {
+  max-width: 13em;
+  font-size: clamp(2.35rem, 5vw, 5.25rem);
+}
+.pitch > div {
+  flex: 0 0 auto;
+  width: 21rem;
+}
+.pitch p {
+  font-size: 1.0625rem;
+  line-height: 1.5;
+  color: var(--soft);
+}
+.pitch b {
+  font-weight: 700;
+  color: var(--ink);
+}
+.button {
+  display: inline-flex;
+  align-items: center;
+  height: 3.25rem;
+  margin-top: 1.1rem;
+  padding-inline: 1.6rem;
+  border-radius: 1.625rem;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  color: #fff;
+  background: #d62b1f;
+  transition: background-color 0.2s;
+}
+.button:hover {
+  background: #b01d17;
+}
+
+.finale {
+  position: relative;
+  height: max(100svh, 40rem);
+  overflow: hidden;
+  color: #fff;
+  background: #100a29;
+}
+.river,
+.sky {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.river {
+  object-fit: cover;
+  object-position: 50% 100%;
+}
+.sky {
+  cursor: crosshair;
+  touch-action: pan-y;
+}
+.crowd {
+  position: absolute;
+  left: 50%;
+  bottom: -1px;
+  width: max(100%, 62rem);
+  max-width: none;
+  translate: -50% 38%;
+  pointer-events: none;
+}
+.goodnight {
+  position: absolute;
+  inset: clamp(4rem, 14vh, 9rem) var(--gutter) auto;
+  text-align: center;
+  pointer-events: none;
+  text-shadow: 0 2px 24px rgb(16 10 41 / 0.7);
+}
+.goodnight h2 {
+  font-size: clamp(2.75rem, 8.2vw, 8.25rem);
+}
+.goodnight p {
+  margin-top: 1.1rem;
+  font-size: clamp(1.0625rem, 1.5vw, 1.3rem);
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 2.5rem;
+  padding: 2rem var(--gutter) 2.25rem;
+  color: #dcd7f6;
+  background: #100a29;
+}
+.footer .logo {
+  color: #fff;
+}
+.page .footer a:focus-visible {
+  outline-color: #fff;
+}
+
+@media (max-width: 860px) {
+  .header {
+    height: 4rem;
+    padding-inline: 1.25rem;
+  }
+  .header nav a:not(:last-child) {
+    display: none;
+  }
+  .pitch {
+    flex-direction: column;
+    align-items: start;
+    gap: 0.9rem;
+    padding: 1.25rem 1.25rem 1.5rem;
+  }
+  .pitch > div {
+    width: auto;
+    max-width: 30rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .header .logo,
+  .header nav {
+    transition: none;
+  }
+}

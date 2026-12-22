@@ -16,6 +16,7 @@ import { Clutch, type ClutchItem } from "./ui/clutch";
 import { ArcWave } from "./ui/arc-wave";
 import { ReelSlider, type Reel } from "./ui/reel-slider";
 import { RingIntro } from "./ui/ring-intro";
+import { Hanabi } from "./ui/hanabi/hanabi";
 import { Nanairo } from "./ui/nanairo/nanairo";
 import { Playground, type Control } from "./playground";
 import { PetalsDemo } from "./petals-demo";
@@ -443,6 +444,7 @@ export const previews: Record<string, ReactNode> = {
       />
     </div>
   ),
+  "/landing-page/immersive/hanabi": <Hanabi />,
   "/landing-page/immersive/nanairo": <Nanairo />,
   "/component/elements/card-orbit": (
     <div className={center}>
