@@ -13,6 +13,7 @@ import { asciiBanner } from "./metadata/component/banners/ascii-banner";
 import { asciiCard } from "./metadata/component/cards/ascii-card";
 import { asciiClouds } from "./metadata/component/banners/ascii-clouds";
 import { koiPond } from "./metadata/background/pixel-art/koi-pond";
+import { seaTrain } from "./metadata/background/pixel-art/sea-train";
 import { asciiFlowTrail } from "./metadata/component/effects/ascii-flow-trail";
 import { projectShowcase } from "./metadata/component/sections/project-showcase";
 import { cardOrbit } from "./metadata/component/elements/card-orbit";
@@ -58,7 +59,7 @@ export const registry: ComponentDoc[] = [
 ];
 
 // Backgrounds, shown under /background in the same order.
-export const backgrounds: ComponentDoc[] = [koiPond];
+export const backgrounds: ComponentDoc[] = [seaTrain, koiPond];
 
 // Whole page sections, shown under /section in the same order.
 export const sections: ComponentDoc[] = [processLineAbout, takingANap, ghosted];

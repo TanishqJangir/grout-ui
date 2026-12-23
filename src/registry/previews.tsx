@@ -8,6 +8,7 @@ import { AsciiBanner } from "./ui/ascii-banner";
 import { AsciiCard } from "./ui/ascii-card";
 import { AsciiClouds } from "./ui/ascii-clouds";
 import { KoiPond } from "./ui/koi-pond";
+import { SeaTrain } from "./ui/sea-train";
 import { AsciiFlowTrail } from "./ui/ascii-flow-trail";
 import { CardOrbit } from "./ui/card-orbit";
 import { StretchableIdCard } from "./ui/stretchable-id-card";
@@ -333,6 +334,28 @@ export const previews: Record<string, ReactNode> = {
     <div className={center}>
       <AsciiClouds className="h-56 max-w-4xl rounded-xl sm:h-72" />
     </div>
+  ),
+  "/background/pixel-art/sea-train": (
+    <Playground
+      of={SeaTrain}
+      props={{ className: "h-dvh" }}
+      controls={{
+        theme: {
+          type: "select",
+          value: "dusk",
+          options: [
+            ["dawn", "Dawn"],
+            ["day", "Day"],
+            ["dusk", "Dusk"],
+            ["night", "Night"],
+            ["rain", "Rain"],
+          ],
+        },
+        clouds: { type: "toggle", value: true },
+        speed: { type: "range", min: 0, max: 3, step: 0.1, value: 1 },
+        pixelSize: { type: "range", label: "Pixel size", min: 2, max: 10, value: 3 },
+      }}
+    />
   ),
   "/background/pixel-art/koi-pond": (
     <Playground
