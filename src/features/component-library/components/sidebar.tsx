@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { IconButton } from "@/components/ui/icon-button";
 import { Icon, Logo } from "@/components/ui/icons";
-import { GitHubLink, SiteNav } from "@/components/ui/site-nav";
+import { GitHubLink, SiteMenu } from "@/components/ui/site-nav";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { componentHref, library, libraryOf } from "@/registry";
 import { useIsMac, useWorkspace } from "@/features/component-library/workspace-context";
@@ -56,7 +56,7 @@ export function Sidebar({ onClose }: { onClose?: () => void }) {
         )}
       </div>
 
-      <div className="border-b border-border px-3 pb-3">
+      <div className="border-b border-border px-3 pb-2">
         <button
           type="button"
           onClick={() => setSearchOpen(true)}
@@ -66,7 +66,9 @@ export function Sidebar({ onClose }: { onClose?: () => void }) {
           Search
           <kbd className="ml-auto font-sans text-xs">{isMac ? "⌘K" : "Ctrl K"}</kbd>
         </button>
-        <SiteNav className="mt-3 grid" />
+        <div className="mt-3">
+          <SiteMenu />
+        </div>
       </div>
 
       <nav ref={nav} aria-label={lib.title} className="min-h-0 flex-1 overflow-y-auto px-3 pb-6">

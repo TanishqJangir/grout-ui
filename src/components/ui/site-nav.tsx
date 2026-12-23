@@ -2,7 +2,9 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useId, useRef } from "react";
 import { siteConfig } from "@/lib/site";
+import { Icon } from "./icons";
 
 const links = [
   { href: "/component", label: "Components" },
@@ -10,8 +12,7 @@ const links = [
   { href: "/landing-page", label: "Landing pages" },
 ];
 
-// The site's main links, shared by the header, the homepage and
-// the docs menu on small screens.
+// The site's main links, shared by the header and the homepage.
 export function SiteNav({ className = "" }: { className?: string }) {
   const pathname = usePathname();
   return (
@@ -30,6 +31,49 @@ export function SiteNav({ className = "" }: { className?: string }) {
         );
       })}
     </nav>
+  );
+}
+
+// The same links as a dropdown, for the sidebar. It grows with the list above.
+export function SiteMenu() {
+  const pathname = usePathname();
+  const id = useId();
+  const menu = useRef<HTMLElement>(null);
+  const isCurrent = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
+  return (
+    <>
+      <button
+        type="button"
+        popoverTarget={id}
+        className="flex h-9 w-full items-center justify-between rounded-lg px-3 text-sm font-medium transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:-outline-offset-2"
+      >
+        <span className="sr-only">Browse: </span>
+        {links.find(({ href }) => isCurrent(href))?.label}
+        <Icon name="chevronDown" className="size-3.5 text-muted-foreground" />
+      </button>
+      {/* Popovers sit in the top layer, so this is placed against the window: the sidebar
+          always starts at its top left, and the button ends 148px down. */}
+      <nav
+        ref={menu}
+        id={id}
+        popover="auto"
+        aria-label="Main"
+        className="fixed inset-auto top-[152px] left-3 w-[232px] rounded-xl border border-border bg-surface p-1 text-foreground shadow-xl shadow-black/20 transition-[opacity,translate] duration-150 ease-snappy starting:open:-translate-y-1 starting:open:opacity-0"
+      >
+        {links.map(({ href, label }) => (
+          <Link
+            key={href}
+            href={href}
+            onClick={() => menu.current?.hidePopover()}
+            aria-current={pathname === href ? "page" : isCurrent(href) ? "true" : undefined}
+            className="group flex h-9 items-center justify-between rounded-lg px-3 text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 aria-[current]:text-foreground"
+          >
+            {label}
+            <Icon name="check" className="hidden size-3.5 group-aria-[current]:block" />
+          </Link>
+        ))}
+      </nav>
+    </>
   );
 }
 
