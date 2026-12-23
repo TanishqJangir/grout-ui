@@ -2,7 +2,7 @@ import { SiteHeader } from "@/components/ui/site-header";
 import { SiteNav } from "@/components/ui/site-nav";
 import { siteConfig } from "@/lib/site";
 import { LibraryCard, LivePreview } from "@/features/component-library";
-import { componentHref, landingPages, registry, sections } from "@/registry";
+import { backgrounds, componentHref, landingPages, registry, sections } from "@/registry";
 import { Footer } from "./components/footer";
 import { Section } from "./components/section";
 import { Hero } from "./sections/hero";
@@ -10,7 +10,7 @@ import { Hero } from "./sections/hero";
 const featured = ["reel-slider", "deal-wheel", "clutch", "koi-pond", "stretchable-id-card", "ascii-card"];
 
 export function HomePage() {
-  const picks = registry.filter((doc) => featured.includes(doc.slug));
+  const picks = [...registry, ...backgrounds].filter((doc) => featured.includes(doc.slug));
   picks.sort((a, b) => featured.indexOf(a.slug) - featured.indexOf(b.slug));
 
   return (
@@ -18,7 +18,7 @@ export function HomePage() {
       <div className="fixed inset-x-0 top-0 z-40 bg-background/75 backdrop-blur-xl">
         <SiteHeader />
         {/* Too narrow for the header's links, so they get a row of their own. */}
-        <SiteNav className="flex justify-center pb-2 md:hidden" />
+        <SiteNav className="flex justify-center-safe overflow-x-auto pb-2 [scrollbar-width:none] md:hidden" />
       </div>
       <main className="flex-1">
         <Hero />

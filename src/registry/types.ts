@@ -1,4 +1,4 @@
-import type { Category, LandingPageGroup, SectionGroup } from "@/registry/categories";
+import type { BackgroundGroup, Category, LandingPageGroup, SectionGroup } from "@/registry/categories";
 
 // Only the description lives here: names, types, defaults and whether a prop is
 // required are read from the component source, so they cannot drift.
@@ -13,7 +13,7 @@ export type ComponentDoc = {
   name: string;
   // The exported component function, read for its props.
   component: string;
-  category: Category | SectionGroup | LandingPageGroup;
+  category: Category | BackgroundGroup | SectionGroup | LandingPageGroup;
   description: string;
   isNew: boolean;
   // Paints the whole page in its own colours, so its preview offers no theme or background.

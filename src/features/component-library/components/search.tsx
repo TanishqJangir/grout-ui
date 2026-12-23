@@ -15,6 +15,12 @@ const entries = [
     href: "/component",
   },
   {
+    name: "All backgrounds",
+    category: "Browse",
+    description: "Every background, grouped by look",
+    href: "/background",
+  },
+  {
     name: "All sections",
     category: "Browse",
     description: "Every whole page section, grouped by type",

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { HomePage } from "@/features/homepage";
 
 const description =
-  "Interactive React components, sections and whole landing pages. Copy the source into your project and make it yours.";
+  "Interactive React components, backgrounds, sections and whole landing pages. Copy the source into your project and make it yours.";
 
 // shortcut: no metadataBase or og:image until a production domain and a social image exist.
 export const metadata: Metadata = {

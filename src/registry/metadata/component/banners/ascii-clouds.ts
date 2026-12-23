@@ -5,7 +5,7 @@ export const asciiClouds: ComponentDoc = {
   slug: "ascii-clouds",
   name: "ASCII Clouds",
   component: "AsciiClouds",
-  category: "Backgrounds",
+  category: "Banners",
   description:
     "A sky of drifting ASCII clouds with a sun by day and a moon by night.",
   isNew: true,

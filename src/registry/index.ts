@@ -1,4 +1,5 @@
 import {
+  backgroundGroupDescriptions,
   categoryDescriptions,
   landingPageGroupDescriptions,
   sectionGroupDescriptions,
@@ -10,8 +11,8 @@ import { takingANap } from "./metadata/section/404-pages/taking-a-nap";
 import { ghosted } from "./metadata/section/404-pages/ghosted";
 import { asciiBanner } from "./metadata/component/banners/ascii-banner";
 import { asciiCard } from "./metadata/component/cards/ascii-card";
-import { asciiClouds } from "./metadata/component/backgrounds/ascii-clouds";
-import { koiPond } from "./metadata/component/backgrounds/koi-pond";
+import { asciiClouds } from "./metadata/component/banners/ascii-clouds";
+import { koiPond } from "./metadata/background/pixel-art/koi-pond";
 import { asciiFlowTrail } from "./metadata/component/effects/ascii-flow-trail";
 import { projectShowcase } from "./metadata/component/sections/project-showcase";
 import { cardOrbit } from "./metadata/component/elements/card-orbit";
@@ -39,7 +40,6 @@ export type { ComponentDoc, Prop } from "./types";
 export const registry: ComponentDoc[] = [
   asciiBanner,
   asciiClouds,
-  koiPond,
   asciiFlowTrail,
   asciiCard,
   globeOrb,
@@ -57,13 +57,16 @@ export const registry: ComponentDoc[] = [
   unfoldingRing,
 ];
 
+// Backgrounds, shown under /background in the same order.
+export const backgrounds: ComponentDoc[] = [koiPond];
+
 // Whole page sections, shown under /section in the same order.
 export const sections: ComponentDoc[] = [processLineAbout, takingANap, ghosted];
 
 // Full landing pages, shown under /landing-page in the same order.
 export const landingPages: ComponentDoc[] = [hanabi, nanairo];
 
-export const allDocs = [...registry, ...sections, ...landingPages];
+export const allDocs = [...registry, ...backgrounds, ...sections, ...landingPages];
 
 export const getComponentDoc = (href: string) => allDocs.find((doc) => componentHref(doc) === href);
 
@@ -74,15 +77,17 @@ export const componentsIn = (category: Category) =>
 // A slug alone is only unique within its category.
 export const componentHref = (doc: ComponentDoc) => `${groupOf(doc).href}/${doc.slug}`;
 
-// The components, sections and landing pages share one library UI; this is what differs.
-export type LibraryKind = "component" | "section" | "landing page";
+// The components, backgrounds, sections and landing pages share one library UI; this is what differs.
+export type LibraryKind = "component" | "background" | "section" | "landing page";
 
 export const libraryOf = (pathname: string): LibraryKind =>
   pathname.startsWith("/landing-page")
     ? "landing page"
     : pathname.startsWith("/section")
       ? "section"
-      : "component";
+      : pathname.startsWith("/background")
+        ? "background"
+        : "component";
 
 export type LibraryGroup = {
   name: string;
@@ -116,6 +121,7 @@ function buildLibrary(
 
 const libraries = {
   component: buildLibrary("/component", "Components", registry, categoryDescriptions),
+  background: buildLibrary("/background", "Backgrounds", backgrounds, backgroundGroupDescriptions),
   section: buildLibrary("/section", "Sections", sections, sectionGroupDescriptions),
   "landing page": buildLibrary("/landing-page", "Landing pages", landingPages, landingPageGroupDescriptions),
 };

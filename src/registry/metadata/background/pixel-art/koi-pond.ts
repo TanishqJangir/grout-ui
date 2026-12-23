@@ -5,7 +5,7 @@ export const koiPond: ComponentDoc = {
   slug: "koi-pond",
   name: "Koi Pond",
   component: "KoiPond",
-  category: "Backgrounds",
+  category: "Pixel art",
   description:
     "A pixel-art garden pond with a waterfall and five koi that swim around each other. All of it is drawn in code.",
   isNew: true,

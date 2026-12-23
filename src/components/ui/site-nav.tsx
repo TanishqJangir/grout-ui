@@ -8,6 +8,7 @@ import { Icon } from "./icons";
 
 const links = [
   { href: "/component", label: "Components" },
+  { href: "/background", label: "Backgrounds" },
   { href: "/section", label: "Sections" },
   { href: "/landing-page", label: "Landing pages" },
 ];
@@ -24,7 +25,7 @@ export function SiteNav({ className = "" }: { className?: string }) {
             key={href}
             href={href}
             aria-current={pathname === href ? "page" : inside ? "true" : undefined}
-            className="flex h-8 items-center rounded-lg px-3 text-sm whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-foreground/40 aria-[current]:text-foreground"
+            className="flex h-8 items-center rounded-lg px-2 text-sm whitespace-nowrap sm:px-3 text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-foreground/40 aria-[current]:text-foreground"
           >
             {label}
           </Link>

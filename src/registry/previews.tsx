@@ -316,7 +316,7 @@ const blends: [string, string][] = ["Normal", "Add", "Screen", "Multiply", "Diff
 
 const center = "flex min-h-dvh w-full items-center justify-center p-6 sm:p-12";
 
-// Only components get a Playground: sections and landing pages show no props bar.
+// Only components and backgrounds get a Playground: sections and landing pages show no props bar.
 export const previews: Record<string, ReactNode> = {
   "/component/banners/ascii-banner": (
     <div className={center}>
@@ -329,12 +329,12 @@ export const previews: Record<string, ReactNode> = {
       </div>
     </div>
   ),
-  "/component/backgrounds/ascii-clouds": (
+  "/component/banners/ascii-clouds": (
     <div className={center}>
       <AsciiClouds className="h-56 max-w-4xl rounded-xl sm:h-72" />
     </div>
   ),
-  "/component/backgrounds/koi-pond": (
+  "/background/pixel-art/koi-pond": (
     <Playground
       of={KoiPond}
       props={{ className: "h-dvh" }}
