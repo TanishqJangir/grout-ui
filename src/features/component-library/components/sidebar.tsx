@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { IconButton } from "@/components/ui/icon-button";
 import { Icon, Logo } from "@/components/ui/icons";
 import { GitHubLink, SiteNav } from "@/components/ui/site-nav";
@@ -20,6 +20,14 @@ export function Sidebar({ onClose }: { onClose?: () => void }) {
   const { setSearchOpen, setNavCollapsed } = useWorkspace();
   const isMac = useIsMac();
   const nav = useRef<HTMLElement>(null);
+  const [closed, setClosed] = useState<string[]>([]);
+
+  // Arriving at a component (from search, say) opens its section, so the current entry always shows.
+  const [lastPathname, setLastPathname] = useState(pathname);
+  if (pathname !== lastPathname) {
+    setLastPathname(pathname);
+    setClosed(closed.filter((href) => !pathname.startsWith(`${href}/`)));
+  }
 
   // In a long library the current entry can sit below the fold.
   useEffect(() => {
@@ -48,7 +56,7 @@ export function Sidebar({ onClose }: { onClose?: () => void }) {
         )}
       </div>
 
-      <div className="px-3">
+      <div className="border-b border-border px-3 pb-3">
         <button
           type="button"
           onClick={() => setSearchOpen(true)}
@@ -61,37 +69,56 @@ export function Sidebar({ onClose }: { onClose?: () => void }) {
         <SiteNav className="mt-3 grid" />
       </div>
 
-      <nav ref={nav} aria-label={lib.title} className="mt-3 min-h-0 flex-1 overflow-y-auto px-3 pb-6">
-        {lib.groups.map((group) => (
-          <div key={group.slug} className="mt-4">
-            <Link
-              href={group.href}
-              aria-current={pathname === group.href ? "page" : undefined}
-              className={`${row} text-[13px] text-muted-foreground/75`}
-            >
-              {group.name}
-            </Link>
-            <ul>
-              {group.items.map((doc) => {
-                const href = componentHref(doc);
-                return (
-                  <li key={doc.slug}>
-                    <Link
-                      href={href}
-                      aria-current={pathname === href ? "page" : undefined}
-                      className={`${row} text-foreground/85`}
-                    >
-                      {doc.name}
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-        ))}
+      <nav ref={nav} aria-label={lib.title} className="min-h-0 flex-1 overflow-y-auto px-3 pb-6">
+        {lib.groups.map((group) => {
+          const open = !closed.includes(group.href);
+          return (
+            <div key={group.slug} className="mt-4">
+              <div className="relative">
+                <Link
+                  href={group.href}
+                  aria-current={pathname === group.href ? "page" : undefined}
+                  className={`${row} pr-9 text-[13px] text-muted-foreground/75`}
+                >
+                  {group.name}
+                </Link>
+                <button
+                  type="button"
+                  aria-label={`${group.name} section`}
+                  aria-expanded={open}
+                  onClick={() =>
+                    setClosed(open ? [...closed, group.href] : closed.filter((href) => href !== group.href))
+                  }
+                  className="absolute top-0.5 right-0.5 flex size-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2"
+                >
+                  <Icon
+                    name="chevronRight"
+                    className={`size-3.5 transition-transform duration-200 ${open ? "rotate-90" : ""}`}
+                  />
+                </button>
+              </div>
+              <ul hidden={!open} className="ml-3">
+                {group.items.map((doc) => {
+                  const href = componentHref(doc);
+                  return (
+                    <li key={doc.slug}>
+                      <Link
+                        href={href}
+                        aria-current={pathname === href ? "page" : undefined}
+                        className={`${row} text-foreground/85`}
+                      >
+                        {doc.name}
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          );
+        })}
       </nav>
 
-      <div className="flex shrink-0 items-center px-3.5 py-3">
+      <div className="flex shrink-0 items-center border-t border-border px-3.5 py-3">
         <GitHubLink />
         <ThemeToggle />
       </div>
