@@ -97,7 +97,7 @@ function compose() {
 }
 
 // Plays on a loop once turned on. Goes quiet while the tab is hidden.
-export function createNightSound() {
+export function createLullaby() {
   let audio: AudioContext | undefined
   let on = false
 

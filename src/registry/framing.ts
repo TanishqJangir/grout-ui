@@ -30,7 +30,7 @@ const framing: Record<string, Framing> = {
   "/component/sections/project-showcase": { page: 640 },
   "/section/process/process-line-about": { page: 1440, scroll: 900 },
   "/section/404-pages/taking-a-nap": { page: 1280 },
-  "/section/404-pages/moonlit-nap": { page: 1280 },
+  "/section/404-pages/ghosted": { page: 1280 },
   "/component/3d/ring-intro": { page: 1440 },
   "/component/3d/deal-wheel": { page: 1440 },
   "/landing-page/immersive/hanabi": { page: 1440 },

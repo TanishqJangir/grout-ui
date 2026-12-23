@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { UnfoldingRing } from "./ui/unfolding-ring";
 import { ProcessLineAbout } from "./ui/process-line-about";
 import { TakingANap } from "./ui/taking-a-nap/taking-a-nap";
-import { MoonlitNap } from "./ui/moonlit-nap/moonlit-nap";
+import { Ghosted } from "./ui/ghosted/ghosted";
 import { TOOLS } from "./about-tools";
 import { AsciiBanner } from "./ui/ascii-banner";
 import { AsciiCard } from "./ui/ascii-card";
@@ -575,7 +575,7 @@ export const previews: Record<string, ReactNode> = {
     />
   ),
   "/section/404-pages/taking-a-nap": <TakingANap />,
-  "/section/404-pages/moonlit-nap": <MoonlitNap />,
+  "/section/404-pages/ghosted": <Ghosted />,
   "/component/sections/project-showcase": (
     <div className="mx-auto w-full max-w-4xl px-4 py-8 sm:px-8 sm:py-16">
       <Playground

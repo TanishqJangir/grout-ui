@@ -7,7 +7,7 @@ import {
 import { unfoldingRing } from "./metadata/component/sections/unfolding-ring";
 import { processLineAbout } from "./metadata/section/process/process-line-about";
 import { takingANap } from "./metadata/section/404-pages/taking-a-nap";
-import { moonlitNap } from "./metadata/section/404-pages/moonlit-nap";
+import { ghosted } from "./metadata/section/404-pages/ghosted";
 import { asciiBanner } from "./metadata/component/banners/ascii-banner";
 import { asciiCard } from "./metadata/component/cards/ascii-card";
 import { asciiClouds } from "./metadata/component/backgrounds/ascii-clouds";
@@ -58,7 +58,7 @@ export const registry: ComponentDoc[] = [
 ];
 
 // Whole page sections, shown under /section in the same order.
-export const sections: ComponentDoc[] = [processLineAbout, takingANap, moonlitNap];
+export const sections: ComponentDoc[] = [processLineAbout, takingANap, ghosted];
 
 // Full landing pages, shown under /landing-page in the same order.
 export const landingPages: ComponentDoc[] = [hanabi, nanairo];
