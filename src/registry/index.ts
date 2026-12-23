@@ -5,7 +5,7 @@ import {
   sectionGroupDescriptions,
   type Category,
 } from "./categories";
-import { unfoldingRing } from "./metadata/component/sections/unfolding-ring";
+import { unfoldingRing } from "./metadata/section/hero/unfolding-ring";
 import { processLineAbout } from "./metadata/section/process/process-line-about";
 import { takingANap } from "./metadata/section/404-pages/taking-a-nap";
 import { ghosted } from "./metadata/section/404-pages/ghosted";
@@ -55,14 +55,13 @@ export const registry: ComponentDoc[] = [
   ringIntro,
   dealWheel,
   projectShowcase,
-  unfoldingRing,
 ];
 
 // Backgrounds, shown under /background in the same order.
 export const backgrounds: ComponentDoc[] = [seaTrain, koiPond];
 
 // Whole page sections, shown under /section in the same order.
-export const sections: ComponentDoc[] = [processLineAbout, takingANap, ghosted];
+export const sections: ComponentDoc[] = [unfoldingRing, processLineAbout, takingANap, ghosted];
 
 // Full landing pages, shown under /landing-page in the same order.
 export const landingPages: ComponentDoc[] = [hanabi, nanairo];

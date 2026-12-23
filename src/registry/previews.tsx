@@ -544,47 +544,33 @@ export const previews: Record<string, ReactNode> = {
       />
     </div>
   ),
-  "/component/sections/unfolding-ring": (
-    <Playground
-      of={UnfoldingRing}
-      props={{
-        items: ringItems,
-        hint: "Twenty legends, one wheel.",
-        children: (
-          <>
-            <h1 className="text-[clamp(2rem,4.2vw,3rem)] leading-none font-semibold tracking-[-0.025em] text-balance text-foreground">
-              Every colour has a{" "}
-              <span className="bg-[linear-gradient(100deg,#fcd34d,#f97316_55%,#dc2626)] bg-clip-text text-transparent">
-                legend.
-              </span>
-            </h1>
-            <p className="mt-3 max-w-[32rem] text-base leading-[1.625] font-medium text-pretty text-muted-foreground">
-              Twenty heroes, from Ace&apos;s red flames to Kokushibo&apos;s midnight black, set
-              along one turning arc.
-            </p>
-            <div className="mt-5 flex flex-wrap justify-center gap-2">
-              <a
-                href="#"
-                className="inline-flex h-10 items-center rounded-xl bg-foreground px-5 text-[13px] font-semibold text-background transition-opacity hover:opacity-85"
-              >
-                Explore the wheel
-              </a>
-              <a
-                href="#"
-                className="inline-flex h-10 items-center rounded-xl border border-border px-5 text-[13px] font-semibold text-foreground transition-colors hover:bg-surface"
-              >
-                Suggest a hero
-              </a>
-            </div>
-          </>
-        ),
-      }}
-      controls={{
-        hint: { type: "text", wide: true },
-        items: { type: "items", min: 1 },
-        zoomOnClick: { type: "toggle", label: "Zoom on click", value: true },
-      }}
-    />
+  "/section/hero/unfolding-ring": (
+    <UnfoldingRing items={ringItems} hint="Twenty legends, one wheel.">
+      <h1 className="text-[clamp(2rem,4.2vw,3rem)] leading-none font-semibold tracking-[-0.025em] text-balance text-foreground">
+        Every colour has a{" "}
+        <span className="bg-[linear-gradient(100deg,#fcd34d,#f97316_55%,#dc2626)] bg-clip-text text-transparent">
+          legend.
+        </span>
+      </h1>
+      <p className="mt-3 max-w-[32rem] text-base leading-[1.625] font-medium text-pretty text-muted-foreground">
+        Twenty heroes, from Ace&apos;s red flames to Kokushibo&apos;s midnight black, set
+        along one turning arc.
+      </p>
+      <div className="mt-5 flex flex-wrap justify-center gap-2">
+        <a
+          href="#"
+          className="inline-flex h-10 items-center rounded-xl bg-foreground px-5 text-[13px] font-semibold text-background transition-opacity hover:opacity-85"
+        >
+          Explore the wheel
+        </a>
+        <a
+          href="#"
+          className="inline-flex h-10 items-center rounded-xl border border-border px-5 text-[13px] font-semibold text-foreground transition-colors hover:bg-surface"
+        >
+          Suggest a hero
+        </a>
+      </div>
+    </UnfoldingRing>
   ),
   "/section/process/process-line-about": (
     <ProcessLineAbout

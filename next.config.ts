@@ -18,6 +18,11 @@ const nextConfig: NextConfig = {
         destination: "/background/pixel-art/koi-pond",
         permanent: true,
       },
+      {
+        source: "/component/sections/unfolding-ring",
+        destination: "/section/hero/unfolding-ring",
+        permanent: true,
+      },
     ];
   },
   turbopack: {

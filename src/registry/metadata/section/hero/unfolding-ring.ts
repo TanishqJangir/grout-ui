@@ -5,7 +5,7 @@ export const unfoldingRing: ComponentDoc = {
   slug: "unfolding-ring",
   name: "Unfolding Ring",
   component: "UnfoldingRing",
-  category: "Sections",
+  category: "Hero",
   description:
     "A ring of portrait cards that unrolls into a wide arc as you scroll, then walks the cards along it.",
   isNew: true,
