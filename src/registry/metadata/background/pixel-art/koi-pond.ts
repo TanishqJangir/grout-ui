@@ -10,7 +10,7 @@ export const koiPond: ComponentDoc = {
     "A pixel-art garden pond with a waterfall and five koi that swim around each other. All of it is drawn in code.",
   isNew: true,
   ownColours: true,
-  hint: "Click the water for ripples",
+  hint: "Click the water for ripples, or a koi to startle it",
   files: ["koi-pond.tsx"],
   dependencies: [],
   requirements: plainRequirements,
@@ -21,7 +21,7 @@ export const koiPond: ComponentDoc = {
     example: `<KoiPond className="h-96 rounded-xl" />`,
   },
   usageNote:
-    "Click or tap the water to send out ripples. The pond has its own colours and looks the same in light and dark mode.",
+    "Click or tap the water to send out ripples, or a koi to make it dart away. The pond has its own colours and looks the same in light and dark mode.",
   props: [
     {
       name: "className",
@@ -29,6 +29,7 @@ export const koiPond: ComponentDoc = {
     },
     { name: "speed", about: "How fast everything moves. 1 is normal, 0 stops it." },
     { name: "pixelSize", about: "Size of one square pixel of the art, in CSS pixels." },
+    { name: "startle", about: "Whether a koi darts away when it is clicked." },
   ],
   notes: [
     "Uses WebGL. Without it, the pond is a plain green box.",

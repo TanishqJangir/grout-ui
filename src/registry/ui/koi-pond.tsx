@@ -508,6 +508,9 @@ type Koi = {
   size: number
   heading: number
   beat: number
+  // 1 when just startled, fading to 0, and the way it turns to get away: 1 is right, -1 left.
+  fright: number
+  veer: number
   // Head to tail. The rest of the body is towed along behind the head.
   spine: Point[]
 }
@@ -521,8 +524,19 @@ function makeShoal(W: number, H: number, k: number): Koi[] {
     const x = W * (0.5 + 0.25 * cos(a))
     const y = H * (0.54 + 0.24 * sin(a))
     const spine = range(JOINTS).map((i): Point => [x - cos(heading) * i * STEP * k, y - sin(heading) * i * STEP * k])
-    return { sprite: paintKoi(id), fin, size: SIZES[id], heading, beat: id * 1.7, spine }
+    return { sprite: paintKoi(id), fin, size: SIZES[id], heading, beat: id * 1.7, fright: 0, veer: 1, spine }
   })
+}
+
+const FRIGHT_SECONDS = 1.6
+
+// Scares the koi under a point, if there is one.
+function startleAt(shoal: Koi[], [x, y]: Point, k: number) {
+  const koi = shoal.find(({ spine, size }) => spine.some(([jx, jy]) => hypot(jx - x, jy - y) < (HALF + 8) * size * k))
+  if (!koi) return
+  const [hx, hy] = koi.spine[0]
+  koi.fright = 1
+  koi.veer = sin(atan2(y - hy, x - hx) - koi.heading) > 0 ? -1 : 1
 }
 
 function swim(shoal: Koi[], dt: number, t: number, W: number, H: number, k: number) {
@@ -545,9 +559,13 @@ function swim(shoal: Koi[], dt: number, t: number, W: number, H: number, k: numb
     // Near the bank, turning back outweighs everything else, or a crowd could push one ashore.
     const out = hypot((x - W / 2) / (W * 0.47), (y - H * 0.55) / (H * 0.36))
     const bank = clamp((out - 0.55) * 2.6, 0, 1)
-    koi.heading += (clamp(turn, -1.1, 1.1) * (1 - bank) + 1.5 * bank * toward(W / 2 - x, H * 0.55 - y)) * dt
-    const pace = (72 + 16 * sin(t * 0.6 + id * 1.8)) * k
-    koi.beat += dt * (3.6 + id * 0.15)
+    koi.fright = max(0, koi.fright - dt / FRIGHT_SECONDS)
+    const dash = koi.fright ** 2
+    const rush = 1 + 4.5 * dash
+    // The bank turns a rushing koi just as much faster, so it never overshoots.
+    koi.heading += ((clamp(turn, -1.1, 1.1) + 3 * dash * koi.veer) * (1 - bank) + 1.5 * rush * bank * toward(W / 2 - x, H * 0.55 - y)) * dt
+    const pace = (72 + 16 * sin(t * 0.6 + id * 1.8)) * k * rush
+    koi.beat += dt * (3.6 + id * 0.15) * rush
     koi.spine[0] = [x + cos(koi.heading) * pace * dt, y + sin(koi.heading) * pace * dt]
     const reach = STEP * koi.size * k
     for (let i = 1; i < JOINTS; i++) {
@@ -780,22 +798,27 @@ function makeWater(canvas: HTMLCanvasElement) {
 
 /* --------------------------------- Component -------------------------------- */
 
-// Five koi in a pixel-art pond, drawn entirely in code. Click the water for ripples.
+// Five koi in a pixel-art pond, drawn entirely in code. Click the water for ripples,
+// or a koi to startle it.
 export function KoiPond({
   className = 'h-96',
   speed = 1,
   pixelSize = 4,
+  startle = true,
 }: {
   className?: string
   speed?: number
   pixelSize?: number
+  startle?: boolean
 }) {
   const boxRef = useRef<HTMLDivElement>(null)
-  // Read on every frame, so changing the speed does not restart the pond.
+  // Read on every frame, so changing these does not restart the pond.
   const speedRef = useRef(speed)
+  const startleRef = useRef(startle)
   useEffect(() => {
     speedRef.current = speed
-  }, [speed])
+    startleRef.current = startle
+  }, [speed, startle])
 
   useEffect(() => {
     const box = boxRef.current!
@@ -903,7 +926,9 @@ export function KoiPond({
       const { zones } = garden
       const [wet] = zones.getContext('2d')!.getImageData(u * zones.width, v * zones.height, 1, 1).data
       if (wet < 128) return
-      ripples = [...ripples.slice(1 - RIPPLES), { at: [u * W, v * H], born: clock }]
+      const point: Point = [u * W, v * H]
+      ripples = [...ripples.slice(1 - RIPPLES), { at: point, born: clock }]
+      if (startleRef.current) startleAt(shoal, point, fish)
     }
 
     const onLost = (event: Event) => {

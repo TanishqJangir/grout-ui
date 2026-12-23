@@ -341,6 +341,7 @@ export const previews: Record<string, ReactNode> = {
       controls={{
         speed: { type: "range", min: 0, max: 3, step: 0.1, value: 1 },
         pixelSize: { type: "range", label: "Pixel size", min: 2, max: 10, value: 4 },
+        startle: { type: "toggle", label: "Startle on click", value: true },
       }}
     />
   ),
