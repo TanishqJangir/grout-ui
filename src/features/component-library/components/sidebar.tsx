@@ -103,11 +103,15 @@ export function Sidebar({ onClose }: { onClose?: () => void }) {
                 {group.items.map((doc) => {
                   const href = componentHref(doc);
                   return (
-                    <li key={doc.slug}>
+                    <li
+                      key={doc.slug}
+                      // The line down from the section: a branch to each component, rounded off at the last.
+                      className="relative pl-3 before:absolute before:top-0 before:left-0 before:h-1/2 before:w-2.5 before:border-b before:border-l before:border-foreground/20 after:absolute after:bottom-0 after:left-0 after:h-1/2 after:w-px after:bg-foreground/20 last:before:rounded-bl-md last:after:hidden"
+                    >
                       <Link
                         href={href}
                         aria-current={pathname === href ? "page" : undefined}
-                        className={`${row} text-foreground/85`}
+                        className={`${row} pl-2 text-foreground/85`}
                       >
                         {doc.name}
                       </Link>
