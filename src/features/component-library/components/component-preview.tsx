@@ -32,6 +32,14 @@ export function ComponentPreview({ href, name, hint, ownColours = false }: Previ
   const wholePage = libraryOf(href) === "landing page";
   const tall = wholePage && !width && !fullscreen;
   const room = width ? "(100cqh - 1.5rem)" : "100cqh";
+  // Beside the open docs panel the desktop preview shrinks like a picture: it stays laid out at
+  // full width and is scaled into the room left (27.75rem is the 420px panel and the padding).
+  const shrink =
+    !width && !fullscreen
+      ? `xl:w-[calc(100cqw-1.5rem)] xl:origin-left xl:transition-[scale] xl:duration-300 xl:ease-snappy ${
+          panel ? "xl:scale-[tan(atan2(100cqw_-_27.75rem,100cqw_-_1.5rem))]" : ""
+        }`
+      : "";
   const src = `/preview${href}`;
   const { ref: frame, run, loaded, onLoad, reload } = usePreviewFrame(src, { theme, canvas: "plain", bg }, (win) => {
     forwardSearchKey(win, () => setSearchOpen(true));
@@ -138,7 +146,7 @@ export function ComponentPreview({ href, name, hint, ownColours = false }: Previ
       <div
         className={`relative flex justify-center overflow-hidden rounded-2xl bg-canvas ring-1 ring-border [container-type:size] ${
           tall ? "aspect-2/1 max-h-[calc(100dvh-4.75rem)] flex-[1_0_auto]" : "flex-1"
-        }`}
+        } ${shrink}`}
       >
         <iframe
           key={run}

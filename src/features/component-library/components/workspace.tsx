@@ -24,8 +24,9 @@ export function Workspace({ doc, sections }: { doc: PreviewDoc; sections: Record
 
   return (
     <div className="flex min-h-0 flex-1">
-      <div className="relative flex min-w-0 flex-1 overflow-hidden">
-        <main className="flex min-w-0 flex-1 flex-col overflow-y-auto">
+      {/* A container only from xl: on small screens the docs panel is fixed to the window. */}
+      <div className="relative flex min-w-0 flex-1 overflow-hidden xl:[container-type:inline-size]">
+        <main className="flex min-w-0 flex-1 flex-col overflow-x-hidden overflow-y-auto">
           <ComponentPreview {...doc} />
         </main>
 
