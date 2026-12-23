@@ -16,6 +16,8 @@ import { Clutch, type ClutchItem } from "./ui/clutch";
 import { ArcWave } from "./ui/arc-wave";
 import { ReelSlider, type Reel } from "./ui/reel-slider";
 import { RingIntro } from "./ui/ring-intro";
+import { DealWheel } from "./ui/deal-wheel";
+import { CARDS } from "./ui/hanabi/festival";
 import { Hanabi } from "./ui/hanabi/hanabi";
 import { Nanairo } from "./ui/nanairo/nanairo";
 import { Playground, type Control } from "./playground";
@@ -441,6 +443,21 @@ export const previews: Record<string, ReactNode> = {
         of={RingIntro}
         props={{ images: introImages, name: "Tanishq Jangir" }}
         controls={{ name: { type: "text" }, images: { type: "items", min: 8, replay: true } }}
+      />
+    </div>
+  ),
+  // Hanabi's own cards: 34 photos, enough to close the wheel.
+  "/component/3d/deal-wheel": (
+    <div className="relative h-dvh overflow-hidden">
+      <Playground
+        of={DealWheel}
+        props={{ cards: CARDS, label: "A summer festival in photos" }}
+        controls={{
+          cards: { type: "items", min: 1 },
+          radius: { type: "range", min: 600, max: 1600, step: 10, value: 1010 },
+          drift: { type: "range", min: -40, max: 40, value: 7 },
+          tip: { type: "range", label: "Tilt", min: 0, max: 40, value: 12 },
+        }}
       />
     </div>
   ),

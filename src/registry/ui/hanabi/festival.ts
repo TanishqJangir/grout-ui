@@ -1,4 +1,4 @@
-import type { WheelCard } from "./deal-wheel";
+import type { WheelCard } from "../deal-wheel";
 
 export type Night = {
   day: string;

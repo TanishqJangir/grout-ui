@@ -33,6 +33,7 @@ const framing: Record<string, Framing> = {
   "/component/sections/project-showcase": { page: 640 },
   "/section/process/process-line-about": { page: 1440, scroll: 900 },
   "/component/3d/ring-intro": { page: 1440, settle: 7000 },
+  "/component/3d/deal-wheel": { page: 1440, settle: 9000 },
   "/landing-page/immersive/hanabi": { page: 1440, settle: 9000 },
   "/landing-page/immersive/nanairo": { page: 1440, settle: 8000 },
 };

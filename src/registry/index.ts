@@ -21,6 +21,7 @@ import { clutch } from "./metadata/component/cards/clutch";
 import { arcWave } from "./metadata/component/3d/arc-wave";
 import { reelSlider } from "./metadata/component/3d/reel-slider";
 import { ringIntro } from "./metadata/component/3d/ring-intro";
+import { dealWheel } from "./metadata/component/3d/deal-wheel";
 import { hanabi } from "./metadata/landing-page/immersive/hanabi";
 import { nanairo } from "./metadata/landing-page/immersive/nanairo";
 import type { ComponentDoc } from "./types";
@@ -48,6 +49,7 @@ export const registry: ComponentDoc[] = [
   arcWave,
   reelSlider,
   ringIntro,
+  dealWheel,
   projectShowcase,
   unfoldingRing,
 ];

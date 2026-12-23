@@ -1,7 +1,6 @@
 "use client";
 
-import { useEffect, useRef, type CSSProperties, type KeyboardEvent } from "react";
-import { Burst } from "./burst";
+import { useEffect, useRef, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
 import styles from "./deal-wheel.module.css";
 
 export type WheelCard = {
@@ -42,6 +41,8 @@ function liftEase(x: number) {
 // Fills its parent, which needs a size, and may draw outside it.
 export function DealWheel({
   cards,
+  label = "Cards",
+  back,
   radius = 1010,
   drift = 7,
   tip = 12,
@@ -51,6 +52,8 @@ export function DealWheel({
   onPick,
 }: {
   cards: WheelCard[];
+  label?: string;
+  back?: ReactNode;
   radius?: number;
   drift?: number;
   tip?: number;
@@ -270,7 +273,7 @@ export function DealWheel({
   }
 
   return (
-    <div ref={viewRef} role="group" aria-label="What you will see" className={styles.view} onKeyDown={onKeyDown}>
+    <div ref={viewRef} role="group" aria-label={label} className={styles.view} onKeyDown={onKeyDown}>
       <div ref={stageRef} className={styles.stage}>
         {cards.map((card, i) => (
           <button
@@ -295,7 +298,7 @@ export function DealWheel({
               </span>
             </span>
             <span aria-hidden className={styles.back}>
-              <Burst />
+              {back}
             </span>
           </button>
         ))}

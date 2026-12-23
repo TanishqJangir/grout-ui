@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { DealWheel } from "./deal-wheel";
+import { DealWheel } from "../deal-wheel";
+import { Burst } from "./burst";
 import { CARDS } from "./festival";
 import styles from "./opening.module.css";
 
@@ -75,6 +76,12 @@ export function Opening({
         <div className={styles.wheel}>
           <DealWheel
             cards={CARDS}
+            label="What you will see"
+            back={
+              <span className={styles.back}>
+                <Burst />
+              </span>
+            }
             skip={skip}
             onDeal={(progress) => {
               countRef.current!.textContent = String(Math.round(progress * 100));
