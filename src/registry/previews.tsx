@@ -5,6 +5,7 @@ import { TOOLS } from "./about-tools";
 import { AsciiBanner } from "./ui/ascii-banner";
 import { AsciiCard } from "./ui/ascii-card";
 import { AsciiClouds } from "./ui/ascii-clouds";
+import { KoiPond } from "./ui/koi-pond";
 import { AsciiFlowTrail } from "./ui/ascii-flow-trail";
 import { CardOrbit } from "./ui/card-orbit";
 import { StretchableIdCard } from "./ui/stretchable-id-card";
@@ -330,6 +331,16 @@ export const previews: Record<string, ReactNode> = {
     <div className={center}>
       <AsciiClouds className="h-56 max-w-4xl rounded-xl sm:h-72" />
     </div>
+  ),
+  "/component/backgrounds/koi-pond": (
+    <Playground
+      of={KoiPond}
+      props={{ className: "h-dvh" }}
+      controls={{
+        speed: { type: "range", min: 0, max: 3, step: 0.1, value: 1 },
+        pixelSize: { type: "range", label: "Pixel size", min: 2, max: 10, value: 4 },
+      }}
+    />
   ),
   "/component/effects/ascii-flow-trail": (
     <Playground

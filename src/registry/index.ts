@@ -9,6 +9,7 @@ import { processLineAbout } from "./metadata/section/process/process-line-about"
 import { asciiBanner } from "./metadata/component/banners/ascii-banner";
 import { asciiCard } from "./metadata/component/cards/ascii-card";
 import { asciiClouds } from "./metadata/component/backgrounds/ascii-clouds";
+import { koiPond } from "./metadata/component/backgrounds/koi-pond";
 import { asciiFlowTrail } from "./metadata/component/effects/ascii-flow-trail";
 import { projectShowcase } from "./metadata/component/sections/project-showcase";
 import { cardOrbit } from "./metadata/component/elements/card-orbit";
@@ -37,6 +38,7 @@ export type { ComponentDoc, Prop } from "./types";
 export const registry: ComponentDoc[] = [
   asciiBanner,
   asciiClouds,
+  koiPond,
   asciiFlowTrail,
   asciiCard,
   globeOrb,
