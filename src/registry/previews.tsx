@@ -25,6 +25,7 @@ import { CARDS } from "./ui/hanabi/festival";
 import { Hanabi } from "./ui/hanabi/hanabi";
 import { Nanairo } from "./ui/nanairo/nanairo";
 import { Playground, type Control } from "./playground";
+import { AsciiSkyDemo } from "./ascii-sky-demo";
 import { PetalsDemo } from "./petals-demo";
 import { arcWaveTeam } from "./arc-wave-team";
 import { allDocs, componentHref } from "@/registry";
@@ -368,6 +369,7 @@ export const previews: Record<string, ReactNode> = {
       }}
     />
   ),
+  "/background/ascii/ascii-sky": <AsciiSkyDemo />,
   "/component/effects/ascii-flow-trail": (
     <Playground
       of={AsciiFlowTrail}

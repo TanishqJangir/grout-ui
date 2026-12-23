@@ -12,6 +12,7 @@ import { ghosted } from "./metadata/section/404-pages/ghosted";
 import { asciiBanner } from "./metadata/component/banners/ascii-banner";
 import { asciiCard } from "./metadata/component/cards/ascii-card";
 import { asciiClouds } from "./metadata/component/banners/ascii-clouds";
+import { asciiSky } from "./metadata/background/ascii/ascii-sky";
 import { koiPond } from "./metadata/background/pixel-art/koi-pond";
 import { seaTrain } from "./metadata/background/pixel-art/sea-train";
 import { asciiFlowTrail } from "./metadata/component/effects/ascii-flow-trail";
@@ -58,7 +59,7 @@ export const registry: ComponentDoc[] = [
 ];
 
 // Backgrounds, shown under /background in the same order.
-export const backgrounds: ComponentDoc[] = [seaTrain, koiPond];
+export const backgrounds: ComponentDoc[] = [seaTrain, koiPond, asciiSky];
 
 // Whole page sections, shown under /section in the same order.
 export const sections: ComponentDoc[] = [unfoldingRing, processLineAbout, takingANap, ghosted];

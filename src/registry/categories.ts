@@ -16,6 +16,7 @@ export const categories = Object.keys(categoryDescriptions) as Category[];
 // Backgrounds live under /background, grouped by how they look.
 export const backgroundGroupDescriptions = {
   "Pixel art": "Living scenes drawn in square pixels.",
+  ASCII: "Scenes typed out in characters.",
 };
 
 export type BackgroundGroup = keyof typeof backgroundGroupDescriptions;

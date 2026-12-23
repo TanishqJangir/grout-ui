@@ -21,6 +21,7 @@ const framing: Record<string, Framing> = {
   "/component/banners/ascii-clouds": { page: 640 },
   "/background/pixel-art/sea-train": { page: 1280 },
   "/background/pixel-art/koi-pond": { page: 1280 },
+  "/background/ascii/ascii-sky": { page: 1280 },
   "/component/cards/clutch": { zoom: 1.15, x: 60 },
   "/component/elements/globe-orb": { zoom: 5.5 },
   "/component/elements/petals": { page: 480 },
