@@ -60,7 +60,7 @@ function Highlight({ text, query }: { text: string; query: string }) {
   return (
     <>
       {text.slice(0, at)}
-      <mark className="rounded-[3px] bg-amber-200/70 text-inherit dark:bg-amber-400/25">
+      <mark className="rounded-[3px] bg-foreground/15 text-inherit">
         {text.slice(at, at + query.length)}
       </mark>
       {text.slice(at + query.length)}
@@ -137,9 +137,9 @@ export function Search() {
         search("");
       }}
       onClick={(event) => event.target === dialog.current && setSearchOpen(false)}
-      className="mx-auto mt-[12vh] w-[min(560px,calc(100vw-2rem))] max-w-none scale-[0.98] overflow-hidden rounded-xl border border-border bg-background p-0 text-foreground opacity-0 shadow-2xl shadow-black/20 transition-[opacity,scale,display,overlay] transition-discrete duration-200 ease-snappy backdrop:bg-black/30 backdrop:opacity-0 backdrop:backdrop-blur-[2px] backdrop:transition-[opacity,display,overlay] backdrop:transition-discrete backdrop:duration-200 open:scale-100 open:opacity-100 open:backdrop:opacity-100 starting:open:scale-[0.98] starting:open:opacity-0 starting:open:backdrop:opacity-0"
+      className="mx-auto mt-[12vh] w-[min(620px,calc(100vw-2rem))] max-w-none scale-[0.98] overflow-hidden rounded-2xl bg-surface p-0 ring-1 ring-border text-foreground opacity-0 shadow-2xl shadow-black/20 transition-[opacity,scale,display,overlay] transition-discrete duration-200 ease-snappy backdrop:bg-black/60 backdrop:opacity-0 backdrop:backdrop-blur-sm backdrop:transition-[opacity,display,overlay] backdrop:transition-discrete backdrop:duration-200 open:scale-100 open:opacity-100 open:backdrop:opacity-100 starting:open:scale-[0.98] starting:open:opacity-0 starting:open:backdrop:opacity-0"
     >
-      <div className="flex h-12 items-center gap-2.5 border-b border-border px-4">
+      <div className="flex h-14 items-center gap-3 border-b border-border px-5">
         <Icon name="search" className="size-4 text-muted-foreground" />
         <input
           autoFocus
@@ -161,7 +161,7 @@ export function Search() {
           aria-controls="search-results"
           aria-activedescendant={results[active] ? `search-${active}` : undefined}
           aria-autocomplete="list"
-          className="h-full min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
+          className="h-full min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground"
         />
         {query && (
           <button
@@ -235,7 +235,7 @@ export function Search() {
         </div>
       )}
 
-      <div className="flex h-9 items-center gap-4 border-t border-border bg-surface px-4 text-[11px] text-muted-foreground">
+      <div className="flex h-9 items-center gap-4 border-t border-border px-5 text-[11px] text-muted-foreground">
         <span className="flex items-center gap-1.5">
           <kbd className="font-sans">↑↓</kbd> Navigate
         </span>

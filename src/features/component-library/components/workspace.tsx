@@ -1,37 +1,16 @@
 "use client";
 
-import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
-import { IconButton } from "@/components/ui/icon-button";
 import { Icon } from "@/components/ui/icons";
-import { library, libraryOf } from "@/registry";
 import { useWorkspace, type Tab } from "@/features/component-library/workspace-context";
-import { Breadcrumb, type PageLink } from "./breadcrumb";
 import { ComponentPreview } from "./component-preview";
-import { DocsPanel, docTabs } from "./docs-panel";
+import { DocsPanel } from "./docs-panel";
 
-export function Workspace({
-  doc,
-  previous,
-  next,
-  sections,
-}: {
-  doc: {
-    href: string;
-    name: string;
-    category: PageLink;
-    description: string;
-    hint: string;
-    isNew: boolean;
-    ownColours?: boolean;
-  };
-  previous?: PageLink;
-  next?: PageLink;
-  sections: Record<Tab, ReactNode>;
-}) {
-  const { panel, setPanel, lastTab } = useWorkspace();
-  const lib = library(libraryOf(usePathname()));
+export type PreviewDoc = { href: string; name: string; hint: string; ownColours?: boolean };
+
+// Nothing but the component: its name and controls on one row, the docs behind one button.
+export function Workspace({ doc, sections }: { doc: PreviewDoc; sections: Record<Tab, ReactNode> }) {
+  const { panel, setPanel } = useWorkspace();
 
   // Esc closes the panel, unless a dialog (search, menu) is taking it.
   useEffect(() => {
@@ -47,53 +26,7 @@ export function Workspace({
     <div className="flex min-h-0 flex-1">
       <div className="relative flex min-w-0 flex-1 overflow-hidden">
         <main className="flex min-w-0 flex-1 flex-col overflow-y-auto">
-          <header className="px-4 pt-5 sm:px-8 sm:pt-7">
-            <Breadcrumb trail={[{ name: lib.title, href: lib.href }, doc.category]} current={doc.name} />
-
-            <div className="mt-3 flex items-center gap-3">
-              <h1 className="text-2xl font-semibold tracking-tight">{doc.name}</h1>
-              {doc.isNew && (
-                <span className="rounded-full bg-emerald-500/10 px-2 py-0.5 text-[11px] font-medium text-emerald-700 ring-1 ring-emerald-600/20 ring-inset dark:text-emerald-400">
-                  New
-                </span>
-              )}
-              <div className="ml-auto flex items-center gap-1">
-                <button
-                  type="button"
-                  onClick={() => setPanel("overview")}
-                  className="flex h-8 items-center gap-1.5 rounded-md border border-border px-2.5 text-[13px] font-medium md:hidden"
-                >
-                  <Icon name="info" />
-                  Docs
-                </button>
-                {previous && (
-                  <Link
-                    href={previous.href}
-                    aria-label={`Previous: ${previous.name}`}
-                    title={previous.name}
-                    className="hidden size-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground sm:flex"
-                  >
-                    <Icon name="arrowLeft" />
-                  </Link>
-                )}
-                {next && (
-                  <Link
-                    href={next.href}
-                    aria-label={`Next: ${next.name}`}
-                    title={next.name}
-                    className="hidden size-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground sm:flex"
-                  >
-                    <Icon name="arrowRight" />
-                  </Link>
-                )}
-              </div>
-            </div>
-            <p className="mt-1.5 max-w-2xl text-sm text-pretty text-muted-foreground">
-              {doc.description}
-            </p>
-          </header>
-
-          <ComponentPreview href={doc.href} name={doc.name} hint={doc.hint} ownColours={doc.ownColours} />
+          <ComponentPreview {...doc} />
         </main>
 
         {panel && (
@@ -107,38 +40,6 @@ export function Workspace({
         )}
         <DocsPanel name={doc.name} sections={sections} />
       </div>
-
-      {/* A floating dock rather than a strip: it shares the page background and
-          sits beside whatever is open, so it reads as part of the layout. */}
-      <nav
-        aria-label="Documentation"
-        className="hidden shrink-0 flex-col pt-5 pr-2.5 sm:pt-7 md:flex"
-      >
-        <div className="flex flex-col items-center gap-0.5 rounded-xl border border-border bg-surface p-1">
-          <IconButton
-            icon={panel ? "panelRightClose" : "panelRightOpen"}
-            label={panel ? "Hide docs" : "Show docs"}
-            side="left"
-            active={panel !== null}
-            aria-expanded={panel !== null}
-            onClick={() => setPanel(panel ? null : lastTab)}
-            className="size-8 data-active:bg-background data-active:shadow-[0_0_0_1px_var(--border)]"
-          />
-          <span aria-hidden className="my-1 h-px w-4 bg-border" />
-          {docTabs.map((tab) => (
-            <IconButton
-              key={tab.id}
-              icon={tab.icon}
-              label={panel === tab.id ? `Close ${tab.label}` : tab.label}
-              side="left"
-              active={panel === tab.id}
-              aria-pressed={panel === tab.id}
-              onClick={() => setPanel(panel === tab.id ? null : tab.id)}
-              className="size-8 before:absolute before:top-1/2 before:-left-[5px] before:h-3.5 before:w-0.5 before:-translate-y-1/2 before:scale-y-0 before:rounded-full before:bg-foreground before:transition-transform before:duration-200 data-active:bg-background data-active:shadow-[0_0_0_1px_var(--border)] data-active:before:scale-y-100"
-            />
-          ))}
-        </div>
-      </nav>
     </div>
   );
 }
@@ -160,11 +61,11 @@ export function TabLink({ tab, children }: { tab: Tab; children: ReactNode }) {
 
 export function WorkspaceSkeleton() {
   return (
-    <div aria-busy="true" aria-label="Loading component" className="flex min-h-0 flex-1 flex-col px-4 pt-5 pb-8 sm:px-8 sm:pt-7 md:mr-12">
-      <div className="h-3 w-48 animate-pulse rounded bg-muted" />
-      <div className="mt-4 h-7 w-56 animate-pulse rounded bg-muted" />
-      <div className="mt-3 h-4 w-96 max-w-full animate-pulse rounded bg-muted" />
-      <div className="mt-9 flex-1 animate-pulse rounded-xl border border-border bg-canvas" />
+    <div aria-busy="true" aria-label="Loading component" className="flex min-h-0 flex-1 flex-col px-3 pb-3">
+      <div className="flex h-16 items-center px-2">
+        <div className="h-5 w-32 animate-pulse rounded bg-muted" />
+      </div>
+      <div className="flex-1 animate-pulse rounded-2xl bg-canvas" />
     </div>
   );
 }

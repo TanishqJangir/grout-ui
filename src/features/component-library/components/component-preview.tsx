@@ -3,11 +3,12 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { IconButton } from "@/components/ui/icon-button";
 import { Icon, type IconName } from "@/components/ui/icons";
-import { LiveStatus } from "@/components/ui/live-status";
 import { usePreviewFrame } from "@/hooks/use-preview-frame";
 import { libraryOf } from "@/registry";
 import { useNight } from "@/registry/ui/ascii-clouds";
-import { forwardSearchKey, useWorkspace, type Canvas, type Viewport } from "@/features/component-library/workspace-context";
+import { forwardSearchKey, useWorkspace, type Viewport } from "@/features/component-library/workspace-context";
+import type { PreviewDoc } from "./workspace";
+import { SidebarToggle } from "./sidebar-toggle";
 
 const viewports: { id: Viewport; label: string; icon: IconName; width?: number; height?: number }[] = [
   { id: "desktop", label: "Desktop · full width", icon: "monitor" },
@@ -15,24 +16,8 @@ const viewports: { id: Viewport; label: string; icon: IconName; width?: number; 
   { id: "mobile", label: "Mobile · 390px", icon: "phone", width: 390, height: 844 },
 ];
 
-const canvases: { id: Canvas; label: string; icon: IconName }[] = [
-  { id: "plain", label: "Plain background", icon: "square" },
-  { id: "dots", label: "Dot grid background", icon: "dots" },
-  { id: "checker", label: "Checkerboard background", icon: "checker" },
-];
-
-export function ComponentPreview({
-  href,
-  name,
-  hint,
-  ownColours = false,
-}: {
-  href: string;
-  name: string;
-  hint: string;
-  ownColours?: boolean;
-}) {
-  const { viewport, setViewport, canvas, setCanvas, previewTheme, setPreviewTheme, setSearchOpen } =
+export function ComponentPreview({ href, name, hint, ownColours = false }: PreviewDoc) {
+  const { panel, setPanel, viewport, setViewport, previewTheme, setPreviewTheme, setSearchOpen } =
     useWorkspace();
   const night = useNight();
   const theme = previewTheme ?? (night ? "dark" : "light");
@@ -48,7 +33,7 @@ export function ComponentPreview({
   const tall = wholePage && !width && !fullscreen;
   const room = width ? "(100cqh - 1.5rem)" : "100cqh";
   const src = `/preview${href}`;
-  const { ref: frame, run, loaded, onLoad, reload } = usePreviewFrame(src, { theme, canvas, bg }, (win) => {
+  const { ref: frame, run, loaded, onLoad, reload } = usePreviewFrame(src, { theme, canvas: "plain", bg }, (win) => {
     forwardSearchKey(win, () => setSearchOpen(true));
     // Its scrollbar would be a dark strip beside a page with its own colours.
     if (wholePage) win.document.documentElement.style.scrollbarWidth = "none";
@@ -64,12 +49,14 @@ export function ComponentPreview({
     <section
       ref={stage}
       aria-label={`${name} preview`}
-      className={`flex min-h-[440px] flex-col ${tall ? "flex-[1_0_auto]" : "flex-1"} px-4 pt-5 pb-4 sm:px-8 sm:pb-8 [&:fullscreen]:bg-background [&:fullscreen]:p-3`}
+      className={`flex min-h-[440px] flex-col ${tall ? "flex-[1_0_auto]" : "flex-1"} px-3 pb-3 [&:fullscreen]:bg-background`}
     >
-      <div className="flex h-9 items-center gap-2">
-        <LiveStatus hint={hint} />
+      <div className="flex h-16 shrink-0 items-center gap-2 px-2">
+        <SidebarToggle />
+        <h1 className="truncate text-[17px] font-medium md:shrink-0 tracking-[-0.02em]">{name}</h1>
+        <p className="ml-2 min-w-0 truncate text-sm text-muted-foreground max-xl:hidden">{hint}</p>
 
-        <div className="ml-auto flex items-center gap-0.5">
+        <div className="ml-auto flex shrink-0 items-center gap-0.5">
           <div role="group" aria-label="Viewport" className="hidden items-center gap-0.5 md:flex">
             {viewports.map((v) => (
               <IconButton
@@ -85,19 +72,6 @@ export function ComponentPreview({
           <span aria-hidden className="mx-1.5 hidden h-4 w-px bg-border md:block" />
           {!ownColours && (
             <>
-              <div role="group" aria-label="Background" className="flex items-center gap-0.5">
-                {canvases.map((c) => (
-                  <IconButton
-                    key={c.id}
-                    icon={c.icon}
-                    label={c.label}
-                    active={canvas === c.id}
-                    aria-pressed={canvas === c.id}
-                    onClick={() => setCanvas(c.id)}
-                  />
-                ))}
-              </div>
-              <span aria-hidden className="mx-1.5 h-4 w-px bg-border" />
               <IconButton
                 icon={theme === "dark" ? "moon" : "sun"}
                 label={theme === "dark" ? "Preview in light mode" : "Preview in dark mode"}
@@ -110,12 +84,12 @@ export function ComponentPreview({
                 <span
                   aria-hidden
                   className="size-3.5 rounded-full ring-1 ring-foreground/25"
-                  style={{ background: bg || (theme === "dark" ? "#0e0e10" : "#ffffff") }}
+                  style={{ background: bg || (theme === "dark" ? "#09090a" : "#fcfcfd") }}
                 />
                 <input
                   type="color"
                   aria-label="Preview background colour"
-                  value={bg || (theme === "dark" ? "#0e0e10" : "#ffffff")}
+                  value={bg || (theme === "dark" ? "#09090a" : "#fcfcfd")}
                   onChange={(e) => setBg(e.target.value)}
                   className="absolute inset-0 cursor-pointer opacity-0"
                 />
@@ -147,12 +121,23 @@ export function ComponentPreview({
               fullscreen ? document.exitFullscreen() : stage.current?.requestFullscreen()
             }
           />
+          {/* The panel opens outside the fullscreen stage. */}
+          {!fullscreen && (
+            <button
+              type="button"
+              aria-expanded={panel !== null}
+              onClick={() => setPanel(panel ? null : "install")}
+              className="ml-2 h-9 shrink-0 rounded-full bg-primary px-4 text-sm font-medium whitespace-nowrap text-primary-foreground transition-colors hover:bg-primary/85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
+            >
+              {panel ? "Close" : "Get code"}
+            </button>
+          )}
         </div>
       </div>
 
       <div
-        className={`relative mt-2 flex justify-center overflow-hidden rounded-xl border border-border bg-canvas [container-type:size] ${
-          tall ? "aspect-2/1 max-h-[calc(100dvh-10rem)] flex-[1_0_auto]" : "flex-1"
+        className={`relative flex justify-center overflow-hidden rounded-2xl bg-canvas ring-1 ring-border [container-type:size] ${
+          tall ? "aspect-2/1 max-h-[calc(100dvh-4.75rem)] flex-[1_0_auto]" : "flex-1"
         }`}
       >
         <iframe

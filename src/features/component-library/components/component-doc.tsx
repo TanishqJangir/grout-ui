@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { componentHref, getComponentDoc, groupOf, library, type ComponentDoc, type LibraryKind } from "@/registry";
+import { componentHref, getComponentDoc, library, type LibraryKind } from "@/registry";
 import { documentedProps, readAssets, readComponentSources } from "@/features/component-library/lib/component-source";
 import { Installation } from "./documentation/installation";
 import { Overview } from "./documentation/overview";
@@ -20,23 +20,10 @@ export async function ComponentDocView({
   if (!doc) notFound();
 
   const sources = readComponentSources(doc);
-  const list = lib.items;
-  const index = list.indexOf(doc);
-  const link = (other?: ComponentDoc) => other && { name: other.name, href: componentHref(other) };
 
   return (
     <Workspace
-      doc={{
-        href: componentHref(doc),
-        name: doc.name,
-        category: { name: doc.category, href: groupOf(doc).href },
-        description: doc.description,
-        hint: doc.hint,
-        isNew: doc.isNew,
-        ownColours: doc.ownColours,
-      }}
-      previous={link(list[index - 1])}
-      next={link(list[index + 1])}
+      doc={{ href: componentHref(doc), name: doc.name, hint: doc.hint, ownColours: doc.ownColours }}
       sections={{
         overview: <Overview doc={doc} />,
         install: <Installation doc={doc} sources={sources} assets={readAssets(doc)} />,

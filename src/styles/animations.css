@@ -7,8 +7,7 @@
   }
 }
 
-/* Home page motion. Content is visible without it: the entrance only fades
-   from a start state, and reveals need scroll-driven animation support. */
+/* The hero fades up; without the animation it is just there. */
 @keyframes rise {
   from {
     opacity: 0;
@@ -18,29 +17,4 @@
 
 .rise {
   animation: rise 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-@keyframes header-edge {
-  from {
-    border-color: transparent;
-    background-color: transparent;
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: view()) {
-    .reveal {
-      animation: rise linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 35%;
-    }
-  }
-}
-
-@supports (animation-timeline: scroll()) {
-  .header-edge {
-    animation: header-edge linear both;
-    animation-timeline: scroll();
-    animation-range: 0 64px;
-  }
 }

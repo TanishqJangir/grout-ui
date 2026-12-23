@@ -1,36 +1,20 @@
 import type { ReactNode } from "react";
-import { Breadcrumb, type PageLink } from "./breadcrumb";
+import { SidebarToggle } from "./sidebar-toggle";
 
-// Wide enough for four cards of about 350px, never wider ones.
-export const libraryFrame = "mx-auto max-w-[1528px] px-4 pt-5 pb-16 sm:px-8 sm:pt-7";
+export const libraryFrame = "mx-auto max-w-[1480px] px-5 pt-6 pb-24 sm:px-8 lg:pt-4";
 
-// The frame the overview and the category pages share.
-export function LibraryPage({
-  trail,
-  title,
-  counts,
-  intro,
-  children,
-}: {
-  trail: PageLink[];
-  title: string;
-  counts: string;
-  intro: string;
-  children: ReactNode;
-}) {
+// The overview and the category pages: a name, a count and the components.
+export function LibraryPage({ title, count, children }: { title: string; count: number; children: ReactNode }) {
   return (
     <main className="min-h-0 flex-1 overflow-y-auto">
       <div className={libraryFrame}>
-        <Breadcrumb trail={trail} current={title} />
-        <div className="mt-3 flex flex-wrap items-baseline gap-x-3">
-          <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
-          <p className="text-xs text-muted-foreground tabular-nums">{counts}</p>
+        <div className="flex h-10 items-center gap-2">
+          <SidebarToggle />
+          <h1 className="text-xl font-medium tracking-[-0.025em]">{title}</h1>
+          <p className="ml-1 text-sm text-muted-foreground tabular-nums">{count}</p>
         </div>
-        <p className="mt-1 max-w-2xl text-sm text-pretty text-muted-foreground">{intro}</p>
         <div className="@container">{children}</div>
       </div>
     </main>
   );
 }
-
-export const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? "" : "s"}`;

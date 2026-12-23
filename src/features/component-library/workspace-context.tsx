@@ -2,7 +2,6 @@
 
 import {
   createContext,
-  useCallback,
   useContext,
   useState,
   useSyncExternalStore,
@@ -10,31 +9,22 @@ import {
 
 export type Tab = "overview" | "install" | "usage" | "props";
 export type Viewport = "desktop" | "tablet" | "mobile";
-export type Canvas = "plain" | "dots" | "checker";
 export type PackageManager = "pnpm" | "npm" | "yarn" | "bun";
 
 // Lives in the layout, so preview settings and the docs panel survive
 // moving from one component to the next.
 export function useWorkspaceState() {
-  const [panel, setPanelState] = useState<Tab | null>(null);
-  // Where the docs toggle reopens the panel.
-  const [lastTab, setLastTab] = useState<Tab>("overview");
-  const setPanel = useCallback((tab: Tab | null) => {
-    setPanelState(tab);
-    if (tab) setLastTab(tab);
-  }, []);
+  const [panel, setPanel] = useState<Tab | null>(null);
   const [navCollapsed, setNavCollapsed] = useState(false);
   const [packageManager, setPackageManager] = useState<PackageManager>("npm");
   const [viewport, setViewport] = useState<Viewport>("desktop");
-  const [canvas, setCanvas] = useState<Canvas>("plain");
   const [previewTheme, setPreviewTheme] = useState<"light" | "dark" | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
   return {
-    panel, setPanel, lastTab,
+    panel, setPanel,
     navCollapsed, setNavCollapsed,
     packageManager, setPackageManager,
     viewport, setViewport,
-    canvas, setCanvas,
     previewTheme, setPreviewTheme,
     searchOpen, setSearchOpen,
   };

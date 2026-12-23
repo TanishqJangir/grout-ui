@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { componentHref, library, type LibraryKind } from "@/registry";
 import { cardGrid, LibraryCard } from "./library-card";
-import { libraryFrame, LibraryPage, plural } from "./library-page";
+import { libraryFrame, LibraryPage } from "./library-page";
 import { LivePreview } from "./live-preview";
 
 export async function CategoryIndex({
@@ -17,21 +17,11 @@ export async function CategoryIndex({
   if (!group) notFound();
 
   return (
-    <LibraryPage
-      trail={[{ name: lib.title, href: lib.href }]}
-      title={group.name}
-      counts={plural(group.items.length, kind)}
-      intro={group.description}
-    >
+    <LibraryPage title={group.name} count={group.items.length}>
       <ul className={cardGrid}>
         {group.items.map((doc) => (
           <li key={doc.slug}>
-            <LibraryCard
-              href={componentHref(doc)}
-              title={doc.name}
-              aside={doc.isNew && <NewBadge />}
-              description={doc.description}
-            >
+            <LibraryCard href={componentHref(doc)} title={doc.name}>
               <LivePreview name={doc.name} href={componentHref(doc)} />
             </LibraryCard>
           </li>
@@ -41,25 +31,17 @@ export async function CategoryIndex({
   );
 }
 
-function NewBadge() {
-  return (
-    <span className="shrink-0 rounded-full bg-emerald-500/10 px-1.5 text-[10px]/4 font-medium text-emerald-700 dark:text-emerald-400">
-      New
-    </span>
-  );
-}
-
 export function CategoryIndexSkeleton() {
   return (
     <div aria-busy="true" aria-label="Loading category" className="min-h-0 flex-1 overflow-hidden">
       <div className={libraryFrame}>
-        <div className="h-3 w-32 animate-pulse rounded bg-muted" />
-        <div className="mt-4 h-7 w-40 animate-pulse rounded bg-muted" />
-        <div className="mt-3 h-4 w-72 max-w-full animate-pulse rounded bg-muted" />
+        <div className="flex h-10 items-center">
+          <div className="h-5 w-32 animate-pulse rounded bg-muted" />
+        </div>
         <div className="@container">
           <div className={cardGrid}>
             {[0, 1, 2].map((i) => (
-              <div key={i} className="aspect-[6/5] animate-pulse rounded-xl border border-border bg-surface" />
+              <div key={i} className="aspect-[16/10] animate-pulse rounded-2xl bg-surface" />
             ))}
           </div>
         </div>

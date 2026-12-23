@@ -1,6 +1,6 @@
 /* Design tokens: colors, easing and fonts, plus the dark variant. */
 
-/* Follows the OS theme until the toggle sets data-theme on <html>. */
+/* The site opens dark (data-theme on <html>); without the attribute this follows the OS. */
 @custom-variant dark {
   &:where([data-theme="dark"] *) {
     @slot;
@@ -14,19 +14,17 @@
 
 :root {
   color-scheme: light dark;
-  --background: light-dark(#ffffff, #0e0e10);
-  --foreground: light-dark(#0a0a0b, #f4f4f5);
-  --muted: light-dark(#f4f4f5, #1d1d21);
-  --muted-foreground: light-dark(#71717a, #a1a1aa);
-  --accent: light-dark(#ececee, #2a2a2f);
-  --primary: light-dark(#0a0a0b, #ededef);
-  --primary-foreground: light-dark(#fafafa, #141416);
-  --border: light-dark(#e7e7ea, rgb(255 255 255 / 0.08));
-  --surface: light-dark(#fafafa, #141416);
+  --background: light-dark(#fcfcfd, #09090a);
+  --foreground: light-dark(#111113, #f1f1f2);
+  --muted: light-dark(#f2f2f4, #19191b);
+  --muted-foreground: light-dark(#67676e, #96969e);
+  --accent: light-dark(#ececef, #1f1f22);
+  --primary: light-dark(#111113, #f4f4f5);
+  --primary-foreground: light-dark(#ffffff, #0b0b0c);
+  --border: light-dark(rgb(0 0 0 / 0.09), rgb(255 255 255 / 0.09));
+  --surface: light-dark(#f7f7f8, #111113);
   /* The recessed well around the live preview. */
-  --canvas: light-dark(#f4f4f5, #09090b);
-  /* The ASCII Banner's default accent, darker on light so large text keeps 3:1. */
-  --brand: light-dark(#e8501b, #ff6b35);
+  --canvas: light-dark(#f2f2f4, #0d0d0e);
 }
 
 :root[data-theme="light"] {
@@ -48,7 +46,6 @@
   --color-border: var(--border);
   --color-surface: var(--surface);
   --color-canvas: var(--canvas);
-  --color-brand: var(--brand);
   --ease-snappy: cubic-bezier(0.22, 1, 0.36, 1);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);

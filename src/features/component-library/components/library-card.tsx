@@ -1,50 +1,42 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { Icon } from "@/components/ui/icons";
 
 // Columns follow the room the sidebar leaves, not the window: LibraryPage is the
-// container. With the sidebar open that is 2 from about 900px, 3 from 1200 and
-// 4 from 1600.
+// container. Few and large, so each component can be seen.
 export const cardGrid =
-  "mt-6 grid gap-x-5 gap-y-6 @min-[600px]:grid-cols-2 @min-[860px]:grid-cols-3 @min-[1240px]:grid-cols-4";
+  "mt-4 grid gap-x-6 gap-y-10 @min-[600px]:grid-cols-2 @min-[1240px]:grid-cols-3";
 
-// One tile of either grid: a category on the overview, a component on its
-// category's page. Every tile is the same height: the preview has a fixed ratio,
-// the title one line and the description room for two.
+// A component running in a frame, and its name.
 export function LibraryCard({
   href,
   title,
-  aside,
-  description,
+  ratio = "aspect-[16/10]",
   children,
 }: {
   href: string;
   title: string;
-  aside?: ReactNode;
-  description: string;
+  ratio?: string;
   children: ReactNode;
 }) {
   return (
-    <div className="group relative rounded-xl border border-border bg-surface p-1.5 transition-colors duration-200 hover:border-foreground/20 hover:bg-muted has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-foreground/60">
-      <div className="relative aspect-[16/10] overflow-hidden rounded-lg bg-background">
-        {children}
-        {/* Drawn over the preview, so its edge shows whatever the component's colours. */}
-        <span aria-hidden className="pointer-events-none absolute inset-0 z-20 rounded-lg ring-1 ring-border ring-inset" />
-      </div>
-      <div className="px-2.5 pt-3 pb-2.5">
-        <div className="flex h-5 items-center gap-2">
-          {/* Stretched over the card, preview included. */}
-          <Link href={href} className="truncate text-sm font-medium tracking-tight outline-none after:absolute after:inset-0">
-            {title}
-          </Link>
-          {aside}
-          <Icon
-            name="arrowRight"
-            className="ml-auto size-3.5 text-muted-foreground/60 transition-[color,translate] duration-200 ease-snappy group-hover:translate-x-0.5 group-hover:text-foreground"
-          />
+    <div className="group relative">
+      <div className={`relative overflow-hidden rounded-2xl bg-surface ${ratio}`}>
+        <div className="absolute inset-0 transition-transform duration-700 ease-snappy group-hover:scale-[1.025] motion-reduce:transform-none">
+          {children}
         </div>
-        <p className="mt-1 line-clamp-2 h-10 text-[13px]/5 text-muted-foreground">{description}</p>
+        {/* Drawn over the preview, so its edge shows whatever the component's colours. */}
+        <span
+          aria-hidden
+          className="pointer-events-none absolute inset-0 z-20 rounded-2xl ring-1 ring-border transition-shadow duration-300 ring-inset group-hover:ring-foreground/25"
+        />
       </div>
+      {/* Stretched over the card, preview included. */}
+      <Link
+        href={href}
+        className="mt-3 block truncate px-1 text-[15px] font-medium tracking-[-0.01em] outline-none after:absolute after:inset-0 after:rounded-2xl after:focus-visible:outline-2 after:focus-visible:outline-offset-4 after:focus-visible:outline-foreground"
+      >
+        {title}
+      </Link>
     </div>
   );
 }

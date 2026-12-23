@@ -27,7 +27,7 @@ export function ThemeToggle() {
       type="button"
       onClick={toggleTheme}
       aria-label="Toggle theme"
-      className="flex size-8 items-center justify-center rounded-lg hover:bg-muted"
+      className="flex size-9 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
     >
       <svg
         viewBox="0 0 24 24"
@@ -37,7 +37,7 @@ export function ThemeToggle() {
         strokeLinecap="round"
         strokeLinejoin="round"
         aria-hidden
-        className="size-[18px]"
+        className="size-4"
       >
         <circle cx="12" cy="12" r="9" />
         <path d="M12 3v18M12 9l4.65-4.65M12 14.3l7.37-7.37M12 19.6l8.85-8.85" />

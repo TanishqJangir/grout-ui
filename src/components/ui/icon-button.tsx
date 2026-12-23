@@ -26,7 +26,7 @@ export function IconButton({
       type="button"
       aria-label={label}
       data-active={active || undefined}
-      className={`group/tip relative flex size-7 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors duration-150 hover:bg-accent hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-foreground/40 data-active:bg-accent data-active:text-foreground ${className}`}
+      className={`group/tip relative flex size-7 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors duration-150 hover:bg-accent hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-foreground/40 data-active:bg-accent data-active:text-foreground ${className}`}
       {...props}
     >
       <Icon name={icon} className="size-4" />

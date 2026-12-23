@@ -33,7 +33,7 @@ export function LivePreview({ name, href }: { name: string; href: string }) {
 
   return (
     <div ref={box} className="@container pointer-events-none absolute inset-0">
-      <span className="absolute inset-0 grid place-items-center bg-[radial-gradient(var(--border)_1px,transparent_1px)] [background-size:16px_16px] p-4 text-center font-mono text-xs text-muted-foreground">
+      <span className="absolute inset-0 grid place-items-center p-4 text-center text-sm text-muted-foreground">
         {name}
       </span>
       {live && <Frame name={name} href={href} />}

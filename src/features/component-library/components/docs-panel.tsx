@@ -7,9 +7,9 @@ import { useWorkspace, type Tab } from "@/features/component-library/workspace-c
 
 export const docTabs: { id: Tab; label: string; icon: IconName }[] = [
   { id: "overview", label: "Overview", icon: "info" },
-  { id: "install", label: "Installation", icon: "download" },
+  { id: "install", label: "Install", icon: "download" },
   { id: "usage", label: "Usage", icon: "code" },
-  { id: "props", label: "API Reference", icon: "sliders" },
+  { id: "props", label: "Props", icon: "sliders" },
 ];
 
 export function DocsPanel({ name, sections }: { name: string; sections: Record<Tab, ReactNode> }) {
@@ -40,14 +40,13 @@ export function DocsPanel({ name, sections }: { name: string; sections: Record<T
       aria-label={`${name} documentation`}
       inert={!open}
       data-open={open || undefined}
-      className="fixed inset-0 z-40 flex translate-y-full flex-col overflow-hidden bg-background transition-[translate,width] duration-300 ease-snappy data-open:translate-y-0 md:absolute md:inset-y-0 md:right-0 md:left-auto md:w-[min(440px,100%)] md:translate-x-full md:translate-y-0 md:border-l md:border-border md:shadow-2xl md:shadow-black/10 md:data-open:translate-x-0 xl:static xl:w-0 xl:translate-x-0 xl:shadow-none xl:data-open:w-[420px] xl:[&:not([data-open])]:border-l-0"
+      className="fixed inset-0 z-40 flex translate-y-full flex-col overflow-hidden bg-background transition-[translate,width] duration-300 ease-snappy data-open:translate-y-0 md:absolute md:inset-y-0 md:right-0 md:left-auto md:w-[min(440px,100%)] md:translate-x-full md:translate-y-0 md:border-l md:border-border md:bg-surface md:shadow-2xl md:shadow-black/30 md:data-open:translate-x-0 xl:static xl:w-0 xl:translate-x-0 xl:shadow-none xl:data-open:w-[420px] xl:[&:not([data-open])]:border-l-0"
     >
       {/* Fixed width inside, so the text never reflows while the panel slides. */}
       <div className="flex h-full w-full flex-col md:w-[min(440px,100vw)] xl:w-[420px]">
         <div className="shrink-0 border-b border-border">
-          <div className="flex h-12 items-center gap-2 pr-2 pl-5">
-            <p className="truncate text-sm font-medium">{name}</p>
-            <span className="text-xs text-muted-foreground">Docs</span>
+          <div className="flex h-14 items-center gap-2 pr-2 pl-5">
+            <p className="truncate text-base font-medium tracking-[-0.015em]">{name}</p>
             <IconButton
               icon="x"
               label="Close panel"

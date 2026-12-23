@@ -6,7 +6,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "Grout UI",
-  description: "Interactive React components drawn in ASCII.",
+  description: "React components to copy and make your own.",
   applicationName: "Grout UI",
 };
 
@@ -14,6 +14,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
+      // Dark is the site's own look; the toggle switches it.
+      data-theme="dark"
       // The theme toggle and the docs preview set data-theme on this element.
       suppressHydrationWarning
       className={`${GeistSans.variable} ${GeistMono.variable} h-full antialiased`}

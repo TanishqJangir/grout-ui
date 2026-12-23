@@ -18,8 +18,8 @@ export function CodeBlock({
   const collapse = collapsible && lines.length > 12;
 
   return (
-    <figure className="group/code relative overflow-hidden rounded-lg border border-border bg-surface text-[12.5px]">
-      <figcaption className="flex h-9 items-center gap-2 border-b border-border pr-1 pl-3 font-mono text-xs text-muted-foreground">
+    <figure className="group/code relative overflow-hidden rounded-xl bg-surface ring-1 ring-border ring-inset text-[12.5px]">
+      <figcaption className="flex h-11 items-center gap-2 border-b border-border pr-2 pl-4 font-mono text-xs text-muted-foreground">
           {title.endsWith(".css") ? <CssIcon /> : <TypeScriptIcon />}
           {/* Truncates from the start, so a long path still shows its file name. */}
           <span className="min-w-0 flex-1 truncate text-left [direction:rtl]" title={title}>
