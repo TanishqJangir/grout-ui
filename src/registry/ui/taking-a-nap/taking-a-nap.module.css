@@ -1,0 +1,196 @@
+/* Taking a Nap by Palak Sharma (https://palakonweb.in). */
+.root {
+  --paper: #fff9e4;
+  position: relative;
+  width: 100%;
+  height: 100dvh;
+  isolation: isolate;
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+  background: #355d31;
+  color: var(--paper);
+  font:
+    16px/1.25 "Helvetica Neue",
+    Arial,
+    sans-serif;
+}
+.root * {
+  box-sizing: border-box;
+}
+.root canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.root .copy {
+  position: absolute;
+  left: 50%;
+  top: 29%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  white-space: nowrap;
+  text-align: center;
+}
+.root h1 {
+  padding: 0;
+  margin: 0;
+  color: inherit;
+  line-height: 0;
+  font-size: inherit;
+}
+.root .number {
+  display: block;
+  width: min(62vw, 42vh, 500px);
+  height: auto;
+  filter: drop-shadow(0 3px 10px #17341a27);
+}
+.root p {
+  margin: clamp(8px, 1.6vh, 22px) 0 clamp(16px, 2.9vh, 39px);
+  color: inherit;
+  font:
+    400 clamp(20px, min(5.6vw, 3.7vh), 41px)/1.2 Georgia,
+    "Times New Roman",
+    serif;
+  letter-spacing: -0.045em;
+  text-shadow: 0 1px 8px #18391f61;
+}
+.root a,
+.root button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  text-decoration: none;
+  border-radius: 999px;
+  transition:
+    transform 0.22s,
+    background 0.22s,
+    color 0.22s;
+  touch-action: manipulation;
+}
+.root a {
+  gap: 10px;
+  padding: 0 23px;
+  height: clamp(44px, 5.8vh, 56px);
+  font-size: clamp(14px, 1.08vw, 17px);
+  font-weight: 600;
+  letter-spacing: -0.026em;
+  background: var(--paper);
+  color: #203d26;
+  box-shadow: 0 2px 8px #04230f18;
+}
+.root a svg {
+  transition: transform 0.25s;
+}
+.root a:hover {
+  background: white;
+  transform: translateY(-2px);
+}
+.root a:hover svg {
+  transform: translateX(-3px);
+}
+.root .tools {
+  position: absolute;
+  right: max(env(safe-area-inset-right), clamp(16px, 3vw, 46px));
+  top: max(calc(env(safe-area-inset-top) + 12px), clamp(16px, 3.7vh, 38px));
+  display: flex;
+  gap: 8px;
+}
+.root button {
+  width: 42px;
+  height: 42px;
+  background: #082f2378;
+  color: var(--paper);
+  border: 1px solid #fff9e454;
+  padding: 0;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+.root button[aria-pressed="true"]:not([data-tool="motion"]) {
+  color: #244228;
+  background: var(--paper);
+}
+.root button:hover {
+  transform: translateY(-2px);
+  background: #153825c9;
+}
+.root button svg {
+  width: 21px;
+  height: 21px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.75;
+}
+.root [aria-pressed="false"] .pause,
+.root [aria-pressed="true"] .play {
+  display: none;
+}
+.root small {
+  position: absolute;
+  right: 24px;
+  top: 90px;
+  background: #17391c;
+  padding: 8px;
+}
+.root :focus-visible {
+  outline: 3px solid white;
+  outline-offset: 4px;
+}
+@media (max-aspect-ratio: 11/10) {
+  .root button {
+    width: 39px;
+    height: 39px;
+  }
+}
+@media (max-height: 510px) {
+  .root .number {
+    width: min(56vw, 34vh);
+  }
+  .root p {
+    font-size: clamp(16px, 4.7vh, 21px);
+    margin: 5px 0 10px;
+  }
+  .root a {
+    height: 38px;
+    padding: 0 17px;
+    font-size: 13px;
+  }
+  .root .tools {
+    top: 10px;
+    right: 12px;
+  }
+  .root button {
+    width: 34px;
+    height: 34px;
+  }
+}
+@media (max-height: 590px) and (max-aspect-ratio: 3/2) {
+  .root .tools {
+    top: 8px;
+    right: 10px;
+    gap: 4px;
+  }
+  .root .copy {
+    top: 31%;
+  }
+  .root .tools button {
+    width: 32px;
+    height: 32px;
+  }
+  .root .number {
+    width: min(53vw, 32vh);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .root a,
+  .root button,
+  .root a svg {
+    transition: none;
+  }
+}

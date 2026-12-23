@@ -1,9 +1,6 @@
-import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Icon } from "@/components/ui/icons";
-import { thumbnailOf } from "@/features/component-library/lib/thumbnail";
-import { componentHref, type ComponentDoc } from "@/registry";
 
 // Columns follow the room the sidebar leaves, not the window: LibraryPage is the
 // container. With the sidebar open that is 2 from about 900px, 3 from 1200 and
@@ -36,7 +33,7 @@ export function LibraryCard({
       </div>
       <div className="px-2.5 pt-3 pb-2.5">
         <div className="flex h-5 items-center gap-2">
-          {/* Stretched over the card; a live preview sits above it to take the cursor. */}
+          {/* Stretched over the card, preview included. */}
           <Link href={href} className="truncate text-sm font-medium tracking-tight outline-none after:absolute after:inset-0">
             {title}
           </Link>
@@ -49,24 +46,5 @@ export function LibraryCard({
         <p className="mt-1 line-clamp-2 h-10 text-[13px]/5 text-muted-foreground">{description}</p>
       </div>
     </div>
-  );
-}
-
-// Only the image of the theme in use is downloaded. Served as they are:
-// already card-sized webp, and the optimizer would keep showing a retaken still's
-// old version from its cache.
-export function Thumbnail({ doc }: { doc: ComponentDoc }) {
-  const still = thumbnailOf(componentHref(doc));
-  if (!still)
-    return (
-      <span className="absolute inset-0 grid place-items-center bg-[radial-gradient(var(--border)_1px,transparent_1px)] [background-size:16px_16px] p-4 text-center font-mono text-xs text-muted-foreground">
-        {doc.name}
-      </span>
-    );
-  return (
-    <>
-      <Image src={still.light} alt="" fill unoptimized className="object-cover dark:hidden" />
-      <Image src={still.dark} alt="" fill unoptimized className="hidden object-cover dark:block" />
-    </>
   );
 }

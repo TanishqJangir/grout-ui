@@ -18,6 +18,7 @@ export const categories = Object.keys(categoryDescriptions) as Category[];
 // grouped by what they are for.
 export const sectionGroupDescriptions = {
   Process: "Sections that walk through who you are and how you work.",
+  "404 pages": "Whole pages for links that lead nowhere.",
 };
 
 export type SectionGroup = keyof typeof sectionGroupDescriptions;

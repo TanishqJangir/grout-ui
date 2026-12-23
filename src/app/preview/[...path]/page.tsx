@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { allDocs, componentHref, getComponentDoc } from "@/registry";
 import { previews } from "@/registry/previews";
+import { PreviewLinks } from "@/components/ui/preview-links";
 import { PreviewThemeToggle } from "@/components/ui/preview-theme-toggle";
 
 // A component's URL with /preview in front. Rendered alone inside the docs iframe, so breakpoints, scrolling and the
@@ -31,6 +32,7 @@ export default async function PreviewPage({
   return (
     <main className="flex min-h-dvh flex-col">
       {previews[href]}
+      <PreviewLinks />
       {!doc.ownColours && <PreviewThemeToggle />}
     </main>
   );

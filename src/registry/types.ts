@@ -16,8 +16,6 @@ export type ComponentDoc = {
   category: Category | SectionGroup | LandingPageGroup;
   description: string;
   isNew: boolean;
-  // Shows its still image in the category grid even under the cursor, instead of running live.
-  imageOnly?: boolean;
   // Paints the whole page in its own colours, so its preview offers no theme or background.
   ownColours?: boolean;
   // How to interact with the live preview, shown in the toolbar.

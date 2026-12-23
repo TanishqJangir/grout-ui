@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { componentHref, library, type LibraryKind } from "@/registry";
-import { cardGrid, LibraryCard, Thumbnail } from "./library-card";
+import { cardGrid, LibraryCard } from "./library-card";
 import { libraryFrame, LibraryPage, plural } from "./library-page";
 import { LivePreview } from "./live-preview";
 
@@ -24,27 +24,18 @@ export async function CategoryIndex({
       intro={group.description}
     >
       <ul className={cardGrid}>
-        {group.items.map((doc) => {
-          const still = <Thumbnail doc={doc} />;
-          return (
-            <li key={doc.slug}>
-              <LibraryCard
-                href={componentHref(doc)}
-                title={doc.name}
-                aside={doc.isNew && <NewBadge />}
-                description={doc.description}
-              >
-                {doc.imageOnly ? (
-                  still
-                ) : (
-                  <LivePreview name={doc.name} href={componentHref(doc)}>
-                    {still}
-                  </LivePreview>
-                )}
-              </LibraryCard>
-            </li>
-          );
-        })}
+        {group.items.map((doc) => (
+          <li key={doc.slug}>
+            <LibraryCard
+              href={componentHref(doc)}
+              title={doc.name}
+              aside={doc.isNew && <NewBadge />}
+              description={doc.description}
+            >
+              <LivePreview name={doc.name} href={componentHref(doc)} />
+            </LibraryCard>
+          </li>
+        ))}
       </ul>
     </LibraryPage>
   );

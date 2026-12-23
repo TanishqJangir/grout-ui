@@ -6,6 +6,8 @@ import {
 } from "./categories";
 import { unfoldingRing } from "./metadata/component/sections/unfolding-ring";
 import { processLineAbout } from "./metadata/section/process/process-line-about";
+import { takingANap } from "./metadata/section/404-pages/taking-a-nap";
+import { moonlitNap } from "./metadata/section/404-pages/moonlit-nap";
 import { asciiBanner } from "./metadata/component/banners/ascii-banner";
 import { asciiCard } from "./metadata/component/cards/ascii-card";
 import { asciiClouds } from "./metadata/component/backgrounds/ascii-clouds";
@@ -33,8 +35,7 @@ export type { ComponentDoc, Prop } from "./types";
 // The components. The library, search, the homepage and the preview route read
 // from this list. Its order is the order of previous/next and of the tiles.
 // To add one: its metadata file at metadata/<library>/<category>/<slug>.ts, a line
-// here, and its demo in previews.tsx. Then
-// `npm run thumbnails` photographs it for the grids; until then they show its name.
+// here, and its demo in previews.tsx. Its card runs that demo; framing.ts can bring it closer.
 export const registry: ComponentDoc[] = [
   asciiBanner,
   asciiClouds,
@@ -57,7 +58,7 @@ export const registry: ComponentDoc[] = [
 ];
 
 // Whole page sections, shown under /section in the same order.
-export const sections: ComponentDoc[] = [processLineAbout];
+export const sections: ComponentDoc[] = [processLineAbout, takingANap, moonlitNap];
 
 // Full landing pages, shown under /landing-page in the same order.
 export const landingPages: ComponentDoc[] = [hanabi, nanairo];
@@ -69,7 +70,7 @@ export const getComponentDoc = (href: string) => allDocs.find((doc) => component
 export const componentsIn = (category: Category) =>
   registry.filter((doc) => doc.category === category);
 
-// A doc's identity everywhere: its demo, framing, stills and preview are all found by it.
+// A doc's identity everywhere: its demo, framing and preview are all found by it.
 // A slug alone is only unique within its category.
 export const componentHref = (doc: ComponentDoc) => `${groupOf(doc).href}/${doc.slug}`;
 

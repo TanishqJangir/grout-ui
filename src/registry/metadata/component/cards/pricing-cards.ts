@@ -9,7 +9,6 @@ export const pricingCards: ComponentDoc = {
   description:
     "Plan cards with a price panel on top and an icon list of what is included below, one featured in chili red.",
   isNew: true,
-  imageOnly: true,
   hint: "Hover the buttons",
   files: ["pricing-cards.tsx"],
   dependencies: [],

@@ -6,8 +6,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint",
-    "thumbnails": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/thumbnails.mjs"
+    "lint": "eslint"
   },
   "dependencies": {
     "@dimforge/rapier3d-compat": "^0.19.2",

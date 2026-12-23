@@ -1,6 +1,4 @@
-// How a component sits in its gallery card, for the still and the live preview
-// alike. Only for those the plain shot does not flatter. No imports here:
-// scripts/thumbnails.mjs loads this file directly.
+// How a component sits in its gallery card. Only for those the plain view does not flatter.
 export type Framing = {
   // Width of the page the component is laid out on, in pixels.
   page?: number;
@@ -11,9 +9,7 @@ export type Framing = {
   y?: number;
   // How far down the page to start.
   scroll?: number;
-  // For the still: milliseconds to wait, when the entrance runs past the usual 4 seconds.
-  settle?: number;
-  // For the still: draw across the page with the cursor first.
+  // Moves a cursor over it, for components that only answer to one.
   stroke?: boolean;
 };
 
@@ -33,14 +29,16 @@ const framing: Record<string, Framing> = {
   "/component/sections/project-stack": { page: 768 },
   "/component/sections/project-showcase": { page: 640 },
   "/section/process/process-line-about": { page: 1440, scroll: 900 },
-  "/component/3d/ring-intro": { page: 1440, settle: 7000 },
-  "/component/3d/deal-wheel": { page: 1440, settle: 9000 },
-  "/landing-page/immersive/hanabi": { page: 1440, settle: 9000 },
-  "/landing-page/immersive/nanairo": { page: 1440, settle: 8000 },
+  "/section/404-pages/taking-a-nap": { page: 1280 },
+  "/section/404-pages/moonlit-nap": { page: 1280 },
+  "/component/3d/ring-intro": { page: 1440 },
+  "/component/3d/deal-wheel": { page: 1440 },
+  "/landing-page/immersive/hanabi": { page: 1440 },
+  "/landing-page/immersive/nanairo": { page: 1440 },
 };
 
 // Cards are 16:10.
 export function framingOf(href: string) {
-  const { page = 960, zoom = 1, x = 0, y = 0, scroll = 0, settle = 4000, stroke = false } = framing[href] ?? {};
-  return { width: page, height: page * 0.625, zoom, x, y, scroll, settle, stroke };
+  const { page = 960, zoom = 1, x = 0, y = 0, scroll = 0, stroke = false } = framing[href] ?? {};
+  return { width: page, height: page * 0.625, zoom, x, y, scroll, stroke };
 }

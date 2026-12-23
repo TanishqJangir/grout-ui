@@ -1,6 +1,7 @@
-import { library, type LibraryKind } from "@/registry";
-import { cardGrid, LibraryCard, Thumbnail } from "./library-card";
+import { componentHref, library, type LibraryKind } from "@/registry";
+import { cardGrid, LibraryCard } from "./library-card";
 import { LibraryPage, plural } from "./library-page";
+import { LivePreview } from "./live-preview";
 import { SearchHint } from "./search-hint";
 
 const intros: Record<LibraryKind, string> = {
@@ -11,13 +12,6 @@ const intros: Record<LibraryKind, string> = {
   "landing page":
     "Full landing pages, ready to make your own. Pick a category to see what is in it, then open a page to try it live and install it.",
 };
-
-// Up to three stills from the category itself, set like tiles with grout between.
-const mosaics = [
-  "",
-  "grid-cols-2",
-  "grid-cols-[2fr_1fr] grid-rows-2 *:first:row-span-2 [&_img]:object-contain",
-];
 
 export function ComponentIndex({ kind = "component" }: { kind?: LibraryKind }) {
   const lib = library(kind);
@@ -31,7 +25,8 @@ export function ComponentIndex({ kind = "component" }: { kind?: LibraryKind }) {
       <SearchHint />
       <ul className={cardGrid}>
         {lib.groups.map((group) => {
-          const shown = group.items.slice(0, 3);
+          // One live preview for each category, so the overview stays light.
+          const [first] = group.items;
           return (
             <li key={group.slug}>
               <LibraryCard
@@ -44,13 +39,7 @@ export function ComponentIndex({ kind = "component" }: { kind?: LibraryKind }) {
                 }
                 description={group.description}
               >
-                <span className={`grid size-full gap-px bg-border ${mosaics[shown.length - 1]}`}>
-                  {shown.map((doc) => (
-                    <span key={doc.slug} className="relative overflow-hidden bg-background">
-                      <Thumbnail doc={doc} />
-                    </span>
-                  ))}
-                </span>
+                <LivePreview name={first.name} href={componentHref(first)} />
               </LibraryCard>
             </li>
           );
