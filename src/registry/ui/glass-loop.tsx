@@ -62,45 +62,83 @@ vec3 facing(vec3 p) {
   return normalize(e.xyy * glass(p + e.xyy) + e.yyx * glass(p + e.yyx) + e.yxy * glass(p + e.yxy) + e.xxx * glass(p + e.xxx));
 }
 
-float strip(float x, float at, float wide, float soft) { return smoothstep(wide + soft, wide, abs(x - at)); }
+// How much light a surface mirrors; the rest goes through. "eta" is the glass ahead over the glass
+// behind. It climbs smoothly to all of it, so colours never break where light can no longer leave.
+float mirrored(float c, float eta) {
+  float g = eta * eta - 1. + c * c;
+  if (g <= 0.) return 1.;
+  g = sqrt(g);
+  float a = (g - c) / (g + c), b = (c * (g + c) - 1.) / (c * (g - c) + 1.);
+  return min(1., .5 * a * a * (1. + b * b));
+}
 
-// The studio around the loop, by direction. Straight ahead is the pale wall. To the sides stand
-// coloured lamps and black screens, which is what draws the edges of the glass.
-vec3 studio(vec3 d) {
+float glow(float x, float at, float wide) { x = (x - at) / wide; return exp(-x * x); }
+
+// The studio around the loop, by direction. Straight ahead is the wall, "c". To the sides the light
+// runs through soft colours into the dark, which is what draws the glass.
+vec3 studio(vec3 d, vec3 c) {
   float side = atan(d.x, -d.z), up = d.y;
-  vec3 c = mix(vec3(.8, .8, .9), vec3(.96, .96, 1.), smoothstep(-.7, .6, up));
-  c = mix(c, vec3(.16, .3, 1.), strip(side, -.95, .2, .35) * .95);
-  c = mix(c, vec3(1., .22, .5), strip(side, .85, .16, .32) * .9);
-  c = mix(c, vec3(1., .62, .16), strip(side, 1.35, .12, .25) * .9);
-  c = mix(c, vec3(.1, .85, .95), strip(side, -1.6, .14, .28) * .85);
-  c = mix(c, vec3(.03, .02, .1), strip(side, 2.05, .2, .22));
-  c = mix(c, vec3(.03, .02, .12), strip(side, -2.2, .22, .22));
-  c = mix(c, vec3(.1, .06, .28), smoothstep(-.62, -.86, up) * .9);
-  // Straight up and down, where all sides meet, there is only the wall colour.
-  c = mix(c, vec3(.93, .93, .98), smoothstep(.6, .85, up));
-  // A long soft box overhead, and a window behind us.
-  vec2 box = abs(d.xz) / max(up, .05);
-  c += 1.6 * smoothstep(.85, .6, box.x) * smoothstep(.42, .24, box.y) * step(0., up);
-  c += 1.5 * strip(abs(side), 2.75, .16, .05) * strip(up, .28, .26, .05);
+  // Straight up and down all sides meet, so the colours fade out there.
+  float level = smoothstep(.98, .6, abs(up));
+  side += up * .35;
+  c = mix(c, vec3(.62, .72, 1.), .55 * glow(side, -.55, .3) * level);
+  c = mix(c, vec3(1., .74, .84), .55 * glow(side, .55, .3) * level);
+  c = mix(c, vec3(.1, .24, 1.), .96 * glow(side, -1.12, .3) * level);
+  c = mix(c, vec3(.36, .1, .86), .9 * glow(side, -1.62, .26) * level);
+  c = mix(c, vec3(1., .16, .5), .94 * glow(side, 1.08, .26) * level);
+  c = mix(c, vec3(1., .52, .14), .94 * glow(side, 1.5, .24) * level);
+  c = mix(c, vec3(.05, .03, .2), .9 * glow(abs(side), 2.12, .24) * level);
+  c = mix(c, vec3(.05, .72, .95), .75 * glow(side, -.86, .1) * glow(up, -.35, .4));
   return c;
 }
 
-// The wall behind the loop, with the loop's soft shadow and the colours it throws.
+// What the outside of the glass mirrors: the studio, and two long soft lamps behind us.
+vec3 lamps(vec3 d) {
+  float front = smoothstep(-.1, .5, d.z);
+  vec2 q = d.xy + vec2(.3 * d.y, 0.);
+  float one = smoothstep(.17, .05, abs(q.x + .42)) * smoothstep(.95, .3, abs(d.y - .1));
+  float two = smoothstep(.07, .02, abs(q.x - .62)) * smoothstep(.8, .2, abs(d.y));
+  float top = smoothstep(.62, .9, d.y);
+  return studio(d, vec3(.95, .95, 1.)) + front * (one * 9. + two * 6.) + top * 3.;
+}
+
+// The wall behind the loop, with the loop's soft shadow and the light that falls through it.
 vec3 wall(vec2 p) {
-  vec3 c = mix(vec3(.875, .87, .935), vec3(.965, .965, .985), smoothstep(-.6, .5, p.y + .15 * p.x));
+  vec3 c = mix(vec3(.885, .88, .95), vec3(.975, .972, .992), smoothstep(-.6, .5, p.y + .15 * p.x));
   vec2 o = (p - uPlace.xy) / uPlace.z;
-  vec2 below = (o - vec2(.05, -.4)) / vec2(.62, .34);
-  c -= vec3(.13, .15, .07) * exp(-dot(below, below) * 1.6);
-  vec2 a = o - vec2(-.42 + .06 * sin(uTime * .3), -.34), b = o - vec2(.4, -.38 + .05 * sin(uTime * .24));
-  c = mix(c, vec3(.5, .62, 1.), .34 * exp(-dot(a, a) * 9.));
-  c = mix(c, vec3(1., .62, .7), .34 * exp(-dot(b, b) * 9.));
+  vec2 a = o - vec2(-.5 + .06 * sin(uTime * .3), -.3), b = o - vec2(.52, -.32 + .05 * sin(uTime * .24)), e = o - vec2(.1, .5);
+  c = mix(c, vec3(.52, .62, 1.), .36 * exp(-dot(a, a) * 4.));
+  c = mix(c, vec3(1., .6, .72), .34 * exp(-dot(b, b) * 4.));
+  c = mix(c, vec3(1., .84, .72), .3 * exp(-dot(e, e) * 5.));
+  // The shadow is a ring too, a little lower, with a bright thread of gathered light inside it.
+  vec2 q = o - vec2(.02, -.1);
+  float r = length(q * vec2(1., 1.12)), low = smoothstep(.2, -.35, q.y);
+  c -= vec3(.13, .14, .06) * glow(r, .37, .11) * low;
+  float turn = atan(q.y, q.x);
+  float thread = r - .39 - .03 * sin(turn * 3. + uTime * .3) - .014 * sin(turn * 5. - uTime * .23);
+  c += vec3(.2, .17, .15) * (glow(thread, 0., .01) + .5 * glow(thread, .025, .025)) * low * (.6 + .4 * sin(turn * 4. + uTime * .2));
   return c;
+}
+
+// Light leaving the glass for good: six colours, each bent a little more than the last.
+vec3 leave(vec3 r, vec3 n, vec2 at) {
+  float c = -dot(r, n);
+  // The wall as seen through the glass: shifted by how far the light was bent.
+  vec3 on = refract(r, n, 1.46) * uTurn;
+  vec3 behind = wall(at + on.xy / max(-on.z, .35) * .3 * uPlace.z) * 1.03;
+  vec3 back = studio(reflect(r, n) * uTurn, behind), sum = vec3(0.), whole = vec3(0.);
+  for (int i = 0; i < 6; i++) {
+    float x = float(i) / 5., eta = 1.4 + .15 * x;
+    vec3 share = max(vec3(0.), 1. - abs(x - vec3(.1, .5, .9)) / .5), out_ = refract(r, n, eta);
+    sum += share * mix(studio(out_ * uTurn, behind), back, mirrored(c, 1. / eta));
+    whole += share;
+  }
+  return sum / whole;
 }
 
 // Lays the glass over the wall for one ray. Says whether there was any.
 bool look(vec2 at, inout vec3 colour) {
   vec2 p = (at - uPlace.xy) / uPlace.z;
-
   vec3 eye = vec3(0., 0., 4.), ray = normalize(vec3(p, -2.2));
   // Only rays that pass near the loop are worth following.
   float mid = dot(-eye, ray), miss = dot(eye, eye) - mid * mid;
@@ -118,13 +156,13 @@ bool look(vec2 at, inout vec3 colour) {
   float cover = gap < .002 ? 1. : smoothstep(pixel * 2., 0., near);
   if (gap > .01 || cover <= 0.) return false;
   vec3 q = o + d * t, n = facing(q);
-  float graze = pow(1. - clamp(dot(-d, n), 0., 1.), 5.);
-  vec3 mirror = studio(reflect(d, n) * uTurn);
-  float first = .04 + .96 * graze;
+  float c = clamp(-dot(d, n), 0., 1.), first = mirrored(c, 1.46);
 
-  // Follow the light through: into the glass, out of it, and once more if it meets it again.
-  vec3 r = refract(d, n, 1. / 1.46), last = n, inside = r;
-  float depth = 0.;
+  // Follow the light: into the glass, out of it, and once more if it meets the loop again. At every
+  // surface the mirrored part is counted and the rest goes on.
+  vec3 r = refract(d, n, 1. / 1.46), glassy = first * lamps(reflect(d, n) * uTurn);
+  float left = 1. - first, depth = 0.;
+  vec3 pale = colour;
   for (int pass = 0; pass < 2; pass++) {
     q -= n * .006;
     float run = 0.;
@@ -137,37 +175,38 @@ bool look(vec2 at, inout vec3 colour) {
     q += r * run;
     depth += run;
     n = -facing(q);
-    last = n;
-    inside = r;
+    vec3 clear = exp(-depth * vec3(.3, .22, .05));
+    float back = mirrored(-dot(r, n), 1. / 1.46), on = 0., g = 1.;
     vec3 out_ = refract(r, n, 1.46);
-    // Too shallow to leave: it bounces, and we take the light from where it is heading.
-    r = dot(out_, out_) < .01 ? reflect(r, n) : out_;
-    if (pass == 1) break;
-    q += r * .02;
-    float on = 0., g = 1.;
-    for (int i = 0; i < 20; i++) {
-      g = glass(q + r * on);
-      if (g < .002 || on > 1.6) break;
-      on += max(g * .85, .004);
+    if (pass == 0 && back < .99) {
+      vec3 from = q + out_ * .02;
+      for (int i = 0; i < 20; i++) {
+        g = glass(from + out_ * on);
+        if (g < .002 || on > 1.6) break;
+        on += max(g * .85, .004);
+      }
+      q = from + out_ * on;
     }
-    if (g > .01) break;
-    q += r * on;
+    if (g > .01) {
+      glassy += left * clear * leave(r, n, at);
+      break;
+    }
+    glassy += left * back * clear * studio(reflect(r, n) * uTurn, pale);
+    left *= 1. - back;
     n = facing(q);
-    r = refract(r, n, 1. / 1.46);
+    float again = mirrored(clamp(-dot(out_, n), 0., 1.), 1.46);
+    glassy += left * again * clear * studio(reflect(out_, n) * uTurn, pale);
+    left *= 1. - again;
+    r = refract(out_, n, 1. / 1.46);
   }
-  // Each colour leaves at its own angle.
-  vec3 red = refract(inside, last, 1.4), blue = refract(inside, last, 1.53);
-  if (dot(red, red) < .01) red = r;
-  if (dot(blue, blue) < .01) blue = reflect(inside, last);
-  vec3 through = vec3(studio(red * uTurn).r, studio(r * uTurn).g, studio(blue * uTurn).b);
-  through *= exp(-depth * vec3(.5, .38, .12));
 
-  // A film on the skin, like on a soap bubble, seen at an angle.
-  vec3 film = .5 + .5 * cos(6.2832 * (graze * 1.6 + n.y * .35 + vec3(0., .33, .67)));
-  vec3 glassy = mix(through, mirror, first);
-  glassy += film * .22 * smoothstep(.02, .5, graze) * (1. - graze);
+  // A thin film on the skin, like on a soap bubble, strongest at an angle.
+  float slant = 1. - c;
+  vec3 film = cos(6.2832 * (slant * 1.3 + n.y * .3 + vec3(0., .33, .67)));
+  glassy += film * .09 * smoothstep(.15, .8, slant) * smoothstep(1., .85, slant);
   // Bright lamps roll off instead of clipping.
-  glassy = mix(glassy, 1. - exp(-glassy * 1.6), smoothstep(.75, 1.5, glassy));
+  vec3 over = max(glassy - .8, 0.);
+  glassy = min(glassy, .8) + .2 * (1. - exp(-over * 4.));
   colour = mix(colour, glassy, cover);
   return true;
 }
