@@ -1,34 +1,65 @@
 import type { ReactNode } from "react";
-import { CodeBlock } from "@/components/ui/code-block";
+import { Code, FileIcon } from "@/components/ui/code-block";
+import { CopyButton } from "@/components/ui/copy-button";
+import { Icon } from "@/components/ui/icons";
 import type { ComponentDoc } from "@/registry";
 import type { ComponentSource } from "@/features/component-library/lib/component-source";
 import { InstallCommand } from "./install-command";
-import { InstallTabs } from "./install-tabs";
 
-const path = "font-mono text-[12.5px] break-all text-foreground";
-const link = "underline-offset-4 hover:underline focus-visible:underline";
+const path = "font-mono text-[13px] break-all text-foreground";
+const nameOf = (file: string) => file.slice(file.lastIndexOf("/") + 1);
+const folderOf = (file: string) => file.slice(0, file.lastIndexOf("/") + 1);
 
-// Paths drawn as folders with their files inside. `linkOf` says where a file's name leads.
-function FileTree({ root, files, linkOf }: { root: string; files: string[]; linkOf: (file: string) => ReactNode }) {
-  const folderOf = (file: string) => file.slice(0, file.lastIndexOf("/") + 1);
-  const folders = [...new Set(files.map(folderOf))];
+// One line per file: its name opens the code, and Copy works without opening it.
+function FileRow({ file, code, open }: ComponentSource & { open: boolean }) {
   return (
-    <div className="space-y-2 rounded-lg border border-border bg-surface px-3.5 py-3 font-mono text-[12.5px] leading-6">
-      {folders.map((folder) => (
-        <div key={folder}>
-          <p className="break-all text-muted-foreground">{root + folder}</p>
-          <ul className="ml-1.5 border-l border-border pl-3.5">
-            {files.filter((file) => folderOf(file) === folder).map((file) => (
-              <li key={file}>{linkOf(file)}</li>
-            ))}
-          </ul>
+    <li className="relative">
+      <details open={open} className="group">
+        <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2.5 rounded-md py-2 pr-20 focus-visible:outline-2 focus-visible:outline-foreground/40 [&::-webkit-details-marker]:hidden">
+          <Icon
+            name="chevronRight"
+            className="size-3.5 text-muted-foreground transition-[rotate] duration-200 group-open:rotate-90"
+          />
+          <FileIcon file={file} />
+          <span className="min-w-0 font-mono text-[13px]/5 break-words">{nameOf(file)}</span>
+        </summary>
+        <div className="pb-3">
+          <Code code={code} title={file} />
         </div>
-      ))}
-    </div>
+      </details>
+      <CopyButton text={code} label={`Copy ${file}`} className="absolute top-1.5 right-0" />
+    </li>
   );
 }
 
-const nameOf = (file: string) => file.slice(file.lastIndexOf("/") + 1);
+// Each picture is its own download.
+function Pictures({ files }: { files: string[] }) {
+  return [...new Set(files.map(folderOf))].map((folder) => (
+    <div key={folder} className="mt-4">
+      <p className={path}>public/{folder}</p>
+      <ul className="mt-2 grid grid-cols-5 gap-2">
+        {files.filter((file) => folderOf(file) === folder).map((file) => (
+          <li key={file}>
+            <a
+              href={`/${file}`}
+              download
+              title={nameOf(file)}
+              aria-label={`Download ${nameOf(file)}`}
+              className="flex aspect-square items-center justify-center overflow-hidden rounded-md bg-surface transition-opacity duration-150 hover:opacity-70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
+            >
+              {/\.(webp|png|jpe?g|svg|avif|gif)$/.test(file) ? (
+                // eslint-disable-next-line @next/next/no-img-element -- the raw file is what gets downloaded
+                <img src={`/${file}`} alt="" loading="lazy" className="size-full object-cover" />
+              ) : (
+                <span className="p-1 text-center font-mono text-[11px]/4 break-all text-muted-foreground">{nameOf(file)}</span>
+              )}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  ));
+}
 
 export function Installation({
   doc,
@@ -39,108 +70,65 @@ export function Installation({
   sources: ComponentSource[];
   assets: string[];
 }) {
-  const many = sources.length > 1;
+  const folders = [...new Set(sources.map(({ file }) => folderOf(file)))];
   const steps: { title: string; body: ReactNode }[] = [
-    {
-      title: "Check the requirements.",
-      body: <p className="text-muted-foreground">{doc.requirements}</p>,
-    },
     ...(doc.dependencies.length
-      ? [
-          {
-            title: "Install the following dependencies.",
-            body: <InstallCommand packages={doc.dependencies} />,
-          },
-        ]
+      ? [{ title: "Install the packages", body: <InstallCommand packages={doc.dependencies} /> }]
       : []),
     {
-      title: many ? `Create these ${sources.length} files.` : "Create this file.",
-      body: (
-        <div className="space-y-6">
-          <div className="space-y-3">
-            <p className="text-muted-foreground">
-              {many ? "Each one has its own code below, under its name. " : ""}If your project has a{" "}
-              <code className={path}>src</code> folder, <code className={path}>components</code> goes inside it.
-            </p>
-            {many && (
-              <FileTree
-                root="components/ui/"
-                files={sources.map(({ file }) => file)}
-                linkOf={(file) => (
-                  <a href={`#file-${file}`} className={link}>
-                    {nameOf(file)}
-                  </a>
-                )}
-              />
-            )}
-          </div>
-          {sources.map(({ file, code }, i) => (
-            <div key={file} id={`file-${file}`} className="scroll-mt-4 space-y-2">
-              <p className="text-muted-foreground">
-                {many && `File ${i + 1} of ${sources.length}: `}
-                <code className={path}>components/ui/{file}</code>
-              </p>
-              <CodeBlock title={nameOf(file)} code={code} collapsible />
-            </div>
-          ))}
+      title: sources.length > 1 ? `Copy these ${sources.length} files into your project` : "Copy this file into your project",
+      body: folders.map((folder) => (
+        <div key={folder} className="mb-4 last:mb-0">
+          <p className="text-muted-foreground">
+            Save {sources.length > 1 ? "them" : "it"} in <code className={path}>components/ui/{folder}</code>
+          </p>
+          <ul className="mt-2 divide-y divide-border">
+            {sources.filter(({ file }) => folderOf(file) === folder).map((source) => (
+              <FileRow key={source.file} {...source} open={sources.length === 1} />
+            ))}
+          </ul>
         </div>
-      ),
+      )),
     },
     ...(assets.length
       ? [
           {
-            title: "Add the pictures.",
+            title: "Add the pictures",
             body: (
-              <div className="space-y-3">
-                <p className="text-muted-foreground">
-                  The code loads these {assets.length} pictures. Click one to download it, and save it in the folder
-                  shown above it.
+              <>
+                <p className="text-pretty text-muted-foreground">
+                  Click a picture to download it, and save it in the folder shown above it.
                 </p>
-                <FileTree
-                  root="public/"
-                  files={assets}
-                  linkOf={(file) => (
-                    <a href={`/${file}`} download className={link}>
-                      {nameOf(file)}
-                    </a>
-                  )}
-                />
-              </div>
+                <Pictures files={assets} />
+              </>
             ),
           },
         ]
       : []),
     {
-      title: "Update the import paths to match your project setup.",
+      title: "Check the import paths",
       body: (
-        <p className="text-muted-foreground">
-          The examples import from <code className="font-mono text-[12.5px] text-foreground">@/components/ui</code>.
+        <p className="text-pretty text-muted-foreground">
+          The examples import from <code className={path}>@/components/ui</code>. Change it if your folder is somewhere else.
         </p>
       ),
     },
   ];
   return (
-    <InstallTabs
-      name={doc.name}
-      manual={
-        <ol>
-          {steps.map((step, index) => (
-            <li
-              key={step.title}
-              className="relative pb-8 pl-9 before:absolute before:top-7 before:bottom-2 before:left-[11px] before:w-px before:bg-border last:pb-0 last:before:hidden"
-            >
-              <span
-                aria-hidden
-                className="absolute top-0 left-0 flex size-6 items-center justify-center rounded-full border border-border bg-background text-[11px] font-medium tabular-nums"
-              >
-                {index + 1}
-              </span>
-              <h4 className="mb-3 text-[13px] leading-6 font-medium">{step.title}</h4>
-              {step.body}
-            </li>
-          ))}
-        </ol>
-      }
-    />
+    <div className="text-sm/6">
+      <p className="text-pretty text-muted-foreground">{doc.requirements}</p>
+      <ol className="mt-8 space-y-9">
+        {steps.map((step, index) => (
+          <li key={step.title}>
+            <h3 className="mb-2 flex gap-2.5 text-[15px] font-medium tracking-[-0.01em]">
+              <span aria-hidden className="text-muted-foreground tabular-nums">{index + 1}</span>
+              {step.title}
+            </h3>
+            {step.body}
+          </li>
+        ))}
+      </ol>
+      <p className="mt-10 text-[13px] text-muted-foreground">Installing with a single command is coming soon.</p>
+    </div>
   );
 }

@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, type ReactNode } from "react";
-import { Icon } from "@/components/ui/icons";
 import { useWorkspace, type Tab } from "@/features/component-library/workspace-context";
 import { ComponentPreview } from "./component-preview";
 import { DocsPanel } from "./docs-panel";
@@ -42,21 +41,6 @@ export function Workspace({ doc, sections }: { doc: PreviewDoc; sections: Record
         <DocsPanel name={doc.name} sections={sections} />
       </div>
     </div>
-  );
-}
-
-// Lets server-rendered doc sections jump to another tab.
-export function TabLink({ tab, children }: { tab: Tab; children: ReactNode }) {
-  const { setPanel } = useWorkspace();
-  return (
-    <button
-      type="button"
-      onClick={() => setPanel(tab)}
-      className="group inline-flex items-center gap-1 text-[13px] font-medium underline-offset-4 hover:underline"
-    >
-      {children}
-      <Icon name="arrowRight" className="size-3 transition-transform group-hover:translate-x-0.5" />
-    </button>
   );
 }
 

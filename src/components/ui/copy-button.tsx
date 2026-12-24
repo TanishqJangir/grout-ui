@@ -6,9 +6,11 @@ import { Icon } from "./icons";
 export function CopyButton({
   text,
   label = "Copy code",
+  className = "",
 }: {
   text: string;
   label?: string;
+  className?: string;
 }) {
   const [copied, setCopied] = useState(false);
 
@@ -22,20 +24,14 @@ export function CopyButton({
     <button
       type="button"
       onClick={() => navigator.clipboard.writeText(text).then(() => setCopied(true))}
-      aria-label={copied ? "Copied" : label}
-      title={copied ? "Copied" : label}
-      className="relative flex size-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+      aria-label={label}
+      className={`-mr-2 flex h-8 shrink-0 items-center gap-1.5 rounded-md px-2 text-[13px] font-medium text-muted-foreground transition-colors duration-150 hover:bg-accent hover:text-foreground focus-visible:outline-2 focus-visible:outline-foreground/40 ${className}`}
     >
-      <span
-        className={`transition-all duration-200 ease-snappy ${copied ? "scale-50 opacity-0" : "scale-100 opacity-100"}`}
-      >
-        <Icon name="copy" />
+      <span className="relative">
+        <Icon name="copy" className={`size-3.5 transition-all duration-200 ease-snappy ${copied ? "scale-50 opacity-0" : ""}`} />
+        <Icon name="check" className={`absolute inset-0 size-3.5 transition-all duration-200 ease-snappy ${copied ? "" : "scale-50 opacity-0"}`} />
       </span>
-      <span
-        className={`absolute text-emerald-600 transition-all duration-200 ease-snappy dark:text-emerald-400 ${copied ? "scale-100 opacity-100" : "scale-50 opacity-0"}`}
-      >
-        <Icon name="check" />
-      </span>
+      <span aria-hidden>{copied ? "Copied" : "Copy"}</span>
       <span aria-live="polite" className="sr-only">
         {copied ? "Copied to clipboard" : ""}
       </span>

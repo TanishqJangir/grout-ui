@@ -40,13 +40,13 @@ export function DocsPanel({ name, sections }: { name: string; sections: Record<T
       aria-label={`${name} documentation`}
       inert={!open}
       data-open={open || undefined}
-      className="fixed inset-0 z-40 flex translate-y-full flex-col overflow-hidden bg-background transition-[translate,width] duration-300 ease-snappy data-open:translate-y-0 md:absolute md:inset-y-0 md:right-0 md:left-auto md:w-[min(440px,100%)] md:translate-x-full md:translate-y-0 md:border-l md:border-border md:bg-surface md:shadow-2xl md:shadow-black/30 md:data-open:translate-x-0 xl:static xl:w-0 xl:translate-x-0 xl:shadow-none xl:data-open:w-[420px] xl:[&:not([data-open])]:border-l-0"
+      className="fixed inset-0 z-40 flex translate-y-full flex-col overflow-hidden bg-background transition-[translate,width] duration-300 ease-snappy data-open:translate-y-0 md:absolute md:inset-y-0 md:right-0 md:left-auto md:w-[min(440px,100%)] md:translate-x-full md:translate-y-0 md:border-l md:border-border md:shadow-2xl md:shadow-black/30 md:data-open:translate-x-0 xl:static xl:w-0 xl:translate-x-0 xl:shadow-none xl:data-open:w-[420px] xl:[&:not([data-open])]:border-l-0"
     >
       {/* Fixed width inside, so the text never reflows while the panel slides. */}
       <div className="flex h-full w-full flex-col md:w-[min(440px,100vw)] xl:w-[420px]">
         <div className="shrink-0 border-b border-border">
-          <div className="flex h-14 items-center gap-2 pr-2 pl-5">
-            <p className="truncate text-base font-medium tracking-[-0.015em]">{name}</p>
+          <div className="flex h-16 items-center gap-2 pr-3 pl-6">
+            <p className="truncate text-xl font-medium tracking-[-0.025em]">{name}</p>
             <IconButton
               icon="x"
               label="Close panel"
@@ -54,7 +54,7 @@ export function DocsPanel({ name, sections }: { name: string; sections: Record<T
               className="ml-auto"
             />
           </div>
-          <div role="tablist" aria-label="Documentation sections" onKeyDown={onTabKey} className="flex gap-4 px-5">
+          <div role="tablist" aria-label="Documentation sections" onKeyDown={onTabKey} className="flex gap-5 px-6">
             {docTabs.map((t) => (
               <button
                 key={t.id}
@@ -68,7 +68,7 @@ export function DocsPanel({ name, sections }: { name: string; sections: Record<T
                 aria-controls="docs-panel"
                 tabIndex={tab === t.id ? 0 : -1}
                 onClick={() => setPanel(t.id)}
-                className="relative pb-2.5 text-[13px] text-muted-foreground transition-colors after:absolute after:inset-x-0 after:-bottom-px after:h-px after:scale-x-0 after:bg-foreground after:transition-transform after:duration-200 hover:text-foreground aria-selected:font-medium aria-selected:text-foreground aria-selected:after:scale-x-100 focus-visible:outline-none focus-visible:after:h-0.5 focus-visible:after:scale-x-100"
+                className="relative pb-3 text-sm text-muted-foreground transition-colors after:absolute after:inset-x-0 after:-bottom-px after:h-px after:scale-x-0 after:bg-foreground after:transition-transform after:duration-200 hover:text-foreground aria-selected:font-medium aria-selected:text-foreground aria-selected:after:scale-x-100 focus-visible:outline-none focus-visible:after:h-0.5 focus-visible:after:scale-x-100"
               >
                 {t.label}
               </button>
@@ -80,7 +80,7 @@ export function DocsPanel({ name, sections }: { name: string; sections: Record<T
           id="docs-panel"
           role="tabpanel"
           aria-labelledby={`tab-${tab}`}
-          className="min-h-0 flex-1 overflow-y-auto px-5 pt-5 pb-10"
+          className="min-h-0 flex-1 overflow-y-auto px-6 pt-6 pb-12"
         >
           {sections[tab]}
         </div>
