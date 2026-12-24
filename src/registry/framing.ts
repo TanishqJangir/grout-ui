@@ -26,6 +26,7 @@ const framing: Record<string, Framing> = {
   "/background/painted/ghost-meadow": { page: 1280 },
   "/background/particles/saturn": { page: 1280 },
   "/background/liquid/glass-folds": { page: 1280 },
+  "/background/liquid/glass-loop": { page: 1280 },
   "/component/cards/clutch": { zoom: 1.15, x: 60 },
   "/component/elements/globe-orb": { zoom: 5.5 },
   "/component/elements/petals": { page: 480 },
