@@ -6,6 +6,7 @@ import { Ghosted } from "./ui/ghosted/ghosted";
 import { CatMeadow } from "./ui/taking-a-nap/cat-meadow";
 import { GhostMeadow } from "./ui/ghosted/ghost-meadow";
 import { Saturn } from "./ui/saturn";
+import { GlassFolds } from "./ui/glass-folds";
 import { TOOLS } from "./about-tools";
 import { AsciiBanner } from "./ui/ascii-banner";
 import { AsciiCard } from "./ui/ascii-card";
@@ -404,6 +405,7 @@ export const previews: Record<string, ReactNode> = {
     </DemoContent>
   ),
   "/background/particles/saturn": <Saturn className="h-dvh" />,
+  "/background/liquid/glass-folds": <GlassFolds className="h-dvh" />,
   "/component/effects/ascii-flow-trail": (
     <Playground
       of={AsciiFlowTrail}
