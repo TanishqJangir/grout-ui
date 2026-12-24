@@ -15,6 +15,8 @@ import { asciiClouds } from "./metadata/component/banners/ascii-clouds";
 import { asciiSky } from "./metadata/background/ascii/ascii-sky";
 import { koiPond } from "./metadata/background/pixel-art/koi-pond";
 import { seaTrain } from "./metadata/background/pixel-art/sea-train";
+import { catMeadow } from "./metadata/background/painted/cat-meadow";
+import { ghostMeadow } from "./metadata/background/painted/ghost-meadow";
 import { asciiFlowTrail } from "./metadata/component/effects/ascii-flow-trail";
 import { projectShowcase } from "./metadata/component/sections/project-showcase";
 import { cardOrbit } from "./metadata/component/elements/card-orbit";
@@ -59,7 +61,7 @@ export const registry: ComponentDoc[] = [
 ];
 
 // Backgrounds, shown under /background in the same order.
-export const backgrounds: ComponentDoc[] = [seaTrain, koiPond, asciiSky];
+export const backgrounds: ComponentDoc[] = [seaTrain, koiPond, asciiSky, catMeadow, ghostMeadow];
 
 // Whole page sections, shown under /section in the same order.
 export const sections: ComponentDoc[] = [unfoldingRing, processLineAbout, takingANap, ghosted];

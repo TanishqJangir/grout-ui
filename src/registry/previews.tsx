@@ -3,6 +3,8 @@ import { UnfoldingRing } from "./ui/unfolding-ring";
 import { ProcessLineAbout } from "./ui/process-line-about";
 import { TakingANap } from "./ui/taking-a-nap/taking-a-nap";
 import { Ghosted } from "./ui/ghosted/ghosted";
+import { CatMeadow } from "./ui/taking-a-nap/cat-meadow";
+import { GhostMeadow } from "./ui/ghosted/ghost-meadow";
 import { TOOLS } from "./about-tools";
 import { AsciiBanner } from "./ui/ascii-banner";
 import { AsciiCard } from "./ui/ascii-card";
@@ -370,6 +372,8 @@ export const previews: Record<string, ReactNode> = {
     />
   ),
   "/background/ascii/ascii-sky": <AsciiSkyDemo />,
+  "/background/painted/cat-meadow": <CatMeadow className="h-dvh" />,
+  "/background/painted/ghost-meadow": <GhostMeadow className="h-dvh" />,
   "/component/effects/ascii-flow-trail": (
     <Playground
       of={AsciiFlowTrail}

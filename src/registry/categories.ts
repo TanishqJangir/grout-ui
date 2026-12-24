@@ -17,6 +17,7 @@ export const categories = Object.keys(categoryDescriptions) as Category[];
 export const backgroundGroupDescriptions = {
   "Pixel art": "Living scenes drawn in square pixels.",
   ASCII: "Scenes typed out in characters.",
+  Painted: "Soft, storybook scenes painted in code.",
 };
 
 export type BackgroundGroup = keyof typeof backgroundGroupDescriptions;
