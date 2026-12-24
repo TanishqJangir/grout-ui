@@ -321,8 +321,9 @@ export async function createLanyard(host: HTMLElement, o: LanyardOpts): Promise<
   rapier ??= initRapier();
   const [, tx] = await Promise.all([rapier, textures(o.geo, o.photo, o.mark)]);
   const { geo: g, anchor } = o;
-  const W = host.clientWidth,
-    H = host.clientHeight;
+  // A host hidden while the textures loaded measures 0, which would turn every position into NaN.
+  const W = host.clientWidth || 1,
+    H = host.clientHeight || 1;
 
   const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
