@@ -5,6 +5,7 @@ import { TakingANap } from "./ui/taking-a-nap/taking-a-nap";
 import { Ghosted } from "./ui/ghosted/ghosted";
 import { CatMeadow } from "./ui/taking-a-nap/cat-meadow";
 import { GhostMeadow } from "./ui/ghosted/ghost-meadow";
+import { Saturn } from "./ui/saturn";
 import { TOOLS } from "./about-tools";
 import { AsciiBanner } from "./ui/ascii-banner";
 import { AsciiCard } from "./ui/ascii-card";
@@ -402,6 +403,7 @@ export const previews: Record<string, ReactNode> = {
       <GhostMeadow className="h-dvh" />
     </DemoContent>
   ),
+  "/background/particles/saturn": <Saturn className="h-dvh" />,
   "/component/effects/ascii-flow-trail": (
     <Playground
       of={AsciiFlowTrail}

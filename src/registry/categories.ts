@@ -18,6 +18,7 @@ export const backgroundGroupDescriptions = {
   "Pixel art": "Living scenes drawn in square pixels.",
   ASCII: "Scenes typed out in characters.",
   Painted: "Soft, storybook scenes painted in code.",
+  Particles: "Scenes built from thousands of points of light.",
 };
 
 export type BackgroundGroup = keyof typeof backgroundGroupDescriptions;
