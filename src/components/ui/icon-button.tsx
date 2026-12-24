@@ -7,6 +7,18 @@ const sides = {
   left: "right-full top-1/2 mr-2.5 -translate-y-1/2 origin-right",
 };
 
+// Sits inside a `group/tip relative` button and shows on hover or keyboard focus.
+export function Tooltip({ label, side = "bottom" }: { label: string; side?: keyof typeof sides }) {
+  return (
+    <span
+      aria-hidden
+      className={`pointer-events-none absolute z-50 scale-95 rounded-md bg-primary px-2 py-1 text-[11px] font-medium whitespace-nowrap text-primary-foreground opacity-0 shadow-sm transition-[opacity,scale] duration-150 group-hover/tip:scale-100 group-hover/tip:opacity-100 group-hover/tip:delay-500 group-focus-visible/tip:scale-100 group-focus-visible/tip:opacity-100 ${sides[side]}`}
+    >
+      {label}
+    </span>
+  );
+}
+
 // The label is the accessible name and the tooltip, so they never drift apart.
 export function IconButton({
   icon,
@@ -30,12 +42,7 @@ export function IconButton({
       {...props}
     >
       <Icon name={icon} className="size-4" />
-      <span
-        aria-hidden
-        className={`pointer-events-none absolute z-50 scale-95 rounded-md bg-primary px-2 py-1 text-[11px] font-medium whitespace-nowrap text-primary-foreground opacity-0 shadow-sm transition-[opacity,scale] duration-150 group-hover/tip:scale-100 group-hover/tip:opacity-100 group-hover/tip:delay-500 group-focus-visible/tip:scale-100 group-focus-visible/tip:opacity-100 ${sides[side]}`}
-      >
-        {label}
-      </span>
+      <Tooltip label={label} side={side} />
     </button>
   );
 }

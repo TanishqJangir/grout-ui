@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { IconButton } from "@/components/ui/icon-button";
+import { IconButton, Tooltip } from "@/components/ui/icon-button";
 import { Icon, type IconName } from "@/components/ui/icons";
 import { usePreviewFrame } from "@/hooks/use-preview-frame";
 import { libraryOf } from "@/registry";
@@ -16,7 +16,7 @@ const viewports: { id: Viewport; label: string; icon: IconName; width?: number; 
   { id: "mobile", label: "Mobile · 390px", icon: "phone", width: 390, height: 844 },
 ];
 
-export function ComponentPreview({ href, name, hint, ownColours = false }: PreviewDoc) {
+export function ComponentPreview({ href, name, hint, ownColours = false, demoContent = false }: PreviewDoc) {
   const { panel, setPanel, viewport, setViewport, previewTheme, setPreviewTheme, setSearchOpen } =
     useWorkspace();
   const night = useNight();
@@ -25,6 +25,8 @@ export function ComponentPreview({ href, name, hint, ownColours = false }: Previ
   const [fullscreen, setFullscreen] = useState(false);
   // A page colour to try the component on; empty is the theme's own background.
   const [bg, setBg] = useState("");
+  // Off, a background is shown bare; on, with its sample content.
+  const [content, setContent] = useState(false);
   const { width, height } = viewports.find((v) => v.id === viewport)!;
   // A landing page is made for a whole window. In a shorter box it is laid out 720px tall and
   // scaled down to fit, so its parts keep the room they need. On desktop the box is half as
@@ -41,7 +43,7 @@ export function ComponentPreview({ href, name, hint, ownColours = false }: Previ
         }`
       : "";
   const src = `/preview${href}`;
-  const { ref: frame, run, loaded, onLoad, reload } = usePreviewFrame(src, { theme, canvas: "plain", bg }, (win) => {
+  const { ref: frame, run, loaded, onLoad, reload } = usePreviewFrame(src, { theme, canvas: "plain", bg, content: content ? "on" : "off" }, (win) => {
     forwardSearchKey(win, () => setSearchOpen(true));
     // Its scrollbar would be a dark strip beside a page with its own colours.
     if (wholePage) win.document.documentElement.style.scrollbarWidth = "none";
@@ -65,6 +67,24 @@ export function ComponentPreview({ href, name, hint, ownColours = false }: Previ
         <p className="ml-2 min-w-0 truncate text-sm text-muted-foreground max-xl:hidden">{hint}</p>
 
         <div className="ml-auto flex shrink-0 items-center gap-0.5">
+          {demoContent && (
+            <button
+              type="button"
+              role="switch"
+              aria-checked={content}
+              aria-label="Demo content"
+              onClick={() => setContent(!content)}
+              className="group group/tip relative mr-1.5 flex h-7 cursor-pointer items-center rounded-lg px-1.5 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-foreground/40"
+            >
+              <span
+                aria-hidden
+                className="flex h-4.5 w-8 rounded-full bg-foreground/25 p-0.5 transition-colors duration-200 group-aria-checked:bg-foreground"
+              >
+                <span className="size-3.5 rounded-full bg-background shadow-sm transition-transform duration-200 ease-snappy group-aria-checked:translate-x-3.5 motion-reduce:transition-none" />
+              </span>
+              <Tooltip label="Demo content" />
+            </button>
+          )}
           <div role="group" aria-label="Viewport" className="hidden items-center gap-0.5 md:flex">
             {viewports.map((v) => (
               <IconButton

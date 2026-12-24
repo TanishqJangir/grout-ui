@@ -26,8 +26,9 @@ import { DealWheel } from "./ui/deal-wheel";
 import { CARDS } from "./ui/hanabi/festival";
 import { Hanabi } from "./ui/hanabi/hanabi";
 import { Nanairo } from "./ui/nanairo/nanairo";
+import { DemoContent } from "./demo-content";
 import { Playground, type Control } from "./playground";
-import { AsciiSkyDemo } from "./ascii-sky-demo";
+import { AsciiSky } from "./ui/ascii-sky";
 import { PetalsDemo } from "./petals-demo";
 import { arcWaveTeam } from "./arc-wave-team";
 import { allDocs, componentHref } from "@/registry";
@@ -371,9 +372,36 @@ export const previews: Record<string, ReactNode> = {
       }}
     />
   ),
-  "/background/ascii/ascii-sky": <AsciiSkyDemo />,
-  "/background/painted/cat-meadow": <CatMeadow className="h-dvh" />,
-  "/background/painted/ghost-meadow": <GhostMeadow className="h-dvh" />,
+  "/background/ascii/ascii-sky": (
+    <Playground
+      of={AsciiSky}
+      props={{ className: "h-dvh" }}
+      controls={{
+        theme: {
+          type: "select",
+          value: "auto",
+          options: [
+            ["auto", "Match the page"],
+            ["day", "Day"],
+            ["dusk", "Dusk"],
+            ["night", "Night"],
+          ],
+        },
+        speed: { type: "range", min: 0, max: 3, step: 0.1, value: 1 },
+        cellSize: { type: "range", label: "Character size", min: 5, max: 16, value: 7 },
+      }}
+    />
+  ),
+  "/background/painted/cat-meadow": (
+    <DemoContent content={<TakingANap />}>
+      <CatMeadow className="h-dvh" />
+    </DemoContent>
+  ),
+  "/background/painted/ghost-meadow": (
+    <DemoContent content={<Ghosted />}>
+      <GhostMeadow className="h-dvh" />
+    </DemoContent>
+  ),
   "/component/effects/ascii-flow-trail": (
     <Playground
       of={AsciiFlowTrail}

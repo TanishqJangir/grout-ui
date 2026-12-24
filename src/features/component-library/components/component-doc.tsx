@@ -23,7 +23,13 @@ export async function ComponentDocView({
 
   return (
     <Workspace
-      doc={{ href: componentHref(doc), name: doc.name, hint: doc.hint, ownColours: doc.ownColours }}
+      doc={{
+        href: componentHref(doc),
+        name: doc.name,
+        hint: doc.hint,
+        ownColours: doc.ownColours,
+        demoContent: doc.demoContent,
+      }}
       sections={{
         overview: <Overview doc={doc} />,
         install: <Installation doc={doc} sources={sources} assets={readAssets(doc)} />,

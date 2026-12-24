@@ -18,6 +18,8 @@ export type ComponentDoc = {
   isNew: boolean;
   // Paints the whole page in its own colours, so its preview offers no theme or background.
   ownColours?: boolean;
+  // Adds a "Demo content" switch to the toolbar. Its demo in previews.tsx says what to show, with DemoContent.
+  demoContent?: boolean;
   // How to interact with the live preview, shown in the toolbar.
   hint: string;
   // Files under src/registry/ui, in install order.

@@ -6,7 +6,7 @@ import { useWorkspace, type Tab } from "@/features/component-library/workspace-c
 import { ComponentPreview } from "./component-preview";
 import { DocsPanel } from "./docs-panel";
 
-export type PreviewDoc = { href: string; name: string; hint: string; ownColours?: boolean };
+export type PreviewDoc = { href: string; name: string; hint: string; ownColours?: boolean; demoContent?: boolean };
 
 // Nothing but the component: its name and controls on one row, the docs behind one button.
 export function Workspace({ doc, sections }: { doc: PreviewDoc; sections: Record<Tab, ReactNode> }) {

@@ -9,6 +9,7 @@ export const catMeadow: ComponentDoc = {
     "A calico cat fast asleep on a sunny meadow, with grass that sways and leans away from the cursor, by Palak Sharma. All of it is drawn in code.",
   isNew: true,
   ownColours: true,
+  demoContent: true,
   hint: "Brush the grass with your cursor",
   files: ["taking-a-nap/cat-meadow.tsx", "taking-a-nap/meadow.ts", "taking-a-nap/sound.ts"],
   dependencies: [],

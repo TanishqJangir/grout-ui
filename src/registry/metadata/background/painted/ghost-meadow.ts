@@ -9,6 +9,7 @@ export const ghostMeadow: ComponentDoc = {
     "A shy little ghost with a lantern floats over a sleeping meadow, waking the colours as it goes, with two smaller ones close behind. All of it is drawn in code.",
   isNew: true,
   ownColours: true,
+  demoContent: true,
   hint: "Lead the ghost with your cursor, get too close, then click",
   files: ["ghosted/ghost-meadow.tsx", "ghosted/meadow.ts"],
   dependencies: [],
