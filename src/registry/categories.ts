@@ -19,7 +19,8 @@ export const backgroundGroupDescriptions = {
   ASCII: "Scenes typed out in characters.",
   Painted: "Soft, storybook scenes painted in code.",
   Particles: "Scenes built from thousands of points of light.",
-  Liquid: "Slow folds of glass and light.",
+  Liquid: "Glass and other fluids that flow, fold and melt.",
+  Water: "Calm surfaces that ripple when touched.",
 };
 
 export type BackgroundGroup = keyof typeof backgroundGroupDescriptions;

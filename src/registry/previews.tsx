@@ -11,6 +11,9 @@ import { GlassWisps } from "./ui/glass-wisps";
 import { GlassLoop } from "./ui/glass-loop";
 import { FlutedGlass } from "./ui/fluted-glass";
 import { Ferrofluid } from "./ui/ferrofluid";
+import { StillWater } from "./ui/still-water";
+import { GlassDrops } from "./ui/glass-drops";
+import { SiteDemo } from "./site-demo";
 import { TOOLS } from "./about-tools";
 import { AsciiBanner } from "./ui/ascii-banner";
 import { AsciiCard } from "./ui/ascii-card";
@@ -414,6 +417,20 @@ export const previews: Record<string, ReactNode> = {
   "/background/liquid/glass-loop": <GlassLoop className="h-dvh" />,
   "/background/liquid/fluted-glass": <FlutedGlass className="h-dvh" />,
   "/background/liquid/ferrofluid": <Ferrofluid className="h-dvh" />,
+  "/background/liquid/glass-drops": (
+    <DemoContent
+      content={<Playground of={SiteDemo} props={{ background: GlassDrops, tint: "#6a5cff" }} controls={{ tint: { type: "color" } }} />}
+    >
+      <Playground of={GlassDrops} props={{ className: "h-dvh" }} controls={{ tint: { type: "color", value: "#6a5cff" } }} />
+    </DemoContent>
+  ),
+  "/background/water/still-water": (
+    <DemoContent
+      content={<Playground of={SiteDemo} props={{ background: StillWater, tint: "#3b6cff" }} controls={{ tint: { type: "color" } }} />}
+    >
+      <Playground of={StillWater} props={{ className: "h-dvh" }} controls={{ tint: { type: "color", value: "#3b6cff" } }} />
+    </DemoContent>
+  ),
   "/component/effects/ascii-flow-trail": (
     <Playground
       of={AsciiFlowTrail}
