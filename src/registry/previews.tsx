@@ -6,6 +6,7 @@ import { Ghosted } from "./ui/ghosted/ghosted";
 import { CatMeadow } from "./ui/taking-a-nap/cat-meadow";
 import { GhostMeadow } from "./ui/ghosted/ghost-meadow";
 import { Saturn } from "./ui/saturn";
+import { PlanetParade } from "./ui/planet-parade";
 import { SolarSystem } from "./ui/solar-system";
 import { GlassFolds } from "./ui/glass-folds";
 import { GlassWisps } from "./ui/glass-wisps";
@@ -28,6 +29,7 @@ import {
   StudioSite,
   TeaHouseSite,
   TerminalSite,
+  TravelSite,
   WalletSite,
 } from "./background-sites";
 import { TOOLS } from "./about-tools";
@@ -448,6 +450,11 @@ export const previews: Record<string, ReactNode> = {
     <SolarSystem className="min-h-dvh">
       <DemoContent content={<SpaceLetterSite />} />
     </SolarSystem>
+  ),
+  "/background/particles/planet-parade": (
+    <PlanetParade className="min-h-dvh">
+      <DemoContent content={<TravelSite />} />
+    </PlanetParade>
   ),
   "/background/liquid/glass-folds": (
     <GlassFolds className="min-h-dvh">

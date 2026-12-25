@@ -173,6 +173,40 @@ export function SpaceLetterSite() {
   );
 }
 
+// Planet Parade: a travel agent. The search bar lies on the Sun, under the places it can take you.
+export function TravelSite() {
+  const trip = [
+    ["Where to", "Saturn, ring side"],
+    ["Leaving", "Friday 9 May"],
+    ["Travellers", "Two, one window"],
+  ];
+  return (
+    <div className="flex min-h-dvh flex-col justify-between p-5 text-white sm:p-8">
+      <div>
+        <header className="flex items-center justify-between text-sm font-medium">
+          <span className="text-lg font-bold tracking-tight">perihelion</span>
+          <span className="hidden gap-8 sm:flex">
+            <span>Trips</span>
+            <span>Ships</span>
+            <span>Packing list</span>
+          </span>
+          <span>My bookings</span>
+        </header>
+        <h1 className="mx-auto mt-10 max-w-4xl text-center text-5xl leading-[0.95] font-bold tracking-tighter text-balance sm:text-7xl">Skip the beach this year</h1>
+      </div>
+      <div className="mx-auto mt-[50dvh] grid w-full max-w-5xl grid-cols-2 overflow-hidden rounded-2xl bg-[#120709] sm:grid-cols-[1fr_1fr_1fr_auto]">
+        {trip.map(([label, value]) => (
+          <p key={label} className="border-r border-b border-white/15 px-4 py-4 sm:border-b-0 sm:px-6">
+            <span className="block text-sm text-[#ffb491]">{label}</span>
+            <span className="font-medium">{value}</span>
+          </p>
+        ))}
+        <p className="grid place-items-center bg-[#ff6a2b] px-9 py-4 font-bold text-[#1d0803]">Find a seat</p>
+      </div>
+    </div>
+  );
+}
+
 // Glass Folds: a perfume. The name fills the page and turns dark where a pale fold passes behind it.
 export function PerfumeSite() {
   return (
