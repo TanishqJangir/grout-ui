@@ -536,6 +536,39 @@ export function ConferenceSite() {
   );
 }
 
+// Glass Blocks: a hotel that sells its view. The words stay in the dark sky and the booking bar at the foot, so the boat is in view.
+export function HotelSite() {
+  const stay = [
+    ["Arrive", "Fri 9 May"],
+    ["Leave", "Sun 11 May"],
+    ["Room", "Bay view"],
+  ];
+  return (
+    <div className="flex min-h-dvh flex-col items-center px-6 pt-6 pb-6 text-center text-white">
+      <header className="flex w-full max-w-6xl items-center justify-between text-sm font-medium">
+        <span className={`text-2xl ${serif}`}>Hotel Westerly</span>
+        <span className="hidden gap-8 sm:flex">
+          <span>Rooms</span>
+          <span>Restaurant</span>
+          <span>Sailing</span>
+        </span>
+        <span>Sunset today 20:42</span>
+      </header>
+      <h1 className={`mt-[5vh] text-5xl leading-none text-balance text-shadow-lg sm:text-7xl ${serif}`}>Every room looks west</h1>
+      <p className="mt-4 max-w-md text-lg text-balance text-shadow-md">Nineteen rooms on the bay. Watch the boats come home from your bed.</p>
+      <div className="mt-auto flex w-full max-w-3xl flex-wrap items-center justify-between gap-x-8 gap-y-3 bg-[#fff3e2] p-3 pl-6 text-left text-[#2a1238]">
+        {stay.map(([label, value]) => (
+          <p key={label}>
+            <span className="block text-sm">{label}</span>
+            <span className="font-semibold">{value}</span>
+          </p>
+        ))}
+        <p className="bg-[#c93a2b] px-6 py-3.5 font-semibold text-white">Find a room</p>
+      </div>
+    </div>
+  );
+}
+
 // Ferrofluid: a loudspeaker. One line across the sky, and the order bar along the bottom.
 export function SpeakerSite() {
   return (
