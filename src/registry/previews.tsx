@@ -13,6 +13,7 @@ import { TreeOfLight } from "./ui/tree-of-light";
 import { SaturnRings } from "./ui/saturn-rings";
 import { SaturnEdge } from "./ui/saturn-edge";
 import { SuccessPath } from "./ui/success-path";
+import { StarFalls } from "./ui/star-falls";
 import { GlassFolds } from "./ui/glass-folds";
 import { GlassWisps } from "./ui/glass-wisps";
 import { GlassLoop } from "./ui/glass-loop";
@@ -28,6 +29,7 @@ import {
   FamilyTreeSite,
   JewellerSite,
   MentorSite,
+  NightBoatSite,
   NotesSite,
   ObservatorySite,
   PerfumeSite,
@@ -490,6 +492,11 @@ export const previews: Record<string, ReactNode> = {
     <SuccessPath className="min-h-dvh">
       <DemoContent content={<MentorSite />} />
     </SuccessPath>
+  ),
+  "/background/particles/star-falls": (
+    <StarFalls className="min-h-dvh">
+      <DemoContent content={<NightBoatSite />} />
+    </StarFalls>
   ),
   "/background/liquid/glass-folds": (
     <GlassFolds className="min-h-dvh">

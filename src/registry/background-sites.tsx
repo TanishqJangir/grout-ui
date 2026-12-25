@@ -346,6 +346,26 @@ export function MentorSite() {
   );
 }
 
+// Star Falls: boat trips at night. The text stays on the left, on the dark side of the cliff.
+export function NightBoatSite() {
+  return (
+    <div className="flex min-h-dvh flex-col p-6 text-white sm:p-10">
+      <header className="flex items-baseline gap-6">
+        <span className={`text-2xl ${serif}`}>Lantern &amp; Oar</span>
+        <span className="text-sm text-[#ffc08a]">Tonight: clear sky, no moon</span>
+      </header>
+      <div className="mt-8 max-w-lg sm:my-auto">
+        <h1 className={`text-5xl leading-[0.98] text-balance sm:text-7xl ${serif}`}>Row out when the stars come down</h1>
+        <p className="mt-5 max-w-sm leading-relaxed text-[#d3def5]">Two hours on the lake after dark. We bring the boat, the lantern and a flask of tea.</p>
+        <p className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
+          <span className="bg-[#ffc08a] px-6 py-3 font-semibold text-[#1c0f05]">Book a boat</span>
+          <span>From 34 for two</span>
+        </p>
+      </div>
+    </div>
+  );
+}
+
 // Glass Folds: a perfume. The name fills the page and turns dark where a pale fold passes behind it.
 export function PerfumeSite() {
   return (

@@ -32,6 +32,7 @@ const framing: Record<string, Framing> = {
   "/background/particles/saturn-rings": { page: 1280 },
   "/background/particles/saturn-edge": { page: 1280 },
   "/background/particles/success-path": { page: 1280 },
+  "/background/particles/star-falls": { page: 1280 },
   "/background/liquid/glass-folds": { page: 1280 },
   "/background/liquid/glass-wisps": { page: 1280 },
   "/background/liquid/glass-loop": { page: 1280 },
