@@ -8,9 +8,9 @@ const subscribe = (onChange: () => void) => {
   return () => observer.disconnect();
 };
 
-// Shows `content` in place of the bare background while the docs toolbar's switch is on. It sets
+// Shows `content` in place of `children` (inside a background: in place of nothing) while the docs toolbar's switch is on. It sets
 // data-content on the frame's <html>, for docs with `demoContent`. Swapped, not hidden, so that sound stops too.
-export function DemoContent({ content, children }: { content: ReactNode; children: ReactNode }) {
+export function DemoContent({ content, children }: { content: ReactNode; children?: ReactNode }) {
   const on = useSyncExternalStore(
     subscribe,
     () => document.documentElement.dataset.content === "on",

@@ -9,6 +9,7 @@ export const glassWisps: ComponentDoc = {
     "A few pieces of liquid glass that surface from the dark, bend into ovals and hooks in silver and blue, and sink back.",
   isNew: true,
   ownColours: true,
+  demoContent: true,
   hint: "Give it a few seconds: the glass comes and goes",
   files: ["glass-wisps.tsx"],
   dependencies: [],

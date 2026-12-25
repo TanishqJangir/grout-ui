@@ -9,6 +9,7 @@ export const glassFolds: ComponentDoc = {
     "Folds of dark liquid glass that slowly turn over, catching silver and blue light, with thin rainbow edges where they crease.",
   isNew: true,
   ownColours: true,
+  demoContent: true,
   hint: "Give it a few seconds: the folds never repeat",
   files: ["glass-folds.tsx"],
   dependencies: [],

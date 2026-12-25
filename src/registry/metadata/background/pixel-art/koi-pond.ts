@@ -10,6 +10,7 @@ export const koiPond: ComponentDoc = {
     "A pixel-art garden pond with a waterfall and five koi that swim around each other. All of it is drawn in code.",
   isNew: true,
   ownColours: true,
+  demoContent: true,
   hint: "Click the water for ripples, or a koi to startle it",
   files: ["koi-pond.tsx"],
   dependencies: [],

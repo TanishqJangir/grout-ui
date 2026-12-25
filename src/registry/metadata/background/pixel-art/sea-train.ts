@@ -10,6 +10,7 @@ export const seaTrain: ComponentDoc = {
     "A small train crosses a calm sea below misty mountains, at dawn, day, dusk, night or in the rain. All of it is drawn in code.",
   isNew: true,
   ownColours: true,
+  demoContent: true,
   hint: "Try the five themes, from dawn to rain",
   files: ["sea-train.tsx"],
   dependencies: [],

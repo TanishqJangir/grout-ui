@@ -9,6 +9,7 @@ export const ferrofluid: ComponentDoc = {
     "A pool of black magnetic liquid under a burning orange sky. Hidden magnets pull it up into crowns of glossy spikes that melt back as they pass.",
   isNew: true,
   ownColours: true,
+  demoContent: true,
   hint: "Sweep the cursor across the pool: it pulls up a long ridge of spikes",
   files: ["ferrofluid.tsx"],
   dependencies: [],

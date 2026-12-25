@@ -10,6 +10,7 @@ export const saturn: ComponentDoc = {
     "Saturn and its rings, made of thousands of slowly turning grains over a quiet star field. Grains near the cursor glow softly towards white.",
   isNew: true,
   ownColours: true,
+  demoContent: true,
   hint: "Move the cursor over the rings to light them up",
   files: ["saturn.tsx"],
   dependencies: [],

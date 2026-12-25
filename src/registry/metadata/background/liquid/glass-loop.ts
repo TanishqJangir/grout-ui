@@ -9,6 +9,7 @@ export const glassLoop: ComponentDoc = {
     "A loop of liquid glass that twists around itself in a white studio, swelling and thinning as it flows, and splits the light into blue, pink and amber.",
   isNew: true,
   ownColours: true,
+  demoContent: true,
   hint: "Move the cursor to tilt the glass",
   files: ["glass-loop.tsx"],
   dependencies: [],

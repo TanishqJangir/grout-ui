@@ -14,7 +14,20 @@ import { Ferrofluid } from "./ui/ferrofluid";
 import { StillWater } from "./ui/still-water";
 import { GlassDrops } from "./ui/glass-drops";
 import { InkFlow } from "./ui/ink-flow";
-import { SiteDemo } from "./site-demo";
+import {
+  AlbumSite,
+  ArtWeekSite,
+  ConferenceSite,
+  NotesSite,
+  ObservatorySite,
+  PerfumeSite,
+  RailwaySite,
+  SpeakerSite,
+  StudioSite,
+  TeaHouseSite,
+  TerminalSite,
+  WalletSite,
+} from "./background-sites";
 import { TOOLS } from "./about-tools";
 import { AsciiBanner } from "./ui/ascii-banner";
 import { AsciiCard } from "./ui/ascii-card";
@@ -358,7 +371,7 @@ export const previews: Record<string, ReactNode> = {
   "/background/pixel-art/sea-train": (
     <Playground
       of={SeaTrain}
-      props={{ className: "h-dvh" }}
+      props={{ className: "min-h-dvh", children: <DemoContent content={<RailwaySite />} /> }}
       controls={{
         theme: {
           type: "select",
@@ -378,20 +391,26 @@ export const previews: Record<string, ReactNode> = {
     />
   ),
   "/background/pixel-art/koi-pond": (
-    <Playground
-      of={KoiPond}
-      props={{ className: "h-dvh" }}
-      controls={{
-        speed: { type: "range", min: 0, max: 3, step: 0.1, value: 1 },
-        pixelSize: { type: "range", label: "Pixel size", min: 2, max: 10, value: 4 },
-        startle: { type: "toggle", label: "Startle on click", value: true },
-      }}
-    />
+    <div className="relative">
+      <Playground
+        of={KoiPond}
+        props={{ className: "h-dvh" }}
+        controls={{
+          speed: { type: "range", min: 0, max: 3, step: 0.1, value: 1 },
+          pixelSize: { type: "range", label: "Pixel size", min: 2, max: 10, value: 4 },
+          startle: { type: "toggle", label: "Startle on click", value: true },
+        }}
+      />
+      {/* The pond takes no children, so this lies over it and lets clicks through to the water. */}
+      <div className="pointer-events-none absolute inset-0">
+        <DemoContent content={<TeaHouseSite />} />
+      </div>
+    </div>
   ),
   "/background/ascii/ascii-sky": (
     <Playground
       of={AsciiSky}
-      props={{ className: "h-dvh" }}
+      props={{ className: "min-h-dvh", children: <DemoContent content={<TerminalSite />} /> }}
       controls={{
         theme: {
           type: "select",
@@ -418,32 +437,56 @@ export const previews: Record<string, ReactNode> = {
       <GhostMeadow className="h-dvh" />
     </DemoContent>
   ),
-  "/background/particles/saturn": <Saturn className="h-dvh" />,
-  "/background/liquid/glass-folds": <GlassFolds className="h-dvh" />,
-  "/background/liquid/glass-wisps": <GlassWisps className="h-dvh" />,
-  "/background/liquid/glass-loop": <GlassLoop className="h-dvh" />,
-  "/background/liquid/fluted-glass": <FlutedGlass className="h-dvh" />,
-  "/background/liquid/ferrofluid": <Ferrofluid className="h-dvh" />,
+  "/background/particles/saturn": (
+    <Saturn className="min-h-dvh">
+      <DemoContent content={<ObservatorySite />} />
+    </Saturn>
+  ),
+  "/background/liquid/glass-folds": (
+    <GlassFolds className="min-h-dvh">
+      <DemoContent content={<PerfumeSite />} />
+    </GlassFolds>
+  ),
+  "/background/liquid/glass-wisps": (
+    <GlassWisps className="min-h-dvh">
+      <DemoContent content={<AlbumSite />} />
+    </GlassWisps>
+  ),
+  "/background/liquid/glass-loop": (
+    <GlassLoop className="min-h-dvh">
+      <DemoContent content={<StudioSite />} />
+    </GlassLoop>
+  ),
+  "/background/liquid/fluted-glass": (
+    <FlutedGlass className="min-h-dvh">
+      <DemoContent content={<ConferenceSite />} />
+    </FlutedGlass>
+  ),
+  "/background/liquid/ferrofluid": (
+    <Ferrofluid className="min-h-dvh">
+      <DemoContent content={<SpeakerSite />} />
+    </Ferrofluid>
+  ),
   "/background/liquid/glass-drops": (
-    <DemoContent
-      content={<Playground of={SiteDemo} props={{ background: GlassDrops, tint: "#6a5cff" }} controls={{ tint: { type: "color" } }} />}
-    >
-      <Playground of={GlassDrops} props={{ className: "h-dvh" }} controls={{ tint: { type: "color", value: "#6a5cff" } }} />
-    </DemoContent>
+    <Playground
+      of={GlassDrops}
+      props={{ children: <DemoContent content={<WalletSite />} /> }}
+      controls={{ tint: { type: "color", value: "#6a5cff" } }}
+    />
   ),
   "/background/liquid/ink-flow": (
-    <DemoContent
-      content={<Playground of={SiteDemo} props={{ background: InkFlow, colors: inks[0].colors }} controls={{ colors: { type: "colors", palettes: inks } }} />}
-    >
-      <Playground of={InkFlow} props={{ className: "h-dvh", colors: inks[0].colors }} controls={{ colors: { type: "colors", palettes: inks } }} />
-    </DemoContent>
+    <Playground
+      of={InkFlow}
+      props={{ children: <DemoContent content={<ArtWeekSite />} />, colors: inks[0].colors }}
+      controls={{ colors: { type: "colors", palettes: inks } }}
+    />
   ),
   "/background/water/still-water": (
-    <DemoContent
-      content={<Playground of={SiteDemo} props={{ background: StillWater, tint: "#3b6cff" }} controls={{ tint: { type: "color" } }} />}
-    >
-      <Playground of={StillWater} props={{ className: "h-dvh" }} controls={{ tint: { type: "color", value: "#3b6cff" } }} />
-    </DemoContent>
+    <Playground
+      of={StillWater}
+      props={{ children: <DemoContent content={<NotesSite />} /> }}
+      controls={{ tint: { type: "color", value: "#3b6cff" } }}
+    />
   ),
   "/component/effects/ascii-flow-trail": (
     <Playground

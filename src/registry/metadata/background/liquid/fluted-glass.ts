@@ -9,6 +9,7 @@ export const flutedGlass: ComponentDoc = {
     "A dark pane of ribbed glass with slow warm and cool light behind it. Every rib is a lens that slices and flips the light.",
   isNew: true,
   ownColours: true,
+  demoContent: true,
   hint: "Move the cursor to bend the ribs and bring the light closer",
   files: ["fluted-glass.tsx"],
   dependencies: [],

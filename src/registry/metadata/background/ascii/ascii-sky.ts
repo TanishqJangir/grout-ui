@@ -8,6 +8,7 @@ export const asciiSky: ComponentDoc = {
   description:
     "Towering banks of cloud typed out in characters, by day, at dusk or under a crescent moon. The middle stays clear for your headline.",
   isNew: true,
+  demoContent: true,
   hint: "Move the cursor to part the clouds, and try the dusk theme",
   files: ["ascii-sky.tsx"],
   dependencies: [],
