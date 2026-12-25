@@ -270,6 +270,38 @@ export function FamilyTreeSite() {
   );
 }
 
+// Saturn Rings: a maker of wedding rings. Everything sits in the dark at the bottom left, clear of the opening.
+export function JewellerSite() {
+  const metals = [
+    ["Platinum", "$1,450"],
+    ["White gold", "$980"],
+    ["Recycled silver", "$240"],
+  ];
+  return (
+    <div className="flex min-h-dvh flex-col justify-between p-6 text-white sm:p-10">
+      <header className="flex items-baseline gap-8 text-sm">
+        <span className={`text-2xl ${serif}`}>Orrin &amp; Vale</span>
+        <span className="hidden sm:inline">Rings</span>
+        <span className="hidden sm:inline">Engraving</span>
+        <span className="hidden sm:inline">Workshop</span>
+      </header>
+      <div className="max-w-sm">
+        <h1 className={`text-5xl leading-none text-balance sm:text-6xl ${serif}`}>Wedding rings, made by hand</h1>
+        <p className="mt-4 leading-relaxed text-[#eceef3] sm:max-w-72 xl:max-w-sm">Two people, one bench, six weeks. We size, cast and polish every pair ourselves.</p>
+        <div className="mt-6 hidden border-b border-white/25 text-sm sm:block sm:max-w-72 xl:max-w-sm">
+          {metals.map(([metal, price]) => (
+            <p key={metal} className="flex justify-between border-t border-white/25 py-2.5">
+              <span>{metal}</span>
+              <span className="tabular-nums">{price}</span>
+            </p>
+          ))}
+        </div>
+        <p className="mt-6 inline-block rounded-full bg-white px-6 py-3 font-semibold text-[#0a0a0d]">Book a fitting</p>
+      </div>
+    </div>
+  );
+}
+
 // Glass Folds: a perfume. The name fills the page and turns dark where a pale fold passes behind it.
 export function PerfumeSite() {
   return (

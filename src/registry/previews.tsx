@@ -10,6 +10,7 @@ import { RingFlyby } from "./ui/ring-flyby";
 import { PlanetParade } from "./ui/planet-parade";
 import { SolarSystem } from "./ui/solar-system";
 import { TreeOfLight } from "./ui/tree-of-light";
+import { SaturnRings } from "./ui/saturn-rings";
 import { GlassFolds } from "./ui/glass-folds";
 import { GlassWisps } from "./ui/glass-wisps";
 import { GlassLoop } from "./ui/glass-loop";
@@ -23,6 +24,7 @@ import {
   ArtWeekSite,
   ConferenceSite,
   FamilyTreeSite,
+  JewellerSite,
   NotesSite,
   ObservatorySite,
   PerfumeSite,
@@ -469,6 +471,11 @@ export const previews: Record<string, ReactNode> = {
     <TreeOfLight className="min-h-dvh">
       <DemoContent content={<FamilyTreeSite />} />
     </TreeOfLight>
+  ),
+  "/background/particles/saturn-rings": (
+    <SaturnRings className="min-h-dvh">
+      <DemoContent content={<JewellerSite />} />
+    </SaturnRings>
   ),
   "/background/liquid/glass-folds": (
     <GlassFolds className="min-h-dvh">
