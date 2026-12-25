@@ -22,6 +22,7 @@ import { glassFolds } from "./metadata/background/liquid/glass-folds";
 import { glassWisps } from "./metadata/background/liquid/glass-wisps";
 import { glassLoop } from "./metadata/background/liquid/glass-loop";
 import { flutedGlass } from "./metadata/background/liquid/fluted-glass";
+import { ferrofluid } from "./metadata/background/liquid/ferrofluid";
 import { asciiFlowTrail } from "./metadata/component/effects/ascii-flow-trail";
 import { projectShowcase } from "./metadata/component/sections/project-showcase";
 import { cardOrbit } from "./metadata/component/elements/card-orbit";
@@ -66,7 +67,7 @@ export const registry: ComponentDoc[] = [
 ];
 
 // Backgrounds, shown under /background in the same order.
-export const backgrounds: ComponentDoc[] = [seaTrain, koiPond, asciiSky, catMeadow, ghostMeadow, saturn, glassFolds, glassWisps, glassLoop, flutedGlass];
+export const backgrounds: ComponentDoc[] = [seaTrain, koiPond, asciiSky, catMeadow, ghostMeadow, saturn, glassFolds, glassWisps, glassLoop, flutedGlass, ferrofluid];
 
 // Whole page sections, shown under /section in the same order.
 export const sections: ComponentDoc[] = [unfoldingRing, processLineAbout, takingANap, ghosted];

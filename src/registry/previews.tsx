@@ -10,6 +10,7 @@ import { GlassFolds } from "./ui/glass-folds";
 import { GlassWisps } from "./ui/glass-wisps";
 import { GlassLoop } from "./ui/glass-loop";
 import { FlutedGlass } from "./ui/fluted-glass";
+import { Ferrofluid } from "./ui/ferrofluid";
 import { TOOLS } from "./about-tools";
 import { AsciiBanner } from "./ui/ascii-banner";
 import { AsciiCard } from "./ui/ascii-card";
@@ -412,6 +413,7 @@ export const previews: Record<string, ReactNode> = {
   "/background/liquid/glass-wisps": <GlassWisps className="h-dvh" />,
   "/background/liquid/glass-loop": <GlassLoop className="h-dvh" />,
   "/background/liquid/fluted-glass": <FlutedGlass className="h-dvh" />,
+  "/background/liquid/ferrofluid": <Ferrofluid className="h-dvh" />,
   "/component/effects/ascii-flow-trail": (
     <Playground
       of={AsciiFlowTrail}
