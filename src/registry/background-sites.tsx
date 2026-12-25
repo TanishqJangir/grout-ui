@@ -139,6 +139,40 @@ export function ObservatorySite() {
   );
 }
 
+// Solar System: a weekly letter. The headline takes the open sky, and the planets are listed along the foot.
+export function SpaceLetterSite() {
+  const light = [
+    ["Mercury", "3 min"],
+    ["Venus", "6 min"],
+    ["Earth", "8 min"],
+    ["Mars", "13 min"],
+    ["Jupiter", "43 min"],
+    ["Saturn", "1 h 20"],
+    ["Uranus", "2 h 40"],
+    ["Neptune", "4 h 10"],
+  ];
+  return (
+    <div className="flex min-h-dvh flex-col justify-between px-5 py-8 text-center text-white sm:px-10">
+      <div>
+        <h1 className="text-5xl leading-none font-semibold tracking-tighter text-balance sm:text-7xl">Eight Minutes</h1>
+        <p className="mx-auto mt-5 max-w-md leading-relaxed text-balance">A letter about space, every Sunday. It takes as long to read as sunlight takes to reach you.</p>
+        <p className="mt-6 inline-block rounded-md bg-[#ffb35c] px-6 py-3 font-semibold text-[#1a0d02]">Get the letter</p>
+      </div>
+      <div className="-mx-5 mt-[42dvh] -mb-8 bg-linear-to-t from-[#040409] from-40% px-5 pt-8 pb-8 sm:-mx-10 sm:px-10">
+        <p className="mb-3 text-sm">How long sunlight takes to get there</p>
+        <dl className="mx-auto grid max-w-6xl grid-cols-4 gap-y-4 text-shadow-md sm:grid-cols-8">
+          {light.map(([planet, time]) => (
+            <div key={planet} className={planet === "Earth" ? "text-[#ffc583]" : ""}>
+              <dt className="text-sm">{planet}</dt>
+              <dd className="font-semibold tabular-nums sm:text-lg">{time}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </div>
+  );
+}
+
 // Glass Folds: a perfume. The name fills the page and turns dark where a pale fold passes behind it.
 export function PerfumeSite() {
   return (
