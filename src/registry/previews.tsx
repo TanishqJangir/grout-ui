@@ -14,6 +14,7 @@ import { SaturnRings } from "./ui/saturn-rings";
 import { SaturnEdge } from "./ui/saturn-edge";
 import { SuccessPath } from "./ui/success-path";
 import { StarFalls } from "./ui/star-falls";
+import { NightFlight } from "./ui/night-flight";
 import { GlassFolds } from "./ui/glass-folds";
 import { GlassWisps } from "./ui/glass-wisps";
 import { GlassLoop } from "./ui/glass-loop";
@@ -28,6 +29,7 @@ import {
   ConferenceSite,
   FamilyTreeSite,
   JewellerSite,
+  LateRadioSite,
   MentorSite,
   NightBoatSite,
   NotesSite,
@@ -497,6 +499,11 @@ export const previews: Record<string, ReactNode> = {
     <StarFalls className="min-h-dvh">
       <DemoContent content={<NightBoatSite />} />
     </StarFalls>
+  ),
+  "/background/city/night-flight": (
+    <NightFlight className="min-h-dvh">
+      <DemoContent content={<LateRadioSite />} />
+    </NightFlight>
   ),
   "/background/liquid/glass-folds": (
     <GlassFolds className="min-h-dvh">

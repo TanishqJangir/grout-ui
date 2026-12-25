@@ -366,6 +366,32 @@ export function NightBoatSite() {
   );
 }
 
+// Night Flight: the footer of a radio station's site. Only its links, in the sky, so the city stays clear.
+export function LateRadioSite() {
+  const columns = [
+    ["Listen", "Live stream", "Schedule", "Podcasts", "Archive"],
+    ["Station", "About us", "Hosts", "Careers", "Contact"],
+    ["Take part", "Request a song", "Call the studio", "Events", "Advertise"],
+    ["Follow", "Instagram", "YouTube", "Spotify", "X"],
+  ];
+  return (
+    <footer className="min-h-dvh px-6 pt-10 text-[15px] text-[#b4c2de] sm:px-10 sm:pt-14">
+      <div className="mx-auto grid max-w-6xl grid-cols-2 gap-x-8 gap-y-9 border-t border-white/20 pt-8 sm:pt-10 md:grid-cols-4">
+        {columns.map(([title, ...links]) => (
+          <div key={title}>
+            <h2 className="mb-4 font-semibold text-white">{title}</h2>
+            {links.map((link) => (
+              <p key={link} className="mt-2">
+                {link}
+              </p>
+            ))}
+          </div>
+        ))}
+      </div>
+    </footer>
+  );
+}
+
 // Glass Folds: a perfume. The name fills the page and turns dark where a pale fold passes behind it.
 export function PerfumeSite() {
   return (

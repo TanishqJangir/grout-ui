@@ -21,6 +21,7 @@ export const backgroundGroupDescriptions = {
   Particles: "Scenes built from thousands of points of light.",
   Liquid: "Glass and other fluids that flow, fold and melt.",
   Water: "Calm surfaces that ripple when touched.",
+  City: "Streets and skylines after dark.",
 };
 
 export type BackgroundGroup = keyof typeof backgroundGroupDescriptions;
