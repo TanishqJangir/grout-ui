@@ -248,6 +248,28 @@ export function TravelSite() {
   );
 }
 
+// Tree of Light: a family history service. Everything stays left of the tree, or above it on a phone.
+export function FamilyTreeSite() {
+  return (
+    <div className="min-h-dvh p-6 text-white sm:p-10">
+      <header className="flex items-baseline gap-8 text-sm">
+        <span className="text-base font-semibold">Kinfolk</span>
+        <span className="hidden sm:inline">Records</span>
+        <span className="hidden sm:inline">Stories</span>
+        <span className="hidden sm:inline">Pricing</span>
+      </header>
+      <div className="mt-8 max-w-sm sm:mt-[12dvh] sm:max-w-72 xl:max-w-sm">
+        <h1 className="text-4xl leading-[1.05] font-semibold tracking-tight text-balance xl:text-5xl">Find the rest of your family tree</h1>
+        <p className="mt-4 leading-relaxed text-[#c9d3ea]">Start with one surname. We search birth, marriage and ship records going back 400 years.</p>
+        <p className="mt-6 flex max-w-xs items-center justify-between rounded-full bg-white py-1.5 pr-1.5 pl-5 text-[#4b5165]">
+          <span>Your surname</span>
+          <span className="rounded-full bg-[#d8311b] px-5 py-2.5 font-semibold text-white">Search</span>
+        </p>
+      </div>
+    </div>
+  );
+}
+
 // Glass Folds: a perfume. The name fills the page and turns dark where a pale fold passes behind it.
 export function PerfumeSite() {
   return (

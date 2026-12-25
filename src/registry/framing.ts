@@ -28,6 +28,7 @@ const framing: Record<string, Framing> = {
   "/background/particles/ring-flyby": { page: 1280 },
   "/background/particles/solar-system": { page: 1280 },
   "/background/particles/planet-parade": { page: 1280 },
+  "/background/particles/tree-of-light": { page: 1280 },
   "/background/liquid/glass-folds": { page: 1280 },
   "/background/liquid/glass-wisps": { page: 1280 },
   "/background/liquid/glass-loop": { page: 1280 },
