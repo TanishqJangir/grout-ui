@@ -139,6 +139,47 @@ export function ObservatorySite() {
   );
 }
 
+// Ring Flyby: a planetarium show about the rings. The foot names the bands in the picture, from the outer edge in, as they lie from left to right.
+export function PlanetariumSite() {
+  const bands = [
+    ["A ring", "The outer bright ring", "14,600 km"],
+    ["Cassini Division", "The dark gap", "4,700 km"],
+    ["B ring", "Wide and bright", "25,600 km"],
+    ["C ring", "Thin and dark", "17,500 km"],
+  ];
+  return (
+    <div className="flex min-h-dvh flex-col justify-between p-6 text-white sm:p-10">
+      <div>
+        <header className="flex items-baseline justify-between text-sm">
+          <span className="text-base font-semibold">Northgate Planetarium</span>
+          <span className="hidden gap-8 sm:flex">
+            <span>Shows</span>
+            <span>Visit</span>
+            <span>Schools</span>
+          </span>
+          <span>Tickets</span>
+        </header>
+        <div className="mt-10 sm:mt-14">
+          <h1 className={`max-w-lg text-5xl leading-none text-balance sm:text-7xl ${serif}`}>Inside Saturn&rsquo;s rings</h1>
+          <p className="mt-5 max-w-sm leading-relaxed">Billions of pieces of ice, from grains of dust to blocks the size of a house, in a sheet about ten metres thick. Fly through it under our dome.</p>
+          <p className="mt-6 inline-block rounded-full bg-[#f0d3a4] px-6 py-3 font-semibold text-[#1c1409]">See show times</p>
+        </div>
+      </div>
+      <dl className="mt-8 grid grid-cols-2 bg-[#0b0908] sm:grid-cols-4">
+        {bands.map(([name, about, width]) => (
+          <div key={name} className="px-4 py-4 sm:px-5">
+            <dt>
+              <span className="block font-medium">{name}</span>
+              <span className="text-sm text-[#e6cfae]">{about}</span>
+            </dt>
+            <dd className={`mt-2 text-2xl ${serif}`}>{width} wide</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  );
+}
+
 // Solar System: a weekly letter. The headline takes the open sky, and the planets are listed along the foot.
 export function SpaceLetterSite() {
   const light = [

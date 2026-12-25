@@ -6,6 +6,7 @@ import { Ghosted } from "./ui/ghosted/ghosted";
 import { CatMeadow } from "./ui/taking-a-nap/cat-meadow";
 import { GhostMeadow } from "./ui/ghosted/ghost-meadow";
 import { Saturn } from "./ui/saturn";
+import { RingFlyby } from "./ui/ring-flyby";
 import { PlanetParade } from "./ui/planet-parade";
 import { SolarSystem } from "./ui/solar-system";
 import { GlassFolds } from "./ui/glass-folds";
@@ -23,6 +24,7 @@ import {
   NotesSite,
   ObservatorySite,
   PerfumeSite,
+  PlanetariumSite,
   RailwaySite,
   SpaceLetterSite,
   SpeakerSite,
@@ -445,6 +447,11 @@ export const previews: Record<string, ReactNode> = {
     <Saturn className="min-h-dvh">
       <DemoContent content={<ObservatorySite />} />
     </Saturn>
+  ),
+  "/background/particles/ring-flyby": (
+    <RingFlyby className="min-h-dvh">
+      <DemoContent content={<PlanetariumSite />} />
+    </RingFlyby>
   ),
   "/background/particles/solar-system": (
     <SolarSystem className="min-h-dvh">
