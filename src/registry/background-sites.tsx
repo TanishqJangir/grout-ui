@@ -414,6 +414,28 @@ export function MeadowSeedSite() {
   );
 }
 
+// Winged Tree: a honey maker, for the blossom and the wings. A menu and a short headline above the crown.
+export function HoneySite() {
+  return (
+    <div className="flex min-h-dvh flex-col px-6 pt-6 text-[#1d0f33] sm:px-10">
+      <header className="flex items-center justify-between text-sm">
+        <span className="text-2xl tracking-tight">Orchard Hum</span>
+        <span className="hidden gap-14 md:flex">
+          <span>Our honey</span>
+          <span>The bees</span>
+          <span>Visit</span>
+        </span>
+        <span className="border-b border-current pb-0.5">Order a jar</span>
+      </header>
+      <h1 className="mt-[3vh] text-center text-[clamp(2.25rem,min(5.5vw,8.5vh),4.5rem)] leading-[1.12] tracking-tight">
+        Honey from one
+        <br />
+        <span className="border-b-2 border-current">old cherry tree</span>
+      </h1>
+    </div>
+  );
+}
+
 // Glass Folds: a perfume. The name fills the page and turns dark where a pale fold passes behind it.
 export function PerfumeSite() {
   return (

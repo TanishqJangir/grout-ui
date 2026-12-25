@@ -16,6 +16,7 @@ import { SuccessPath } from "./ui/success-path";
 import { StarFalls } from "./ui/star-falls";
 import { NightFlight } from "./ui/night-flight";
 import { GrassSwing } from "./ui/grass-swing";
+import { WingedTree } from "./ui/winged-tree";
 import { GlassFolds } from "./ui/glass-folds";
 import { GlassWisps } from "./ui/glass-wisps";
 import { GlassLoop } from "./ui/glass-loop";
@@ -30,6 +31,7 @@ import {
   ArtWeekSite,
   ConferenceSite,
   FamilyTreeSite,
+  HoneySite,
   HotelSite,
   JewellerSite,
   LateRadioSite,
@@ -513,6 +515,11 @@ export const previews: Record<string, ReactNode> = {
     <GrassSwing className="min-h-dvh">
       <DemoContent content={<MeadowSeedSite />} />
     </GrassSwing>
+  ),
+  "/background/nature/winged-tree": (
+    <WingedTree className="min-h-dvh">
+      <DemoContent content={<HoneySite />} />
+    </WingedTree>
   ),
   "/background/liquid/glass-folds": (
     <GlassFolds className="min-h-dvh">
