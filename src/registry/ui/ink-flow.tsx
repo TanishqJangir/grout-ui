@@ -25,11 +25,10 @@ export function InkFlow({
   }, []);
   useEffect(() => inkRef.current?.recolour(colors), [colors]);
 
-  // light-dark() follows the page's color-scheme. The inks are mixed into this same background.
+  // Always dark, and so is what you put inside. The shader mixes the inks into this same background.
   return (
     <div
-      style={{ backgroundColor: "light-dark(#f7f6f4, #08080b)", color: "light-dark(#10131c, #f2f4fa)" }}
-      className={`relative isolate w-full overflow-clip ${className}`}
+      className={`relative isolate w-full overflow-clip bg-[#08080b] text-[#f2f4fa] scheme-dark ${className}`}
     >
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
         {/* Stays in the window while a long page scrolls over it, so it never needs more pixels than that. */}
@@ -144,7 +143,7 @@ void main() {
 }`;
 
 const SHOW = `${HEAD}
-uniform vec3 uBase;
+const vec3 BASE = vec3(8., 8., 11.) / 255.;
 uniform vec3 uColours[4];
 float hash(vec2 p) {
   vec3 q = fract(vec3(p.xyx) * .1031);
@@ -156,7 +155,6 @@ vec4 inkAt(vec2 at) { return texture(uOther, at) + texture(uFlow, at); }
 void main() {
   vec2 e = 3. / vec2(textureSize(uOther, 0));
   vec4 ink = max(inkAt(uv), 0.);
-  float dark = 1. - smoothstep(.3, .6, dot(uBase, vec3(.3, .59, .11)));
   // Where inks meet the stronger one wins, so they marble and do not turn to mud.
   vec4 w = pow(ink / max(max(ink.x, ink.y), max(ink.z, ink.w) + .0001), vec4(7.)) + .00001;
   w /= dot(w, vec4(1.));
@@ -176,20 +174,16 @@ void main() {
   float lit = dot(n, normalize(vec3(-.5, .6, .8))) - .716;
   float gloss = pow(max(dot(n, normalize(vec3(-.3, .36, 1.))), 0.), 70.) * smoothstep(.01, .12, 1. - n.z);
 
-  vec3 day = mix(uBase, hue, cover * .92) + cover * lit * .45;
-  day = mix(day, vec3(1.), .4 * gloss * cover);
-  // Purer in the dark, where a dimmed orange would turn brown.
+  // Purer, as a dimmed orange would turn brown.
   hue = pow(hue, vec3(1.8));
-  vec3 night = mix(uBase, hue * (.9 + .9 * lit), cover) + mix(hue, vec3(1.), .6) * .4 * gloss * cover;
-  vec3 c = clamp(mix(day, night, dark), 0., 1.);
-  // Whatever the colours, text stays readable: a dark page never gets too bright, nor a light one too dark.
+  vec3 c = mix(BASE, hue * (.9 + .9 * lit), cover) + mix(hue, vec3(1.), .6) * .4 * gloss * cover;
+  c = clamp(c, 0., 1.);
+  // Whatever the colours, it never gets too bright for white text.
   float bright = pow(dot(pow(c, vec3(2.2)), vec3(.2126, .7152, .0722)), .4545);
-  c = mix(mix(c, vec3(1.), clamp((.6 - bright) / (1. - bright + .001), 0., 1.)), c * min(1., .41 / max(bright, .001)), dark);
+  c *= min(1., .41 / max(bright, .001));
   // A little noise, against bands in the soft shades.
   result = vec4(c + (hash(gl_FragCoord.xy) - .5) / 160., 1.);
 }`;
-
-type Colours = { base: number[]; inks: number[] };
 
 // The fluid itself, on the GPU. `aspect` is the shape of the page it is made for.
 function makeFluid(gl: WebGL2RenderingContext, aspect: number) {
@@ -216,7 +210,7 @@ function makeFluid(gl: WebGL2RenderingContext, aspect: number) {
     if (!gl.getProgramParameter(program, gl.LINK_STATUS) && !gl.isContextLost())
       throw new Error(gl.getProgramInfoLog(program) ?? "InkFlow: shader failed");
     const spots = Object.fromEntries(
-      ["uStep", "uAspect", "uStir", "uInk", "uTime", "uFresh", "uFlow", "uOther", "uBase", "uColours"].map((name) => [name, gl.getUniformLocation(program, name)]),
+      ["uStep", "uAspect", "uStir", "uInk", "uTime", "uFresh", "uFlow", "uOther", "uColours"].map((name) => [name, gl.getUniformLocation(program, name)]),
     );
     return { program, spots };
   }
@@ -287,10 +281,9 @@ function makeFluid(gl: WebGL2RenderingContext, aspect: number) {
         sheets.reverse();
       });
     },
-    show(colours: Colours) {
+    show(inks: number[]) {
       run(show, null, fresh[0], ink[0], () => {
-        gl.uniform3fv(show.spots.uBase, colours.base);
-        gl.uniform3fv(show.spots.uColours, colours.inks);
+        gl.uniform3fv(show.spots.uColours, inks);
       });
     },
     drop() {
@@ -322,7 +315,7 @@ function mountInk(main: HTMLDivElement) {
   main.appendChild(canvas);
 
   const calm = matchMedia("(prefers-reduced-motion: reduce)");
-  const colours: Colours = { base: [0, 0, 0], inks: Array(12).fill(0) };
+  let inks: number[] = Array(12).fill(0);
   const stir = new Float32Array(STIRRERS * 4);
   const left = new Float32Array(STIRRERS * 4);
   const cursor = { x: 0, y: 0, toX: 0, toY: 0, known: false };
@@ -333,7 +326,7 @@ function mountInk(main: HTMLDivElement) {
     visible = false;
 
   function draw() {
-    if (canvas.width && canvas.height) fluid?.show(colours);
+    if (canvas.width && canvas.height) fluid?.show(inks);
   }
   function step(seconds: number) {
     if (!fluid || !seconds) return;
@@ -414,17 +407,12 @@ function mountInk(main: HTMLDivElement) {
     }
     cursor.known = true;
   }
-  function rebase() {
-    colours.base = readColour(getComputedStyle(main.parentElement!.parentElement!).backgroundColor);
-    draw();
-  }
 
   const events = new AbortController();
   const { signal } = events;
   const options = { passive: true, signal };
   window.addEventListener("pointermove", move, options);
   window.addEventListener("pointerdown", move, options);
-  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", rebase, options);
   calm.addEventListener("change", play, options);
   canvas.addEventListener(
     "webglcontextlost",
@@ -442,10 +430,6 @@ function mountInk(main: HTMLDivElement) {
     },
     { signal },
   );
-  // Theme switches set one of these on <html>.
-  const theme = new MutationObserver(rebase);
-  theme.observe(document.documentElement, { attributeFilter: ["class", "style", "data-theme"] });
-  rebase();
   const seen = new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
     play();
@@ -456,14 +440,13 @@ function mountInk(main: HTMLDivElement) {
 
   function recolour(colors: string[]) {
     // Always four inks: a shorter list repeats.
-    colours.inks = [0, 1, 2, 3].flatMap((i) => readColour(colors[i % colors.length]));
+    inks = [0, 1, 2, 3].flatMap((i) => readColour(colors[i % colors.length]));
     draw();
   }
   const stop = () => {
     cancelAnimationFrame(raf);
     events.abort();
     seen.disconnect();
-    theme.disconnect();
     resized.disconnect();
     // Browsers allow only a few contexts at once: hand this one back.
     gl.getExtension("WEBGL_lose_context")?.loseContext();

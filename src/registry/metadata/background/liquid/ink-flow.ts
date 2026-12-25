@@ -6,8 +6,9 @@ export const inkFlow: ComponentDoc = {
   component: "InkFlow",
   category: "Liquid",
   description:
-    "Blue, green, pink and orange inks in a fluid that really flows, for behind a whole website. They fold and curl around each other, on a light or dark page.",
+    "Blue, green, pink and orange inks in a fluid that really flows, for behind a whole website. They fold and curl around each other on a dark page.",
   isNew: true,
+  ownColours: true,
   demoContent: true,
   hint: "Move the cursor to stir the inks and leave more colour",
   files: ["ink-flow.tsx"],
@@ -23,7 +24,7 @@ export const inkFlow: ComponentDoc = {
 </InkFlow>`,
   },
   usageNote:
-    "It is light or dark with the page's color-scheme, so set color-scheme when your theme changes. Text inside gets a matching colour unless you give it your own. For a single section instead of the page, give it a height, such as h-96.",
+    "It is always dark, in light mode too. Text inside is near white unless you give it your own colour. For a single section instead of the page, give it a height, such as h-96.",
   props: [
     { name: "colors", about: "The inks, up to four. Any CSS colours. A shorter list repeats." },
     { name: "className", about: "Extra classes. By default it is at least as tall as the window and grows with the page." },
@@ -31,7 +32,7 @@ export const inkFlow: ComponentDoc = {
   ],
   notes: [
     "On a long page the ink stays in the window while the content scrolls over it.",
-    "A real fluid simulation, run on the graphics card. There is no video or picture to load. Without WebGL, a plain background stays.",
+    "A real fluid simulation, run on the graphics card. There is no video or picture to load. Without WebGL, a plain dark background stays.",
     "It rests while it is off screen.",
     "With reduced motion the scene is a still picture.",
     "Decorative: the scene is hidden from assistive technology.",
