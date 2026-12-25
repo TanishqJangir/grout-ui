@@ -35,6 +35,7 @@ import { glassDrops } from "./metadata/background/liquid/glass-drops";
 import { inkFlow } from "./metadata/background/liquid/ink-flow";
 import { stillWater } from "./metadata/background/water/still-water";
 import { nightFlight } from "./metadata/background/city/night-flight";
+import { grassSwing } from "./metadata/background/nature/grass-swing";
 import { asciiFlowTrail } from "./metadata/component/effects/ascii-flow-trail";
 import { projectShowcase } from "./metadata/component/sections/project-showcase";
 import { cardOrbit } from "./metadata/component/elements/card-orbit";
@@ -79,7 +80,7 @@ export const registry: ComponentDoc[] = [
 ];
 
 // Backgrounds, shown under /background in the same order.
-export const backgrounds: ComponentDoc[] = [seaTrain, koiPond, asciiSky, catMeadow, ghostMeadow, saturn, ringFlyby, solarSystem, planetParade, treeOfLight, saturnRings, saturnEdge, successPath, starFalls, glassFolds, glassWisps, glassLoop, flutedGlass, ferrofluid, glassDrops, inkFlow, stillWater, nightFlight];
+export const backgrounds: ComponentDoc[] = [seaTrain, koiPond, asciiSky, catMeadow, ghostMeadow, saturn, ringFlyby, solarSystem, planetParade, treeOfLight, saturnRings, saturnEdge, successPath, starFalls, glassFolds, glassWisps, glassLoop, flutedGlass, ferrofluid, glassDrops, inkFlow, stillWater, nightFlight, grassSwing];
 
 // Whole page sections, shown under /section in the same order.
 export const sections: ComponentDoc[] = [unfoldingRing, processLineAbout, takingANap, ghosted];

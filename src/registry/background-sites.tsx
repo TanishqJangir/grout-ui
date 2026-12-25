@@ -392,6 +392,28 @@ export function LateRadioSite() {
   );
 }
 
+// Grass Swing: a seed shop. A menu and a two-line headline in the sky, so the grass stays clear.
+export function MeadowSeedSite() {
+  return (
+    <div className="flex min-h-dvh flex-col items-center px-6 pt-6 text-center text-white">
+      <header className="flex w-full items-center justify-between text-sm">
+        <span className={`text-2xl italic ${serif}`}>Tuft</span>
+        <span className="hidden gap-7 rounded-full border border-white/30 bg-white/20 px-6 py-2.5 md:flex">
+          <span>Seeds</span>
+          <span>Turf</span>
+          <span>Wildflowers</span>
+          <span>Guides</span>
+        </span>
+        <span className="rounded-full border border-white/30 bg-white/20 px-5 py-2">Basket</span>
+      </header>
+      <h1 className="mt-[7vh] text-[clamp(3rem,min(9.5vw,17vh),9rem)] leading-[0.92] font-medium tracking-tight">
+        <span className={`block font-normal italic ${serif}`}>Every meadow</span>
+        starts small.
+      </h1>
+    </div>
+  );
+}
+
 // Glass Folds: a perfume. The name fills the page and turns dark where a pale fold passes behind it.
 export function PerfumeSite() {
   return (
