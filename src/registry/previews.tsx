@@ -11,6 +11,7 @@ import { PlanetParade } from "./ui/planet-parade";
 import { SolarSystem } from "./ui/solar-system";
 import { TreeOfLight } from "./ui/tree-of-light";
 import { SaturnRings } from "./ui/saturn-rings";
+import { SaturnEdge } from "./ui/saturn-edge";
 import { GlassFolds } from "./ui/glass-folds";
 import { GlassWisps } from "./ui/glass-wisps";
 import { GlassLoop } from "./ui/glass-loop";
@@ -36,6 +37,7 @@ import {
   TeaHouseSite,
   TerminalSite,
   TravelSite,
+  TurntableSite,
   WalletSite,
 } from "./background-sites";
 import { TOOLS } from "./about-tools";
@@ -476,6 +478,11 @@ export const previews: Record<string, ReactNode> = {
     <SaturnRings className="min-h-dvh">
       <DemoContent content={<JewellerSite />} />
     </SaturnRings>
+  ),
+  "/background/particles/saturn-edge": (
+    <SaturnEdge className="min-h-dvh">
+      <DemoContent content={<TurntableSite />} />
+    </SaturnEdge>
   ),
   "/background/liquid/glass-folds": (
     <GlassFolds className="min-h-dvh">

@@ -302,6 +302,28 @@ export function JewellerSite() {
   );
 }
 
+// Saturn Edge: a record player, as the rings turn like one. The text stays low on the left, under the level edge.
+export function TurntableSite() {
+  return (
+    <div className="flex min-h-dvh flex-col justify-between p-6 text-white sm:p-10">
+      <header className="flex items-baseline gap-8 text-sm">
+        <span className="text-base font-semibold">Lowtide Audio</span>
+        <span className="hidden sm:inline">Turntables</span>
+        <span className="hidden sm:inline">Speakers</span>
+        <span className="hidden sm:inline">Repairs</span>
+      </header>
+      <div>
+        <h1 className="max-w-xl text-4xl leading-[1.02] font-semibold tracking-tight text-balance sm:text-6xl">Sit down for a whole side</h1>
+        <p className="mt-4 max-w-md leading-relaxed text-[#eceef3]">The Lowtide One is a belt-drive turntable with a 4 kg platter, built to be repaired and not replaced.</p>
+        <p className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
+          <span className="rounded-full bg-white px-6 py-3 font-semibold text-[#0a0a0d]">Order yours</span>
+          <span>$690, ships in March</span>
+        </p>
+      </div>
+    </div>
+  );
+}
+
 // Glass Folds: a perfume. The name fills the page and turns dark where a pale fold passes behind it.
 export function PerfumeSite() {
   return (
