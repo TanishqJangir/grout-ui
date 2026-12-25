@@ -436,6 +436,44 @@ export function HoneySite() {
   );
 }
 
+// Mars Plain: a crew wanted for the trip. Everything large sits on the dark ground at the bottom left.
+export function MarsCrewSite() {
+  const trip = [
+    ["Leaves", "October 2033"],
+    ["On the way", "Seven months"],
+    ["On the ground", "500 days"],
+  ];
+  return (
+    <div className="flex min-h-dvh flex-col justify-between px-6 pt-6 pb-8 text-white sm:px-10">
+      <header className="flex items-center justify-between text-sm font-medium">
+        <span className="text-xl font-bold tracking-tight">Farground</span>
+        <span className="hidden gap-8 sm:flex">
+          <span>The ship</span>
+          <span>The base</span>
+          <span>Training</span>
+        </span>
+        <span>Questions</span>
+      </header>
+      <div>
+        <h1 className="text-6xl leading-[0.88] font-black tracking-tighter uppercase sm:text-[clamp(5rem,9vw,9rem)]">
+          Four seats
+          <br />
+          to Mars
+        </h1>
+        <div className="mt-7 flex flex-wrap items-end gap-x-10 gap-y-5">
+          {trip.map(([label, value]) => (
+            <p key={label}>
+              <span className="block text-sm text-[#f0c3ab]">{label}</span>
+              <span className="text-lg font-semibold">{value}</span>
+            </p>
+          ))}
+          <p className="bg-white px-6 py-3.5 font-bold text-[#4a150b]">Apply for the crew</p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 // Glass Folds: a perfume. The name fills the page and turns dark where a pale fold passes behind it.
 export function PerfumeSite() {
   return (

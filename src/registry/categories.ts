@@ -23,6 +23,7 @@ export const backgroundGroupDescriptions = {
   Water: "Calm surfaces that ripple when touched.",
   City: "Streets and skylines after dark.",
   Nature: "Grass, flowers and open sky.",
+  Space: "Other worlds, seen from the ground.",
 };
 
 export type BackgroundGroup = keyof typeof backgroundGroupDescriptions;

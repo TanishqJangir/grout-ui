@@ -17,6 +17,7 @@ import { StarFalls } from "./ui/star-falls";
 import { NightFlight } from "./ui/night-flight";
 import { GrassSwing } from "./ui/grass-swing";
 import { WingedTree } from "./ui/winged-tree";
+import { MarsPlain } from "./ui/mars-plain";
 import { GlassFolds } from "./ui/glass-folds";
 import { GlassWisps } from "./ui/glass-wisps";
 import { GlassLoop } from "./ui/glass-loop";
@@ -35,6 +36,7 @@ import {
   HotelSite,
   JewellerSite,
   LateRadioSite,
+  MarsCrewSite,
   MeadowSeedSite,
   MentorSite,
   NightBoatSite,
@@ -520,6 +522,11 @@ export const previews: Record<string, ReactNode> = {
     <WingedTree className="min-h-dvh">
       <DemoContent content={<HoneySite />} />
     </WingedTree>
+  ),
+  "/background/space/mars-plain": (
+    <MarsPlain className="min-h-dvh">
+      <DemoContent content={<MarsCrewSite />} />
+    </MarsPlain>
   ),
   "/background/liquid/glass-folds": (
     <GlassFolds className="min-h-dvh">
