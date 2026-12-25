@@ -31,6 +31,7 @@ const framing: Record<string, Framing> = {
   "/background/liquid/fluted-glass": { page: 1280 },
   "/background/liquid/ferrofluid": { page: 1280 },
   "/background/liquid/glass-drops": { page: 1280 },
+  "/background/liquid/ink-flow": { page: 1280 },
   "/background/water/still-water": { page: 1280 },
   "/component/cards/clutch": { zoom: 1.15, x: 60 },
   "/component/elements/globe-orb": { zoom: 5.5 },

@@ -13,6 +13,7 @@ import { FlutedGlass } from "./ui/fluted-glass";
 import { Ferrofluid } from "./ui/ferrofluid";
 import { StillWater } from "./ui/still-water";
 import { GlassDrops } from "./ui/glass-drops";
+import { InkFlow } from "./ui/ink-flow";
 import { SiteDemo } from "./site-demo";
 import { TOOLS } from "./about-tools";
 import { AsciiBanner } from "./ui/ascii-banner";
@@ -330,6 +331,12 @@ const blends: [string, string][] = ["Normal", "Add", "Screen", "Multiply", "Diff
 
 const center = "flex min-h-dvh w-full items-center justify-center p-6 sm:p-12";
 
+const inks = [
+  { name: "Paintbox", colors: ["#2457ff", "#00b981", "#ff2e88", "#ff8a1f"] },
+  { name: "Lagoon", colors: ["#0a5cff", "#00c2d1", "#12b76a", "#7a5cff"] },
+  { name: "Sunset", colors: ["#ff3d5a", "#ff9d1f", "#8b2eff", "#ff5fb0"] },
+];
+
 // Only components and backgrounds get a Playground: sections and landing pages show no props bar.
 export const previews: Record<string, ReactNode> = {
   "/component/banners/ascii-banner": (
@@ -422,6 +429,13 @@ export const previews: Record<string, ReactNode> = {
       content={<Playground of={SiteDemo} props={{ background: GlassDrops, tint: "#6a5cff" }} controls={{ tint: { type: "color" } }} />}
     >
       <Playground of={GlassDrops} props={{ className: "h-dvh" }} controls={{ tint: { type: "color", value: "#6a5cff" } }} />
+    </DemoContent>
+  ),
+  "/background/liquid/ink-flow": (
+    <DemoContent
+      content={<Playground of={SiteDemo} props={{ background: InkFlow, colors: inks[0].colors }} controls={{ colors: { type: "colors", palettes: inks } }} />}
+    >
+      <Playground of={InkFlow} props={{ className: "h-dvh", colors: inks[0].colors }} controls={{ colors: { type: "colors", palettes: inks } }} />
     </DemoContent>
   ),
   "/background/water/still-water": (
