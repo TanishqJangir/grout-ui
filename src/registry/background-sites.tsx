@@ -324,6 +324,28 @@ export function TurntableSite() {
   );
 }
 
+// Success Path: a mentoring service. The text stays at the top left, clear of the road.
+export function MentorSite() {
+  return (
+    <div className="min-h-dvh p-6 text-white sm:p-10">
+      <header className="flex items-baseline gap-8 text-sm">
+        <span className="text-base font-semibold">Longwalk</span>
+        <span className="hidden sm:inline">Mentors</span>
+        <span className="hidden sm:inline">How it works</span>
+        <span className="hidden sm:inline">Pricing</span>
+      </header>
+      <div className="mt-8 max-w-md sm:mt-[13dvh]">
+        <h1 className="text-4xl leading-[1.02] font-semibold tracking-tight text-balance sm:text-6xl">Learn from someone who got there</h1>
+        <p className="mt-4 max-w-sm leading-relaxed text-[#dfe5f5]">We pair you with a mentor who has the job you want. One call a week, for as long as you need it.</p>
+        <p className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
+          <span className="rounded-full bg-[#ffc46b] px-6 py-3 font-semibold text-[#1a1004]">Find a mentor</span>
+          <span>First call is free</span>
+        </p>
+      </div>
+    </div>
+  );
+}
+
 // Glass Folds: a perfume. The name fills the page and turns dark where a pale fold passes behind it.
 export function PerfumeSite() {
   return (
