@@ -1,5 +1,6 @@
 import "@fontsource/instrument-serif";
 import "@fontsource/instrument-serif/400-italic.css";
+import { LiquidGlass } from "./liquid-glass";
 
 // Made-up websites that show each background in use, one for each and no two alike. Only what goes on
 // top: the preview puts them inside the background. Links and buttons are plain text, as they lead nowhere.
@@ -328,7 +329,7 @@ export function WalletSite() {
   );
 }
 
-// Ink Flow: an art week. Tiles of different sizes, with the ink running between them.
+// Ink Flow: an art week. Tiles of clear glass, with the ink running between and under them.
 export function ArtWeekSite() {
   const days = [
     ["Mon", "Paper marbling for beginners"],
@@ -338,26 +339,27 @@ export function ArtWeekSite() {
   ];
   return (
     <div className="mx-auto grid min-h-dvh max-w-7xl gap-4 p-4 sm:p-6 md:grid-cols-4 md:grid-rows-[1.5fr_1fr]">
-      <div className={`flex flex-col justify-between gap-16 rounded-3xl p-7 sm:p-9 md:col-span-3 ${frost}`}>
-        <p className="font-semibold">4 to 10 May, Dockside Halls</p>
+      <LiquidGlass className="flex flex-col justify-between gap-16 rounded-[2.75rem] p-8 sm:p-11 md:col-span-3">
+        <p className="text-lg font-semibold">4 to 10 May, Dockside Halls</p>
         <h1 className="text-6xl leading-[0.88] font-black tracking-tighter sm:text-8xl lg:text-9xl">Wet Paint Week</h1>
-      </div>
-      <div className="flex min-h-56 items-end p-7 md:min-h-0">
-        <p className={`w-full rounded-full py-4 text-center text-lg font-bold ${solid}`}>Get a pass</p>
+      </LiquidGlass>
+      <div className="flex min-h-56 flex-col justify-end gap-4 md:min-h-0">
+        <LiquidGlass className="rounded-full py-6 text-center text-lg font-semibold">Program</LiquidGlass>
+        <LiquidGlass className="rounded-full py-6 text-center text-lg font-semibold">Get a pass</LiquidGlass>
       </div>
       <div className="hidden md:block" />
-      <div className={`rounded-3xl p-7 md:col-span-2 ${frost}`}>
+      <LiquidGlass className="rounded-[2.75rem] p-8 sm:px-10 md:col-span-2">
         {days.map(([day, what]) => (
-          <p key={day} className="flex gap-6 border-b border-current/20 py-2.5 last:border-0">
+          <p key={day} className="flex gap-6 border-b border-current/25 py-2.5 last:border-0">
             <span className="w-10 font-bold">{day}</span>
-            <span>{what}</span>
+            <span className="font-medium">{what}</span>
           </p>
         ))}
-      </div>
-      <div className={`flex flex-col justify-between gap-8 rounded-3xl p-7 ${frost}`}>
+      </LiquidGlass>
+      <LiquidGlass className="flex flex-col justify-between gap-8 rounded-[2.75rem] p-8 sm:p-10">
         <p className="text-7xl font-black tracking-tighter">62</p>
         <p className="font-medium">artists, one very messy building</p>
-      </div>
+      </LiquidGlass>
     </div>
   );
 }
