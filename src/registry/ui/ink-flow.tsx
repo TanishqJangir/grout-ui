@@ -116,8 +116,10 @@ void main() {${AROUND}
   result = vec4(texture(uFlow, uv).xy - .5 * vec2(r - l, t - b), 0., 1.);
 }`;
 
-// The ink goes where the flow takes it, while more wells up and old ink thins out.
+// The ink goes where the flow takes it, while more wells up and old ink thins out. Ink from the cursor is
+// kept apart (uFresh is 1): nothing replaces it, and it is gone within seconds.
 const CARRY = `${HEAD}
+uniform float uFresh;
 // A sharper look-up than the built-in one, so that fine threads last (Catmull-Rom in 9 reads).
 vec4 sharp(vec2 at) {
   vec2 size = vec2(textureSize(uOther, 0));
@@ -131,12 +133,12 @@ vec4 sharp(vec2 at) {
     + (texture(uOther, vec2(a.x, c.y)) * w0.x + texture(uOther, vec2(b.x, c.y)) * w12.x + texture(uOther, c) * w3.x) * w3.y;
 }
 void main() {
-  if (uStep == 0.) { result = well(); return; }
+  if (uStep == 0.) { result = well() * (1. - uFresh); return; }
   vec2 shape = vec2(uAspect, 1.);
   // Looks up the flow halfway back along the path, which keeps the curls round.
   vec2 middle = uv - .5 * uStep * texture(uFlow, uv).xy / shape;
   vec4 ink = max(sharp(uv - uStep * texture(uFlow, middle).xy / shape), 0.);
-  ink += (well() - ink) * (1. - exp(-.11 * uStep));
+  ink += (well() * (1. - uFresh) - ink) * (1. - exp(-mix(.11, 1.1, uFresh) * uStep));
   for (int i = 0; i < ${STIRRERS}; i++) ink += uInk[i] * near(i, i == ${STIRRERS - 1} ? .045 : .016) * uStep;
   result = min(ink, 3.);
 }`;
@@ -149,9 +151,11 @@ float hash(vec2 p) {
   q += dot(q, q.yzx + 33.33);
   return fract((q.x + q.y) * q.z);
 }
+// Both kinds of ink together: the fluid's own, and what the cursor left.
+vec4 inkAt(vec2 at) { return texture(uOther, at) + texture(uFlow, at); }
 void main() {
   vec2 e = 3. / vec2(textureSize(uOther, 0));
-  vec4 ink = max(texture(uOther, uv), 0.);
+  vec4 ink = max(inkAt(uv), 0.);
   float dark = 1. - smoothstep(.3, .6, dot(uBase, vec3(.3, .59, .11)));
   // Where inks meet the stronger one wins, so they marble and do not turn to mud.
   vec4 w = pow(ink / max(max(ink.x, ink.y), max(ink.z, ink.w) + .0001), vec4(7.)) + .00001;
@@ -163,8 +167,8 @@ void main() {
   float cover = 1. - exp(-3. * much * much);
 
   // Each ink stands a little proud of the next, like wet paint, and catches light from the upper left.
-  vec4 dx = texture(uOther, uv + vec2(e.x, 0.)) - texture(uOther, uv - vec2(e.x, 0.));
-  vec4 dy = texture(uOther, uv + vec2(0., e.y)) - texture(uOther, uv - vec2(0., e.y));
+  vec4 dx = inkAt(uv + vec2(e.x, 0.)) - inkAt(uv - vec2(e.x, 0.));
+  vec4 dy = inkAt(uv + vec2(0., e.y)) - inkAt(uv - vec2(0., e.y));
   const vec4 PROUD = vec4(1., .55, 1.25, .8);
   vec2 tilt = vec2(dot(dx, PROUD), dot(dy, PROUD));
   tilt /= 1. + 3. * length(tilt);
@@ -212,7 +216,7 @@ function makeFluid(gl: WebGL2RenderingContext, aspect: number) {
     if (!gl.getProgramParameter(program, gl.LINK_STATUS) && !gl.isContextLost())
       throw new Error(gl.getProgramInfoLog(program) ?? "InkFlow: shader failed");
     const spots = Object.fromEntries(
-      ["uStep", "uAspect", "uStir", "uInk", "uTime", "uFlow", "uOther", "uBase", "uColours"].map((name) => [name, gl.getUniformLocation(program, name)]),
+      ["uStep", "uAspect", "uStir", "uInk", "uTime", "uFresh", "uFlow", "uOther", "uBase", "uColours"].map((name) => [name, gl.getUniformLocation(program, name)]),
     );
     return { program, spots };
   }
@@ -237,6 +241,7 @@ function makeFluid(gl: WebGL2RenderingContext, aspect: number) {
   const flow = [makeSheet(FLOW_ROWS), makeSheet(FLOW_ROWS)];
   const pressure = [makeSheet(FLOW_ROWS), makeSheet(FLOW_ROWS)];
   const ink = [makeSheet(INK_ROWS), makeSheet(INK_ROWS)];
+  const fresh = [makeSheet(INK_ROWS), makeSheet(INK_ROWS)];
   const piled = makeSheet(FLOW_ROWS);
 
   function run(pass: ReturnType<typeof makePass>, to: Sheet | null, first: Sheet, second: Sheet, more?: () => void) {
@@ -270,22 +275,26 @@ function makeFluid(gl: WebGL2RenderingContext, aspect: number) {
       }
       run(ease, flow[1], flow[0], pressure[0]);
       flow.reverse();
-      run(carry, ink[1], flow[0], ink[0], () => {
-        gl.uniform1f(carry.spots.uStep, seconds); // no time at all lays down the first ink
-        gl.uniform1f(carry.spots.uTime, time);
-        gl.uniform4fv(carry.spots.uStir, stir);
-        gl.uniform4fv(carry.spots.uInk, left);
+      [ink, fresh].forEach((sheets, kind) => {
+        run(carry, sheets[1], flow[0], sheets[0], () => {
+          gl.uniform1f(carry.spots.uStep, seconds); // no time at all lays down the first ink
+          gl.uniform1f(carry.spots.uTime, time);
+          gl.uniform1f(carry.spots.uFresh, kind);
+          gl.uniform4fv(carry.spots.uStir, stir);
+          // The cursor is the last stirrer: its ink goes with the fresh, all other ink with the rest.
+          gl.uniform4fv(carry.spots.uInk, left.map((much, i) => (+(i >= (STIRRERS - 1) * 4) === kind ? much : 0)));
+        });
+        sheets.reverse();
       });
-      ink.reverse();
     },
     show(colours: Colours) {
-      run(show, null, flow[0], ink[0], () => {
+      run(show, null, fresh[0], ink[0], () => {
         gl.uniform3fv(show.spots.uBase, colours.base);
         gl.uniform3fv(show.spots.uColours, colours.inks);
       });
     },
     drop() {
-      for (const { texture, frame } of [...flow, ...pressure, ...ink, piled]) {
+      for (const { texture, frame } of [...flow, ...pressure, ...ink, ...fresh, piled]) {
         gl.deleteTexture(texture);
         gl.deleteFramebuffer(frame);
       }
