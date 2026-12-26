@@ -22,7 +22,7 @@ export const backgroundGroupDescriptions = {
   Liquid: "Glass and other fluids that flow, fold and melt.",
   Water: "Calm surfaces that ripple when touched.",
   City: "Streets and skylines after dark.",
-  Nature: "Grass, flowers and open sky.",
+  Nature: "Grass, flowers, snow and open sky.",
   Space: "Other worlds, seen from the ground.",
 };
 

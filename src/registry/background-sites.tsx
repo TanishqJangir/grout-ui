@@ -1,6 +1,7 @@
 import "@fontsource/instrument-serif";
 import "@fontsource/instrument-serif/400-italic.css";
 import { LiquidGlass } from "./liquid-glass";
+import { SnowCatcher } from "./ui/fresh-snow";
 
 // Made-up websites that show each background in use, one for each and no two alike. Only what goes on
 // top: the preview puts them inside the background. Links and buttons are plain text, as they lead nowhere.
@@ -432,6 +433,44 @@ export function HoneySite() {
         <br />
         <span className="border-b-2 border-current">old cherry tree</span>
       </h1>
+    </div>
+  );
+}
+
+// Fresh Snow: a mountain hut. Snow gathers on the booking card and not on its button, as only the card is a SnowCatcher.
+export function HutSite() {
+  const stay = [
+    ["Arrive", "Fri 16 January"],
+    ["Leave", "Sun 18 January"],
+    ["Beds", "Two, by the stove"],
+  ];
+  return (
+    <div className="flex h-full flex-col px-6 pt-6 pb-[17dvh] text-white sm:px-10">
+      <header className="flex items-center justify-between text-sm">
+        <span className={`${serif} text-2xl`}>Larch Hut</span>
+        <span className="hidden gap-8 sm:flex">
+          <span>The rooms</span>
+          <span>The way up</span>
+          <span>Supper</span>
+        </span>
+      </header>
+      <div className="m-auto w-full max-w-2xl text-center">
+        <h1 className={`${serif} text-5xl leading-none text-balance sm:text-7xl`}>Snowed in, on purpose</h1>
+        <p className="mt-4 text-lg text-[#c9ccd6]">Nine beds, one stove, and no road for four miles.</p>
+        <SnowCatcher className="mt-20 sm:mt-24 rounded-2xl bg-[#23262e] p-6 text-left sm:p-8">
+          <div className="grid gap-3 sm:grid-cols-3">
+            {stay.map(([label, value]) => (
+              <p key={label} className="flex items-baseline justify-between sm:block">
+                <span className="block text-sm text-[#a3a8b8]">{label}</span>
+                <span className="font-medium">{value}</span>
+              </p>
+            ))}
+          </div>
+          <p className="mt-7 rounded-xl bg-[#f0b48a] py-3.5 text-center font-semibold text-[#2a1a1c]">
+            Ask for these nights
+          </p>
+        </SnowCatcher>
+      </div>
     </div>
   );
 }
