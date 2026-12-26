@@ -37,6 +37,7 @@ const framing: Record<string, Framing> = {
   "/background/liquid/glass-wisps": { page: 1280 },
   "/background/liquid/glass-loop": { page: 1280 },
   "/background/liquid/fluted-glass": { page: 1280 },
+  "/background/liquid/glass-rings": { page: 1280 },
   "/background/liquid/glass-blocks": { page: 1280 },
   "/background/liquid/ferrofluid": { page: 1280 },
   "/background/liquid/glass-drops": { page: 1280 },

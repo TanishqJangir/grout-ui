@@ -596,6 +596,30 @@ export function ConferenceSite() {
   );
 }
 
+// Glass Rings: an open-air theatre, as the rings lie like its rows of seats. The plays are the headline, and the way in is where the stage would be.
+export function OpenAirTheatreSite() {
+  const plays = [
+    ["Medea", "4 to 15 June"],
+    ["The Birds", "18 to 29 June"],
+    ["Antigone", "2 to 13 July"],
+  ];
+  return (
+    <div className="flex min-h-dvh flex-col items-center px-6 pt-7 pb-8 text-center text-white">
+      <p className="font-medium">The Hollow, open-air theatre</p>
+      <h1 className="sr-only">Summer season</h1>
+      <ul className="mt-[4vh] flex flex-wrap justify-center gap-x-14 gap-y-4">
+        {plays.map(([play, dates]) => (
+          <li key={play}>
+            <span className={`block text-5xl leading-none sm:text-7xl ${serif}`}>{play}</span>
+            <span className="mt-2 block">{dates}</span>
+          </li>
+        ))}
+      </ul>
+      <p className="mt-auto rounded-full bg-[#fff6dc] px-7 py-3.5 font-semibold text-[#06211d]">Choose your seats</p>
+    </div>
+  );
+}
+
 // Glass Blocks: a hotel that sells its view. The words stay in the dark sky and the booking bar at the foot, so the boat is in view.
 export function HotelSite() {
   const stay = [
