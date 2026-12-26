@@ -40,6 +40,7 @@ import { nightFlight } from "./metadata/background/city/night-flight";
 import { grassSwing } from "./metadata/background/nature/grass-swing";
 import { wingedTree } from "./metadata/background/nature/winged-tree";
 import { freshSnow } from "./metadata/background/nature/fresh-snow";
+import { duneDusk } from "./metadata/background/nature/dune-dusk";
 import { marsPlain } from "./metadata/background/space/mars-plain";
 import { asciiFlowTrail } from "./metadata/component/effects/ascii-flow-trail";
 import { projectShowcase } from "./metadata/component/sections/project-showcase";
@@ -87,7 +88,7 @@ export const registry: ComponentDoc[] = [
 ];
 
 // Backgrounds, shown under /background in the same order.
-export const backgrounds: ComponentDoc[] = [seaTrain, koiPond, asciiSky, catMeadow, ghostMeadow, saturn, ringFlyby, solarSystem, planetParade, treeOfLight, saturnRings, saturnEdge, successPath, starFalls, glassFolds, glassWisps, glassLoop, flutedGlass, glassRings, glassBlocks, ferrofluid, glassDrops, inkFlow, stillWater, nightFlight, grassSwing, wingedTree, freshSnow, marsPlain];
+export const backgrounds: ComponentDoc[] = [seaTrain, koiPond, asciiSky, catMeadow, ghostMeadow, saturn, ringFlyby, solarSystem, planetParade, treeOfLight, saturnRings, saturnEdge, successPath, starFalls, glassFolds, glassWisps, glassLoop, flutedGlass, glassRings, glassBlocks, ferrofluid, glassDrops, inkFlow, stillWater, nightFlight, grassSwing, wingedTree, freshSnow, duneDusk, marsPlain];
 
 // Whole page sections, shown under /section in the same order.
 export const sections: ComponentDoc[] = [unfoldingRing, processLineAbout, takingANap, ghosted];

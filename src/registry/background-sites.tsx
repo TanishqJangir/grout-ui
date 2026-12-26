@@ -475,6 +475,28 @@ export function HutSite() {
   );
 }
 
+// Dune Dusk: nights in a desert camp. All of it hangs in the sky, so the ridge and the sand stay free.
+export function DesertCampSite() {
+  return (
+    <div className="flex min-h-dvh flex-col items-center px-6 pt-7 text-center text-[#0b2536]">
+      <header className="flex w-full max-w-6xl items-center justify-between">
+        <span className={`text-2xl ${serif}`}>Farsand</span>
+        <span className="hidden gap-8 font-medium sm:flex">
+          <span>The camp</span>
+          <span>The drive</span>
+          <span>Seasons</span>
+        </span>
+        <span className="font-medium">Call us</span>
+      </header>
+      <h1 className={`mt-[7vh] text-6xl leading-[0.95] text-balance lg:text-7xl xl:text-8xl ${serif}`}>
+        Stay until the sand <em>goes cold</em>
+      </h1>
+      <p className="mt-5 max-w-md text-lg font-medium text-balance">Three nights in the dunes, eight guests, and a driver who knows every ridge.</p>
+      <span className="mt-6 rounded-full bg-[#0b2536] px-7 py-3.5 font-medium text-[#fbe6dc]">See free nights</span>
+    </div>
+  );
+}
+
 // Mars Plain: a crew wanted for the trip. Everything large sits on the dark ground at the bottom left.
 export function MarsCrewSite() {
   const trip = [
