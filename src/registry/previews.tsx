@@ -81,6 +81,7 @@ import { DemoContent } from "./demo-content";
 import { Playground, type Control } from "./playground";
 import { AsciiSky } from "./ui/ascii-sky";
 import { PetalsDemo } from "./petals-demo";
+import { SnowfallDemo } from "./snowfall-demo";
 import { arcWaveTeam } from "./arc-wave-team";
 import { allDocs, componentHref } from "@/registry";
 
@@ -692,6 +693,7 @@ export const previews: Record<string, ReactNode> = {
     </div>
   ),
   "/component/elements/petals": <PetalsDemo />,
+  "/component/elements/snowfall": <SnowfallDemo />,
   "/component/3d/ring-intro": (
     <div className="h-dvh">
       <Playground

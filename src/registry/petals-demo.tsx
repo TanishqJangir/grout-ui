@@ -4,14 +4,19 @@ import { useEffect, useRef, type ComponentProps } from "react";
 import { Playground } from "./playground";
 import { Petals } from "./ui/petals";
 
-// Looks the same as the speed prop, which would make the petals jump while the slider moves.
-function SmoothPetals({ speed = 1, count, ...props }: ComponentProps<typeof Petals>) {
+// Looks the same as the speed prop, which would make the petals or snow jump while the slider moves.
+export function useSmoothSpeed(speed: number, count?: number) {
   const boxRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     for (const fall of boxRef.current!.getAnimations({ subtree: true })) fall.updatePlaybackRate(speed);
   }, [speed, count]);
 
+  return boxRef;
+}
+
+function SmoothPetals({ speed = 1, count, ...props }: ComponentProps<typeof Petals>) {
+  const boxRef = useSmoothSpeed(speed, count);
   return (
     <div ref={boxRef} className="relative h-dvh">
       <Petals {...props} count={count} speed={1} />

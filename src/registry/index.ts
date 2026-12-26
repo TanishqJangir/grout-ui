@@ -48,6 +48,7 @@ import { projectStack } from "./metadata/component/sections/project-stack";
 import { pricingCards } from "./metadata/component/cards/pricing-cards";
 import { globeOrb } from "./metadata/component/elements/globe-orb";
 import { petals } from "./metadata/component/elements/petals";
+import { snowfall } from "./metadata/component/elements/snowfall";
 import { clutch } from "./metadata/component/cards/clutch";
 import { arcWave } from "./metadata/component/3d/arc-wave";
 import { reelSlider } from "./metadata/component/3d/reel-slider";
@@ -71,6 +72,7 @@ export const registry: ComponentDoc[] = [
   asciiCard,
   globeOrb,
   petals,
+  snowfall,
   clutch,
   cardOrbit,
   stretchableIdCard,

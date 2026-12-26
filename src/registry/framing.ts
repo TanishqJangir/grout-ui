@@ -50,6 +50,7 @@ const framing: Record<string, Framing> = {
   "/component/cards/clutch": { zoom: 1.15, x: 60 },
   "/component/elements/globe-orb": { zoom: 5.5 },
   "/component/elements/petals": { page: 480 },
+  "/component/elements/snowfall": { page: 480 },
   "/component/elements/card-orbit": { zoom: 3 },
   "/component/cards/stretchable-id-card": { zoom: 1.25, y: 60 },
   "/component/cards/pricing-cards": { page: 1040 },
